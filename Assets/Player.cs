@@ -17,6 +17,10 @@ public class Player : MonoBehaviour
     [SerializeField] private LayerMask whatIsGround;
     [SerializeField] private bool isGrounded;
     private Animator animator; // get the player
+
+    // movement and attack event related variable
+    private bool canJump = true;
+    private bool canMove = true;
     private float xInput;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -33,7 +37,6 @@ public class Player : MonoBehaviour
         HandleInput();
         HandleMovement();
         HandleAnimations();
-        HandleJump();
         HandleFlip();
     }
 
@@ -50,15 +53,11 @@ public class Player : MonoBehaviour
         );
     }
 
-    private void HandleJump()
+    // callback events for move and attack
+    public void EnableMovementAndJump(bool enable)
     {
-        if (Input.GetKeyDown(KeyCode.Space)) Jump();
-    }
-
-    private void Jump()
-    {
-        if (isGrounded)
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        canMove = enable;
+        canJump = enable;
     }
 
     private void HandleCollision()
@@ -68,18 +67,38 @@ public class Player : MonoBehaviour
 
     private void HandleMovement()
     {
-        rb.linearVelocity = new Vector2(xInput * moveSpeed, rb.linearVelocity.y);
+        if (canMove)
+            rb.linearVelocity = new Vector2(xInput * moveSpeed, rb.linearVelocity.y);
+        else
+            // prevent sliding (caused from frictionless material) 
+            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
     }
 
     private void HandleInput()
     {
         xInput = Input.GetAxis("Horizontal");
+        if (Input.GetKeyDown(KeyCode.Space)) TryToJump();
+        if (Input.GetKeyDown(KeyCode.Mouse0)) TryToAttack();
+    }
+
+
+    private void TryToJump()
+    {
+        if (isGrounded && canJump)
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+    }
+
+    private void TryToAttack()
+    {
+        if (isGrounded) animator.SetTrigger("attack");
     }
 
     private void HandleAnimations()
     {
-        var isMoving = rb.linearVelocity.x != 0;
-        animator.SetBool("isMoving", isMoving);
+        // animation parameters 
+        animator.SetFloat("xVelocity", rb.linearVelocity.x); // transit to move state
+        animator.SetFloat("yVelocity", rb.linearVelocity.y); // transit to jump/fall state
+        animator.SetBool("isGrounded", isGrounded); // conditional check of move or jump
     }
 
     //[ContextMenu("Flip")]
