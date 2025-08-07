@@ -3,6 +3,7 @@ using UnityEngine;
 public class Player : MonoBehaviour
 {
     public Rigidbody2D rb;
+    // public Collider2D[] enemyColliders // debug: check for enemy attacks;
 
     [Header("Movement details")] [SerializeField]
     private float moveSpeed = 8f;
@@ -16,6 +17,14 @@ public class Player : MonoBehaviour
 
     [SerializeField] private LayerMask whatIsGround;
     [SerializeField] private bool isGrounded;
+
+    [Header("Attack details")] [SerializeField]
+    private float attackRadius;
+
+    [SerializeField] private LayerMask whatIsEnemy;
+    [SerializeField] private Transform attackPoint; // this will be an empty object
+
+
     private Animator animator; // get the player
 
     // movement and attack event related variable
@@ -51,6 +60,8 @@ public class Player : MonoBehaviour
             transform.position, // Start point of the line
             transform.position + new Vector3(0, -groundCheckDistance) // End point of the line (downward offset)
         );
+
+        Gizmos.DrawWireSphere(attackPoint.position, attackRadius); // measuring the attack range
     }
 
     // callback events for move and attack
@@ -58,6 +69,14 @@ public class Player : MonoBehaviour
     {
         canMove = enable;
         canJump = enable;
+    }
+
+    // callback events for attack
+    public void DamageEnemies()
+    {
+        var enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
+        // enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
+        foreach (var enemy in enemyColliders) enemy.GetComponent<Enemy>().TakeDamage();
     }
 
     private void HandleCollision()
