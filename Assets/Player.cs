@@ -6,7 +6,7 @@ public class Player : MonoBehaviour
     // public Collider2D[] enemyColliders // debug: check for enemy attacks;
 
     [Header("Movement details")] [SerializeField]
-    private float moveSpeed = 8f;
+    public float moveSpeed = 8f;
 
     [SerializeField] private float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
@@ -24,33 +24,33 @@ public class Player : MonoBehaviour
     [SerializeField] private LayerMask whatIsEnemy;
     [SerializeField] private Transform attackPoint; // this will be an empty object
 
-
-    private Animator animator; // get the player
-
     // movement and attack event related variable
     private bool canJump = true;
     private bool canMove = true;
-    private float xInput;
-    
-    
+
+    // set up new input system
+    private PlayerInputSet input;
+
+
     // state related variables
     private StateMachine stateMachine;
+    private float xInput;
+
+
+    public Animator animator { get; private set; } // get the player
 
     public Player_IdleState idleState { get; private set; }
     public Player_MoveState moveState { get; private set; }
 
     public Vector2 moveInput { get; private set; }
-    
-    // set up new input system
-    private PlayerInputSet input;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
-        
-        
+
+
         // state related initialization
         stateMachine = new StateMachine();
         input = new PlayerInputSet(); // new input system 
@@ -58,7 +58,7 @@ public class Player : MonoBehaviour
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
     }
-    
+
     // initialize state machine 
     private void Start()
     {
@@ -70,12 +70,27 @@ public class Player : MonoBehaviour
     {
         HandleCollision();
         HandleInput();
-        HandleMovement();
+        // HandleMovement();
         HandleAnimations();
         HandleFlip();
-        
+
         // update state machine
         stateMachine.UpdateActiveState();
+    }
+
+    // register new input system
+    private void OnEnable()
+    {
+        input.Enable();
+
+
+        input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
+        input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
+    }
+
+    private void OnDisable()
+    {
+        input.Disable();
     }
 
     // Called by Unity in the editor (and during Play mode if gizmos are enabled)
@@ -118,7 +133,7 @@ public class Player : MonoBehaviour
         if (canMove)
             rb.linearVelocity = new Vector2(xInput * moveSpeed, rb.linearVelocity.y);
         else
-            // prevent sliding (caused from frictionless material) 
+            // prevent sliding (caused from frictionless material) when in attack mode
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
     }
 
@@ -162,19 +177,9 @@ public class Player : MonoBehaviour
             Flip();
         else if (rb.linearVelocity.x < 0 && facingRight) Flip();
     }
-    
-    // register new input system
-    private void OnEnable()
+
+    public void SetVelocity(float xVelocity, float yVelocity)
     {
-        input.Enable();
-
-
-        input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
-        input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
-    }
-
-    private void OnDisable()
-    {
-        input.Disable();
+        rb.linearVelocity = new Vector2(xVelocity, yVelocity);
     }
 }

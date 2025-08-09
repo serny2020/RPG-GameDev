@@ -2,29 +2,35 @@ using UnityEngine;
 
 public abstract class EntityState
 {
+    protected Animator animator;
+    protected string animatorStateBoolName;
     protected Player player;
+
+    protected Rigidbody2D rb;
     protected StateMachine stateMachine;
-    protected string stateName;
 
     public EntityState(Player player, StateMachine stateMachine, string stateName)
     {
         this.player = player;
         this.stateMachine = stateMachine;
-        this.stateName = stateName;
+        animatorStateBoolName = stateName;
+
+        rb = player.rb;
+        animator = player.animator;
     }
 
     public virtual void Enter()
     {
-        Debug.Log("I enter " + stateName);
+        player.animator.SetBool(animatorStateBoolName, true);
     }
 
     public virtual void Update()
     {
-        Debug.Log("I run update of " + stateName);
+        Debug.Log("I run update of " + animatorStateBoolName);
     }
 
     public virtual void Exit()
     {
-        Debug.Log("I exit " + stateName);
+        player.animator.SetBool(animatorStateBoolName, false);
     }
 }
