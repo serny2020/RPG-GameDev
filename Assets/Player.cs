@@ -31,12 +31,38 @@ public class Player : MonoBehaviour
     private bool canJump = true;
     private bool canMove = true;
     private float xInput;
+    
+    
+    // state related variables
+    private StateMachine stateMachine;
+
+    public Player_IdleState idleState { get; private set; }
+    public Player_MoveState moveState { get; private set; }
+
+    public Vector2 moveInput { get; private set; }
+    
+    // set up new input system
+    private PlayerInputSet input;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
+        
+        
+        // state related initialization
+        stateMachine = new StateMachine();
+        input = new PlayerInputSet(); // new input system 
+
+        idleState = new Player_IdleState(this, stateMachine, "idle");
+        moveState = new Player_MoveState(this, stateMachine, "move");
+    }
+    
+    // initialize state machine 
+    private void Start()
+    {
+        stateMachine.Initialize(idleState);
     }
 
     // Update is called once per frame
@@ -47,6 +73,9 @@ public class Player : MonoBehaviour
         HandleMovement();
         HandleAnimations();
         HandleFlip();
+        
+        // update state machine
+        stateMachine.UpdateActiveState();
     }
 
     // Called by Unity in the editor (and during Play mode if gizmos are enabled)
@@ -132,5 +161,20 @@ public class Player : MonoBehaviour
         if (rb.linearVelocity.x > 0 && !facingRight)
             Flip();
         else if (rb.linearVelocity.x < 0 && facingRight) Flip();
+    }
+    
+    // register new input system
+    private void OnEnable()
+    {
+        input.Enable();
+
+
+        input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
+        input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
+    }
+
+    private void OnDisable()
+    {
+        input.Disable();
     }
 }
