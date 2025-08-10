@@ -11,18 +11,20 @@ public class Player : MonoBehaviour
     public float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
 
-    // ground detection
+
     [Header("Collision details")] [SerializeField]
     private float groundCheckDistance;
 
     [SerializeField] private LayerMask whatIsGround;
-    [SerializeField] private bool isGrounded;
 
     [Header("Attack details")] [SerializeField]
     private float attackRadius;
 
     [SerializeField] private LayerMask whatIsEnemy;
     [SerializeField] private Transform attackPoint; // this will be an empty object
+    public bool isGrounded; // ground detection flag
+
+    [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
 
     // movement and attack event related variable
     private bool canJump = true;
@@ -35,8 +37,6 @@ public class Player : MonoBehaviour
 
     // set up new input system
     public PlayerInputSet input { get; private set; }
-
-
     public Animator animator { get; private set; } // get the player
 
     public Player_IdleState idleState { get; private set; }
@@ -73,7 +73,7 @@ public class Player : MonoBehaviour
     private void Update()
     {
         HandleCollision();
-        HandleInput();
+        // HandleInput();
         // HandleMovement();
         // HandleAnimations();
         // HandleFlip();

@@ -29,6 +29,7 @@ public abstract class EntityState
     public virtual void Update()
     {
         animator.SetFloat("yVelocity", rb.linearVelocity.y);
+        // if (player.isGrounded) stateMachine.ChangeState(player.idleState);
     }
 
     public virtual void Exit()

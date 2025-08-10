@@ -5,6 +5,14 @@ public class Player_IdleState : Player_GroundedState
     {
     }
 
+    public override void Enter()
+    {
+        base.Enter();
+
+        // to avoid sliding, reset velocity to 0 when entering idle state
+        player.SetVelocity(0, rb.linearVelocity.y);
+    }
+
     public override void Update()
     {
         base.Update();
