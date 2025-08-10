@@ -8,7 +8,7 @@ public class Player : MonoBehaviour
     [Header("Movement details")] [SerializeField]
     public float moveSpeed = 8f;
 
-    [SerializeField] private float jumpForce = 12f;
+    public float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
 
     // ground detection
@@ -28,19 +28,21 @@ public class Player : MonoBehaviour
     private bool canJump = true;
     private bool canMove = true;
 
-    // set up new input system
-    private PlayerInputSet input;
-
 
     // state related variables
     private StateMachine stateMachine;
     private float xInput;
+
+    // set up new input system
+    public PlayerInputSet input { get; private set; }
 
 
     public Animator animator { get; private set; } // get the player
 
     public Player_IdleState idleState { get; private set; }
     public Player_MoveState moveState { get; private set; }
+    public Player_JumpState jumpState { get; private set; }
+    public Player_FallState fallState { get; private set; }
 
     public Vector2 moveInput { get; private set; }
 
@@ -53,10 +55,12 @@ public class Player : MonoBehaviour
 
         // state related initialization
         stateMachine = new StateMachine();
-        input = new PlayerInputSet(); // new input system 
 
+        input = new PlayerInputSet(); // new input system 
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
+        jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
+        fallState = new Player_FallState(this, stateMachine, "jumpFall");
     }
 
     // initialize state machine 
@@ -71,8 +75,8 @@ public class Player : MonoBehaviour
         HandleCollision();
         HandleInput();
         // HandleMovement();
-        HandleAnimations();
-        HandleFlip();
+        // HandleAnimations();
+        // HandleFlip();
 
         // update state machine
         stateMachine.UpdateActiveState();
@@ -181,5 +185,6 @@ public class Player : MonoBehaviour
     public void SetVelocity(float xVelocity, float yVelocity)
     {
         rb.linearVelocity = new Vector2(xVelocity, yVelocity);
+        HandleFlip();
     }
 }

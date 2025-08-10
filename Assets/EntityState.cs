@@ -4,6 +4,7 @@ public abstract class EntityState
 {
     protected Animator animator;
     protected string animatorStateBoolName;
+    protected PlayerInputSet input;
     protected Player player;
 
     protected Rigidbody2D rb;
@@ -17,6 +18,7 @@ public abstract class EntityState
 
         rb = player.rb;
         animator = player.animator;
+        input = player.input;
     }
 
     public virtual void Enter()
@@ -26,7 +28,7 @@ public abstract class EntityState
 
     public virtual void Update()
     {
-        Debug.Log("I run update of " + animatorStateBoolName);
+        animator.SetFloat("yVelocity", rb.linearVelocity.y);
     }
 
     public virtual void Exit()
