@@ -9,6 +9,8 @@ public class Player_WallSlideState : EntityState
     {
         base.Update();
         HandleWallSlide();
+        // change to wall jump state if jump key is pressed
+        if (input.Player.Jump.WasPressedThisFrame()) stateMachine.ChangeState(player.wallJumpState);
         // change state if move out of wall
         if (player.wallDetected == false) stateMachine.ChangeState(player.fallState);
         if (player.isGrounded)

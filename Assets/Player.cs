@@ -11,6 +11,7 @@ public class Player : MonoBehaviour
     public float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
     [Range(0, 1)] public float wallSlideSlowMultiplier = 0.7f;
+    public Vector2 wallJumpForce; // force when performing wall jump
 
 
     [Header("Collision details")] [SerializeField]
@@ -31,12 +32,12 @@ public class Player : MonoBehaviour
     // movement and attack event related variable
     private bool canJump = true;
     private bool canMove = true;
-    private int facingDirection = 1;
 
 
     // state related variables
     private StateMachine stateMachine;
     private float xInput;
+    public int facingDirection { get; private set; } = 1;
     public bool isGrounded { get; private set; } // ground detection flag
     public bool wallDetected { get; private set; }
 
@@ -49,6 +50,7 @@ public class Player : MonoBehaviour
     public Player_JumpState jumpState { get; private set; }
     public Player_FallState fallState { get; private set; }
     public Player_WallSlideState wallSlideState { get; private set; }
+    public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
     public Vector2 moveInput { get; private set; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -67,6 +69,7 @@ public class Player : MonoBehaviour
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
         fallState = new Player_FallState(this, stateMachine, "jumpFall");
         wallSlideState = new Player_WallSlideState(this, stateMachine, "wallSlide");
+        wallJumpState = new Player_WallJumpState(this, stateMachine, "jumpFall");
     }
 
     // initialize state machine 
