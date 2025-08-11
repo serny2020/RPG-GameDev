@@ -9,7 +9,6 @@ public class Player_MoveState : Player_GroundedState
     {
         base.Update();
 
-        if (rb.linearVelocity.y < 0) stateMachine.ChangeState(player.fallState);
         if (player.moveInput.x == 0)
             stateMachine.ChangeState(player.idleState);
         player.SetVelocity(player.moveInput.x * player.moveSpeed, rb.linearVelocity.y);

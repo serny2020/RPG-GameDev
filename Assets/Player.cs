@@ -10,10 +10,13 @@ public class Player : MonoBehaviour
 
     public float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
+    [Range(0, 1)] public float wallSlideSlowMultiplier = 0.7f;
 
 
     [Header("Collision details")] [SerializeField]
     private float groundCheckDistance;
+
+    [SerializeField] private float wallCheckDistance; // for checking distance from wall
 
     [SerializeField] private LayerMask whatIsGround;
 
@@ -22,18 +25,20 @@ public class Player : MonoBehaviour
 
     [SerializeField] private LayerMask whatIsEnemy;
     [SerializeField] private Transform attackPoint; // this will be an empty object
-    public bool isGrounded; // ground detection flag
 
     [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
 
     // movement and attack event related variable
     private bool canJump = true;
     private bool canMove = true;
+    private int facingDirection = 1;
 
 
     // state related variables
     private StateMachine stateMachine;
     private float xInput;
+    public bool isGrounded { get; private set; } // ground detection flag
+    public bool wallDetected { get; private set; }
 
     // set up new input system
     public PlayerInputSet input { get; private set; }
@@ -43,7 +48,7 @@ public class Player : MonoBehaviour
     public Player_MoveState moveState { get; private set; }
     public Player_JumpState jumpState { get; private set; }
     public Player_FallState fallState { get; private set; }
-
+    public Player_WallSlideState wallSlideState { get; private set; }
     public Vector2 moveInput { get; private set; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -61,6 +66,7 @@ public class Player : MonoBehaviour
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
         fallState = new Player_FallState(this, stateMachine, "jumpFall");
+        wallSlideState = new Player_WallSlideState(this, stateMachine, "wallSlide");
     }
 
     // initialize state machine 
@@ -82,12 +88,12 @@ public class Player : MonoBehaviour
         stateMachine.UpdateActiveState();
     }
 
-    // register new input system
+    // enable new input system
     private void OnEnable()
     {
         input.Enable();
 
-
+        // register new input system to the game engine
         input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
         input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
     }
@@ -110,6 +116,8 @@ public class Player : MonoBehaviour
         );
 
         Gizmos.DrawWireSphere(attackPoint.position, attackRadius); // measuring the attack range
+        Gizmos.DrawLine(transform.position,
+            transform.position + new Vector3(wallCheckDistance * facingDirection, 0)); // measure distance from wall
     }
 
     // callback events for move and attack
@@ -130,8 +138,36 @@ public class Player : MonoBehaviour
     private void HandleCollision()
     {
         isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, whatIsGround);
+        wallDetected = Physics2D.Raycast(transform.position, Vector2.right * facingDirection, wallCheckDistance,
+            whatIsGround);
     }
 
+    //[ContextMenu("Flip")]
+    public void Flip()
+    {
+        transform.Rotate(0, 180, 0);
+        facingRight = !facingRight;
+        facingDirection *= -1;
+    }
+
+    private void HandleFlip()
+    {
+        if (rb.linearVelocity.x > 0 && !facingRight)
+            Flip();
+        else if (rb.linearVelocity.x < 0 && facingRight) Flip();
+    }
+
+    // used to transfer keyboard input to velocity 
+    public void SetVelocity(float xVelocity, float yVelocity)
+    {
+        rb.linearVelocity = new Vector2(xVelocity, yVelocity);
+        HandleFlip();
+    }
+
+
+    /*
+     * below is code for old input system
+     */
     private void HandleMovement()
     {
         if (canMove)
@@ -147,7 +183,6 @@ public class Player : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space)) TryToJump();
         if (Input.GetKeyDown(KeyCode.Mouse0)) TryToAttack();
     }
-
 
     private void TryToJump()
     {
@@ -166,25 +201,5 @@ public class Player : MonoBehaviour
         animator.SetFloat("xVelocity", rb.linearVelocity.x); // transit to move state
         animator.SetFloat("yVelocity", rb.linearVelocity.y); // transit to jump/fall state
         animator.SetBool("isGrounded", isGrounded); // conditional check of move or jump
-    }
-
-    //[ContextMenu("Flip")]
-    private void Flip()
-    {
-        transform.Rotate(0, 180, 0);
-        facingRight = !facingRight;
-    }
-
-    private void HandleFlip()
-    {
-        if (rb.linearVelocity.x > 0 && !facingRight)
-            Flip();
-        else if (rb.linearVelocity.x < 0 && facingRight) Flip();
-    }
-
-    public void SetVelocity(float xVelocity, float yVelocity)
-    {
-        rb.linearVelocity = new Vector2(xVelocity, yVelocity);
-        HandleFlip();
     }
 }

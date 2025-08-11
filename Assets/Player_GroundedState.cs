@@ -9,6 +9,9 @@ public class Player_GroundedState : EntityState
     // Update is called once per frame
     public override void Update()
     {
+        // change to fall state only when player is not on the ground and falling
+        // not on ground check is necessary since ground detection happens before character actually grounded (velocity on y still negative)
+        if (rb.linearVelocity.y < 0 && !player.isGrounded) stateMachine.ChangeState(player.fallState);
         // if (player.input.Player)
         if (input.Player.Jump.WasPerformedThisFrame()) stateMachine.ChangeState(player.jumpState);
     }
