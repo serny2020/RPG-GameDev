@@ -11,8 +11,13 @@ public class Player : MonoBehaviour
     public float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
     [Range(0, 1)] public float wallSlideSlowMultiplier = 0.7f;
+
     public Vector2 wallJumpForce; // force when performing wall jump
 
+    // variables for dashing
+    [Space] public float dashDuration = 0.25f;
+
+    public float dashSpeed = 20;
 
     [Header("Collision details")] [SerializeField]
     private float groundCheckDistance;
@@ -29,10 +34,17 @@ public class Player : MonoBehaviour
 
     [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
 
+
+    /*
+     * Below is for the old input system
+     */
     // movement and attack event related variable
     private bool canJump = true;
-    private bool canMove = true;
 
+    private bool canMove = true;
+    /*
+     * Ends of variable in old input system
+     */
 
     // state related variables
     private StateMachine stateMachine;
@@ -51,6 +63,7 @@ public class Player : MonoBehaviour
     public Player_FallState fallState { get; private set; }
     public Player_WallSlideState wallSlideState { get; private set; }
     public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
+    public Player_DashState dashState { get; private set; } // dash state
     public Vector2 moveInput { get; private set; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -70,6 +83,7 @@ public class Player : MonoBehaviour
         fallState = new Player_FallState(this, stateMachine, "jumpFall");
         wallSlideState = new Player_WallSlideState(this, stateMachine, "wallSlide");
         wallJumpState = new Player_WallJumpState(this, stateMachine, "jumpFall");
+        dashState = new Player_DashState(this, stateMachine, "dash");
     }
 
     // initialize state machine 

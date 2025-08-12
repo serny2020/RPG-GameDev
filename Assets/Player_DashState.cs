@@ -1,0 +1,55 @@
+public class Player_DashState : EntityState
+{
+    private int dashDirection;
+    private float originalGravityScale;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public Player_DashState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine,
+        stateName)
+    {
+    }
+
+    public override void Enter()
+    {
+        base.Enter();
+        dashDirection = player.facingDirection; // save the direction before entering dash state
+        stateTimer = player.dashDuration; // initial dash time
+        originalGravityScale = rb.gravityScale; // store the gravity data before dashing
+        rb.gravityScale = 0; // eliminate gravity effect on y velocity while dashing
+    }
+
+    public override void Update()
+    {
+        base.Update();
+        // adjust dash speed
+        player.SetVelocity(player.dashSpeed * dashDirection, 0);
+        // change to idle state if times out
+        if (stateTimer < 0)
+        {
+            if (player.isGrounded) stateMachine.ChangeState(player.idleState);
+            else stateMachine.ChangeState(player.fallState);
+        }
+    }
+
+    // reset velocity when out of dash mode 
+    // preventing out of speed in air dashing
+    public override void Exit()
+    {
+        base.Exit();
+        player.SetVelocity(0, 0);
+        rb.gravityScale = originalGravityScale; // reset to the gravity before dashing
+    }
+
+    // if wall is detected while dashing
+    // transfer its state
+    private void CancelDashIfNeeded()
+    {
+        if (player.wallDetected)
+        {
+            if (player.isGrounded)
+                stateMachine.ChangeState(player.idleState); // change to idle is on ground
+            else
+                stateMachine.ChangeState(player.wallSlideState); // change to slide if in air
+        }
+    }
+}
