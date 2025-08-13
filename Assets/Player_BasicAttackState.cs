@@ -4,11 +4,11 @@ public class Player_BasicAttackState : EntityState
 {
     private const int FirstComboIndex = 1; // attack index starts from 1
     private readonly int comboLimit = 3; // total amount of attacks
+    private int attackDir; // attack direction
     private float attackVelocityTimer; // tracking the time decay of attack 
     private bool comboAttackQueued; // used for seamless connection between combo attack
     private int comboIndex = 1; // for combo attack
     private float lastTimeAttacked; // track time passed from the last attack
-
 
     public Player_BasicAttackState(Player player, StateMachine stateMachine, string stateName) : base(player,
         stateMachine, stateName)
@@ -27,7 +27,12 @@ public class Player_BasicAttackState : EntityState
         comboAttackQueued = false; // initial combo attack status is false
         // check if combo index is out of limit
         ResetComboIndexIfNeeded();
-        animator.SetInteger("basicAttackIndex", comboIndex); // set the attack index 
+        // change attack direction if necessary
+        if (player.moveInput.x != 0)
+            attackDir = (int)player.moveInput.x;
+        else
+            attackDir = player.facingDirection;
+        animator.SetInteger("basicAttackIndex", comboIndex); // set the attack index for attack combo
         ApplyAttackVelocity(); // attack feedback initialization
     }
 
@@ -38,20 +43,23 @@ public class Player_BasicAttackState : EntityState
         if (input.Player.Attack.WasPressedThisFrame())
             // comboAttackQueued = true; // enter combo attack substate
             QueueNextAttack();
-        // if event is triggered, enter idle state
-        if (triggerCalled)
+        // if event is triggered, exit state
+        if (triggerCalled) HandleStateExit();
+    }
+
+    private void HandleStateExit()
+    {
+        if (comboAttackQueued)
         {
-            if (comboAttackQueued)
-            {
-                animator.SetBool(animatorStateBoolName, false); // exit current frame of sub-state
-                player.EnterAttackStateWithDelay(); // enter next sub-state that is next frame of current attack combo
-            }
-            else
-            {
-                stateMachine.ChangeState(player.idleState);
-            }
+            animator.SetBool(animatorStateBoolName, false); // exit current frame of sub-state
+            player.EnterAttackStateWithDelay(); // enter next sub-state that is next frame of current attack combo
+        }
+        else
+        {
+            stateMachine.ChangeState(player.idleState);
         }
     }
+
 
     private void QueueNextAttack()
     {
@@ -73,7 +81,8 @@ public class Player_BasicAttackState : EntityState
         attackVelocityTimer = player.attackVelocityDuration; // sliding duration 
         // adjust attack velocity for different attack
         var attackVelocity = player.attackVelocity[comboIndex - 1]; // get the current attack velocity
-        player.SetVelocity(attackVelocity.x * player.facingDirection,
+        // player.SetVelocity(attackVelocity.x * player.facingDirection,
+        player.SetVelocity(attackVelocity.x * attackDir,
             attackVelocity.y); // give some attack speed
     }
 

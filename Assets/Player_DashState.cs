@@ -12,7 +12,11 @@ public class Player_DashState : EntityState
     public override void Enter()
     {
         base.Enter();
-        dashDirection = player.facingDirection; // save the direction before entering dash state
+        // dashDirection = player.facingDirection; // save the direction before entering dash state
+        dashDirection =
+            player.moveInput.x != 0
+                ? (int)player.moveInput.x
+                : player.facingDirection; // save the direction before entering dash state
         stateTimer = player.dashDuration; // initial dash time
         originalGravityScale = rb.gravityScale; // store the gravity data before dashing
         rb.gravityScale = 0; // eliminate gravity effect on y velocity while dashing
