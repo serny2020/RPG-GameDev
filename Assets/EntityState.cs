@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// class that holding information about player state
 public abstract class EntityState
 {
     protected Animator animator;
@@ -8,9 +9,17 @@ public abstract class EntityState
     protected Player player;
 
     protected Rigidbody2D rb;
+    protected float stateDuration;
     protected StateMachine stateMachine;
     protected float stateTimer; // clock counting the dash time
+    protected bool triggerCalled; // toggle off attack
 
+    /*
+     * Class constructor for entity state
+     * Player is the current object
+     * stateMachine is the root of all state classes
+     * stateName is the switch value used to toggle on/off the state
+     */
     public EntityState(Player player, StateMachine stateMachine, string stateName)
     {
         this.player = player;
@@ -25,6 +34,7 @@ public abstract class EntityState
     public virtual void Enter()
     {
         player.animator.SetBool(animatorStateBoolName, true);
+        triggerCalled = false; // default state of attack
     }
 
     public virtual void Update()
@@ -38,7 +48,7 @@ public abstract class EntityState
 
     public virtual void Exit()
     {
-        player.animator.SetBool(animatorStateBoolName, false);
+        player.animator.SetBool(animatorStateBoolName, false); // exit state by setting state bool var to false
     }
 
     // more constraints for transferring to dash state
@@ -49,5 +59,11 @@ public abstract class EntityState
         if (player.wallDetected) return false;
         if (stateMachine.currentState == player.dashState) return false;
         return true;
+    }
+
+    // event turn off attack
+    public void CallAnimationTrigger()
+    {
+        triggerCalled = true;
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Player : MonoBehaviour
@@ -34,6 +35,11 @@ public class Player : MonoBehaviour
 
     [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
 
+    // variable used to tweak smooth attack transition from other states
+    public Vector2[] attackVelocity;
+    public float attackVelocityDuration = .1f;
+
+    public float comboResetTime = 1; // variable to track the time of combo attack
 
     /*
      * Below is for the old input system
@@ -42,6 +48,8 @@ public class Player : MonoBehaviour
     private bool canJump = true;
 
     private bool canMove = true;
+
+    private Coroutine queuedAttackCo; // used for smooth transition within attack combo
     /*
      * Ends of variable in old input system
      */
@@ -64,6 +72,7 @@ public class Player : MonoBehaviour
     public Player_WallSlideState wallSlideState { get; private set; }
     public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
     public Player_DashState dashState { get; private set; } // dash state
+    public Player_BasicAttackState basicAttackState { get; private set; } // basic attack state
     public Vector2 moveInput { get; private set; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -84,6 +93,7 @@ public class Player : MonoBehaviour
         wallSlideState = new Player_WallSlideState(this, stateMachine, "wallSlide");
         wallJumpState = new Player_WallJumpState(this, stateMachine, "jumpFall");
         dashState = new Player_DashState(this, stateMachine, "dash");
+        basicAttackState = new Player_BasicAttackState(this, stateMachine, "basicAttack");
     }
 
     // initialize state machine 
@@ -137,20 +147,6 @@ public class Player : MonoBehaviour
             transform.position + new Vector3(wallCheckDistance * facingDirection, 0)); // measure distance from wall
     }
 
-    // callback events for move and attack
-    public void EnableMovementAndJump(bool enable)
-    {
-        canMove = enable;
-        canJump = enable;
-    }
-
-    // callback events for attack
-    public void DamageEnemies()
-    {
-        var enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
-        // enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
-        foreach (var enemy in enemyColliders) enemy.GetComponent<Enemy>().TakeDamage();
-    }
 
     private void HandleCollision()
     {
@@ -181,6 +177,24 @@ public class Player : MonoBehaviour
         HandleFlip();
     }
 
+    // function calls to switch off attack
+    public void CallAnimationTrigger()
+    {
+        stateMachine.currentState.CallAnimationTrigger();
+    }
+
+    public void EnterAttackStateWithDelay()
+    {
+        if (queuedAttackCo != null) StopCoroutine(queuedAttackCo); // prevent multiple substate triggered at once 
+
+        queuedAttackCo = StartCoroutine(EnterAttackStateWithDelayCo());
+    }
+
+    private IEnumerator EnterAttackStateWithDelayCo()
+    {
+        yield return new WaitForEndOfFrame(); // wait until current combo attack finished
+        stateMachine.ChangeState(basicAttackState);
+    }
 
     /*
      * below is code for old input system
@@ -218,5 +232,20 @@ public class Player : MonoBehaviour
         animator.SetFloat("xVelocity", rb.linearVelocity.x); // transit to move state
         animator.SetFloat("yVelocity", rb.linearVelocity.y); // transit to jump/fall state
         animator.SetBool("isGrounded", isGrounded); // conditional check of move or jump
+    }
+
+    // callback events for move and attack
+    public void EnableMovementAndJump(bool enable)
+    {
+        canMove = enable;
+        canJump = enable;
+    }
+
+    // callback events for attack
+    public void DamageEnemies()
+    {
+        var enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
+        // enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
+        foreach (var enemy in enemyColliders) enemy.GetComponent<Enemy>().TakeDamage();
     }
 }

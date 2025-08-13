@@ -13,7 +13,9 @@ public class Player_GroundedState : EntityState
         // change to fall state only when player is not on the ground and falling
         // not on ground check is necessary since ground detection happens before character actually grounded (velocity on y still negative)
         if (rb.linearVelocity.y < 0 && !player.isGrounded) stateMachine.ChangeState(player.fallState);
-        // if (player.input.Player)
+        // if Jump is detected from the input system, change to its state
         if (input.Player.Jump.WasPerformedThisFrame()) stateMachine.ChangeState(player.jumpState);
+        // attack
+        if (input.Player.Attack.WasPerformedThisFrame()) stateMachine.ChangeState(player.basicAttackState);
     }
 }
