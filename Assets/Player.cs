@@ -12,6 +12,7 @@ public class Player : MonoBehaviour
     public float jumpForce = 12f;
     [SerializeField] private bool facingRight = true;
     [Range(0, 1)] public float wallSlideSlowMultiplier = 0.7f;
+    [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
 
     public Vector2 wallJumpForce; // force when performing wall jump
 
@@ -33,10 +34,10 @@ public class Player : MonoBehaviour
     [SerializeField] private LayerMask whatIsEnemy;
     [SerializeField] private Transform attackPoint; // this will be an empty object
 
-    [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
 
     // variable used to tweak smooth attack transition from other states
     public Vector2[] attackVelocity;
+    public Vector2 jumpAttackVelocity;
     public float attackVelocityDuration = .1f;
 
     public float comboResetTime = 1; // variable to track the time of combo attack
@@ -72,7 +73,8 @@ public class Player : MonoBehaviour
     public Player_WallSlideState wallSlideState { get; private set; }
     public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
     public Player_DashState dashState { get; private set; } // dash state
-    public Player_BasicAttackState basicAttackState { get; private set; } // basic attack state
+    public Player_BasicAttackState basicAttackState { get; private set; } // basic attack state 
+    public Player_JumpAttackState jumpAttackState { get; private set; } // jump attack 
     public Vector2 moveInput { get; private set; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -94,6 +96,7 @@ public class Player : MonoBehaviour
         wallJumpState = new Player_WallJumpState(this, stateMachine, "jumpFall");
         dashState = new Player_DashState(this, stateMachine, "dash");
         basicAttackState = new Player_BasicAttackState(this, stateMachine, "basicAttack");
+        jumpAttackState = new Player_JumpAttackState(this, stateMachine, "jumpAttack");
     }
 
     // initialize state machine 

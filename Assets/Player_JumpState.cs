@@ -15,6 +15,11 @@ public class Player_JumpState : Player_AiredState
     public override void Update()
     {
         base.Update();
-        if (rb.linearVelocity.y < 0) stateMachine.ChangeState(player.fallState);
+        // NOTE: Avoid transitioning to fall state during a jump attack.
+        // The jump attack applies a negative vertical velocity to simulate
+        // a heavy downward strike. Without this check, that velocity would
+        // incorrectly trigger a fall state transition.
+        if (rb.linearVelocity.y < 0 && stateMachine.currentState != player.jumpAttackState)
+            stateMachine.ChangeState(player.fallState);
     }
 }
