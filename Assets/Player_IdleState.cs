@@ -17,6 +17,10 @@ public class Player_IdleState : Player_GroundedState
     {
         base.Update();
 
+        // prevent moving into wall
+        if (player.moveInput.x == player.facingDirection && player.wallDetected)
+            return; // skip the code below
+
         if (player.moveInput.x != 0)
             stateMachine.ChangeState(player.moveState);
 
