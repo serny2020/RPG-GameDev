@@ -27,6 +27,8 @@ public class Player : MonoBehaviour
     [SerializeField] private float wallCheckDistance; // for checking distance from wall
 
     [SerializeField] private LayerMask whatIsGround;
+    [SerializeField] private Transform primaryWallCheck;
+    [SerializeField] private Transform secondaryWallCheck;
 
     [Header("Attack details")] [SerializeField]
     private float attackRadius;
@@ -146,15 +148,21 @@ public class Player : MonoBehaviour
         );
 
         Gizmos.DrawWireSphere(attackPoint.position, attackRadius); // measuring the attack range
-        Gizmos.DrawLine(transform.position,
-            transform.position + new Vector3(wallCheckDistance * facingDirection, 0)); // measure distance from wall
+        Gizmos.DrawLine(primaryWallCheck.position,
+            primaryWallCheck.position +
+            new Vector3(wallCheckDistance * facingDirection, 0)); // first check measuring distance from wall
+        Gizmos.DrawLine(secondaryWallCheck.position,
+            secondaryWallCheck.position +
+            new Vector3(wallCheckDistance * facingDirection, 0)); // second check measuring distance from wall
     }
 
 
     private void HandleCollision()
     {
         isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, whatIsGround);
-        wallDetected = Physics2D.Raycast(transform.position, Vector2.right * facingDirection, wallCheckDistance,
+        wallDetected = Physics2D.Raycast(primaryWallCheck.position, Vector2.right * facingDirection, wallCheckDistance,
+            whatIsGround) && Physics2D.Raycast(secondaryWallCheck.position, Vector2.right * facingDirection,
+            wallCheckDistance,
             whatIsGround);
     }
 
