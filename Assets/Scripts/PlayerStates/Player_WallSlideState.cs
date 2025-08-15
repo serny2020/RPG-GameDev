@@ -16,7 +16,10 @@ public class Player_WallSlideState : EntityState
         if (player.isGrounded)
         {
             stateMachine.ChangeState(player.idleState);
-            player.Flip(); // change facing direction 
+            if (player.facingDirection !=
+                player.moveInput
+                    .x) // Only flip sprite when facing opposite to movement direction to prevent jitter/glitch 
+                player.Flip(); // change facing direction 
         }
     }
 
