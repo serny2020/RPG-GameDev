@@ -1,4 +1,4 @@
-public class Player_DashState : EntityState
+public class Player_DashState : PlayerState
 {
     private int dashDirection;
     private float originalGravityScale;

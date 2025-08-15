@@ -1,4 +1,4 @@
-public class Player_WallJumpState : EntityState
+public class Player_WallJumpState : PlayerState
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Player_WallJumpState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine,

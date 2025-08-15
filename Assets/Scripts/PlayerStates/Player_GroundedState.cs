@@ -1,4 +1,4 @@
-public class Player_GroundedState : EntityState
+public class Player_GroundedState : PlayerState
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Player_GroundedState(Player player, StateMachine stateMachine, string stateName) : base(player, stateMachine,
