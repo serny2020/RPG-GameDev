@@ -3,45 +3,44 @@ using UnityEngine;
 public class Entity : MonoBehaviour
 {
     public Rigidbody2D rb;
-    
-    // state related variables
-    protected StateMachine stateMachine;
     [SerializeField] private bool facingRight = true;
-    public int facingDirection { get; private set; } = 1;
-    public bool isGrounded { get; private set; } // ground detection flag
-    public bool wallDetected { get; private set; }
-    public Animator animator { get; private set; } // get the player
 
     [Header("Collision detection")] [SerializeField]
     private float groundCheckDistance;
+
+    [SerializeField] private Transform groundCheck; // separate field for checking if standing on ground
     [SerializeField] private float wallCheckDistance; // for checking distance from wall
     [SerializeField] private LayerMask whatIsGround;
     [SerializeField] private Transform primaryWallCheck;
     [SerializeField] private Transform secondaryWallCheck;
-    
-    
+
+
     // attacking enermy
     [SerializeField] private Transform attackPoint; // this will be an empty object
     [SerializeField] private float attackRadius;
     [SerializeField] private LayerMask whatIsEnemy;
+
+    // state related variables
+    protected StateMachine stateMachine;
+    public int facingDirection { get; private set; } = 1;
+    public bool isGrounded { get; private set; } // ground detection flag
+    public bool wallDetected { get; private set; }
+
+    public Animator animator { get; private set; } // get the player
     // public Collider2D[] enemyColliders // debug: check for enemy attacks;
-    
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
 
-
         // state related initialization
         stateMachine = new StateMachine();
-
-
     }
 
     protected virtual void Start()
     {
-        
     }
 
     // Update is called once per frame
@@ -58,7 +57,6 @@ public class Entity : MonoBehaviour
     }
 
 
-
     // Called by Unity in the editor (and during Play mode if gizmos are enabled)
     // Used to draw debug visuals in the Scene view
     private void OnDrawGizmos()
@@ -67,27 +65,37 @@ public class Entity : MonoBehaviour
         // The line starts at the GameObject's position (transform.position)
         // and ends at a point groundCheckDistance units below it on the Y axis
         Gizmos.DrawLine(
-            transform.position, // Start point of the line
-            transform.position + new Vector3(0, -groundCheckDistance) // End point of the line (downward offset)
+            groundCheck.position, // Start point of the line
+            groundCheck.position + new Vector3(0, -groundCheckDistance) // End point of the line (downward offset)
         );
 
         Gizmos.DrawWireSphere(attackPoint.position, attackRadius); // measuring the attack range
         Gizmos.DrawLine(primaryWallCheck.position,
             primaryWallCheck.position +
             new Vector3(wallCheckDistance * facingDirection, 0)); // first check measuring distance from wall
-        Gizmos.DrawLine(secondaryWallCheck.position,
-            secondaryWallCheck.position +
-            new Vector3(wallCheckDistance * facingDirection, 0)); // second check measuring distance from wall
+        // do secondary wall check if needed
+        if (secondaryWallCheck != null)
+            Gizmos.DrawLine(secondaryWallCheck.position,
+                secondaryWallCheck.position +
+                new Vector3(wallCheckDistance * facingDirection, 0)); // second check measuring distance from wall
     }
 
 
     private void HandleCollision()
     {
-        isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, whatIsGround);
-        wallDetected = Physics2D.Raycast(primaryWallCheck.position, Vector2.right * facingDirection, wallCheckDistance,
-            whatIsGround) && Physics2D.Raycast(secondaryWallCheck.position, Vector2.right * facingDirection,
-            wallCheckDistance,
-            whatIsGround);
+        isGrounded = Physics2D.Raycast(groundCheck.position, Vector2.down, groundCheckDistance, whatIsGround);
+        // do double wall check if required
+        if (secondaryWallCheck != null)
+            wallDetected = Physics2D.Raycast(primaryWallCheck.position, Vector2.right * facingDirection,
+                wallCheckDistance,
+                whatIsGround) && Physics2D.Raycast(secondaryWallCheck.position, Vector2.right * facingDirection,
+                wallCheckDistance,
+                whatIsGround);
+        else
+            // only do one wall check
+            wallDetected = Physics2D.Raycast(primaryWallCheck.position, Vector2.right * facingDirection,
+                wallCheckDistance,
+                whatIsGround);
     }
 
     //[ContextMenu("Flip")]
@@ -117,13 +125,12 @@ public class Entity : MonoBehaviour
     {
         stateMachine.currentState.CallAnimationTrigger();
     }
-    
+
     // callback events for attack
     public void DamageEnemies()
     {
         var enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
         // enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
-        foreach (var enemy in enemyColliders) enemy.GetComponent<Enemy>().TakeDamage();
+        foreach (var enemy in enemyColliders) enemy.GetComponent<Enemy_Old>().TakeDamage();
     }
-    
 }

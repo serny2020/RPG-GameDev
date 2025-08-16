@@ -3,7 +3,6 @@ using UnityEngine;
 public abstract class EntityState
 {
     protected Animator animator;
-
     protected string animatorStateBoolName;
     protected Rigidbody2D rb;
     protected float stateDuration;
