@@ -6,11 +6,11 @@ public class Entity : MonoBehaviour
     [SerializeField] private bool facingRight = true;
 
     [Header("Collision detection")] [SerializeField]
-    private float groundCheckDistance;
+    protected LayerMask whatIsGround;
 
+    [SerializeField] private float groundCheckDistance;
     [SerializeField] private Transform groundCheck; // separate field for checking if standing on ground
     [SerializeField] private float wallCheckDistance; // for checking distance from wall
-    [SerializeField] private LayerMask whatIsGround;
     [SerializeField] private Transform primaryWallCheck;
     [SerializeField] private Transform secondaryWallCheck;
 
@@ -59,7 +59,7 @@ public class Entity : MonoBehaviour
 
     // Called by Unity in the editor (and during Play mode if gizmos are enabled)
     // Used to draw debug visuals in the Scene view
-    private void OnDrawGizmos()
+    protected virtual void OnDrawGizmos()
     {
         // Draws a straight line in the Scene view
         // The line starts at the GameObject's position (transform.position)

@@ -1,4 +1,4 @@
-public class Enemy_MoveState : EnemyState
+public class Enemy_MoveState : Enemy_GroundedState
 {
     public Enemy_MoveState(Enemy enemy, StateMachine stateMachine, string animatorStateBoolName) : base(enemy,
         stateMachine, animatorStateBoolName)
