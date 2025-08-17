@@ -15,28 +15,40 @@ public class Enemy_BattleState : EnemyState
         // get the player location 
         if (player == null)
             // player = GameObject.Find("Player").transform // costly operation
-            player = enemy.PlayerDetection().transform; // use ray cast to get player
+            player = enemy.PlayerDetected().transform; // use ray cast to get player
     }
 
     public override void Update()
     {
         base.Update();
         // set the time of meeting player last time
-        if (enemy.PlayerDetection() == true) UpdateBattleTimer();
+        if (enemy.PlayerDetected() == true) UpdateBattleTimer();
         if (BattleTimeIsOver())
             // change to idle after forget time
             stateMachine.ChangeState(enemy.idleState);
         // perform action of battle state 
-        if (WithinAttackRange())
-            // attack if within range
+        if (WithinAttackRange() && enemy.PlayerDetected() == true)
+            // attack if within range and player is in the same direction 
             stateMachine.ChangeState(enemy.attackState);
+        // hoop back if player is too close
+        if (ShouldRetreat())
+        {
+            rb.linearVelocity =
+                new Vector2(enemy.retreatVelocity.x * -DirectionToPlayer(), enemy.retreatVelocity.y); // jump back
+            enemy.HandleFlip(DirectionToPlayer());
+        }
         else
             // move towards player in the x direction
+        {
             enemy.SetVelocity(enemy.battleMoveSpeed * DirectionToPlayer(), rb.linearVelocity.y);
+        }
     }
-    
+
     // set forget time when player disappear from range
-    private bool BattleTimeIsOver() => Time.time > enemy.lastTimeWasInBattle + enemy.battleTimeDuration;
+    private bool BattleTimeIsOver()
+    {
+        return Time.time > enemy.lastTimeWasInBattle + enemy.battleTimeDuration;
+    }
 
     private void UpdateBattleTimer()
     {
@@ -53,6 +65,7 @@ public class Enemy_BattleState : EnemyState
     private float DistanceToPlayer()
     {
         if (player == null) return float.MaxValue;
+        // range of detection is a circle (from negative to positive) 
         return Mathf.Abs(player.position.x - enemy.transform.position.x);
     }
 
@@ -61,5 +74,11 @@ public class Enemy_BattleState : EnemyState
     {
         if (player == null) return 0;
         return player.position.x > enemy.transform.position.x ? 1 : -1;
+    }
+
+    // check if player is too close
+    private bool ShouldRetreat()
+    {
+        return DistanceToPlayer() < enemy.minRetreatDistance;
     }
 }

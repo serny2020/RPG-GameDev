@@ -106,18 +106,18 @@ public class Entity : MonoBehaviour
         facingDirection *= -1;
     }
 
-    private void HandleFlip()
+    public void HandleFlip(float xVelocity)
     {
-        if (rb.linearVelocity.x > 0 && !facingRight)
+        if (xVelocity > 0 && !facingRight)
             Flip();
-        else if (rb.linearVelocity.x < 0 && facingRight) Flip();
+        else if (xVelocity < 0 && facingRight) Flip();
     }
 
     // used to transfer keyboard input to velocity 
     public void SetVelocity(float xVelocity, float yVelocity)
     {
         rb.linearVelocity = new Vector2(xVelocity, yVelocity);
-        HandleFlip();
+        HandleFlip(xVelocity);
     }
 
     // function calls to switch off attack

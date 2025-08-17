@@ -10,7 +10,7 @@ public class Enemy_GroundedState : EnemyState
     {
         base.Update();
 
-        if (enemy.PlayerDetection() == true)
+        if (enemy.PlayerDetected() == true)
             // change to battle state if player is detected 
             stateMachine.ChangeState(enemy.battleState);
     }
