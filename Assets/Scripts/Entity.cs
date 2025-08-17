@@ -44,7 +44,7 @@ public class Entity : MonoBehaviour
     }
 
     // Update is called once per frame
-    private void Update()
+    protected virtual void Update()
     {
         HandleCollision();
         // HandleInput();

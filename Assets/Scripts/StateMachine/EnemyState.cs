@@ -20,6 +20,11 @@ public class EnemyState : EntityState
         // for testing, trigger attack manually 
         if (Input.GetKeyDown(KeyCode.F))
             stateMachine.ChangeState(enemy.attackState);
-        animator.SetFloat("MoveAnimSpeedMultiplier", enemy.MoveAnimSpeedMultiplier); // adjust animation walking speed
+        // adjust walking animation speed by setting the battle multiplier
+        var battleAnimSpeedMultiplier =
+            enemy.battleMoveSpeed / enemy.moveSpeed; // multiplier is the division difference
+        animator.SetFloat("battleAnimSpeedMultiplier", battleAnimSpeedMultiplier);
+        animator.SetFloat("moveAnimSpeedMultiplier", enemy.MoveAnimSpeedMultiplier); // adjust animation walking speed
+        animator.SetFloat("xVelocity", rb.linearVelocity.x); // toggle move or idle in the battle state
     }
 }
