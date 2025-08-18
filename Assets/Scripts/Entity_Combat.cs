@@ -24,8 +24,9 @@ public class Entity_Combat : MonoBehaviour
         foreach (var target in targetColliders)
         {
             // Debug.Log("Attacking " + target.name);
-            Entity_Health targetHealth = target.GetComponent<Entity_Health>();
-            targetHealth.TakeDamage(damage); // reduce points from health object
+            var targetHealth = target.GetComponent<Entity_Health>();
+            // passing current object location to the target
+            targetHealth?.TakeDamage(damage, transform); // reduce points from health object 
         }
     }
 

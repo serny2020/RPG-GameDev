@@ -5,7 +5,8 @@ public class Entity_Health : MonoBehaviour
     [SerializeField] protected float maxHp = 100;
     [SerializeField] protected bool isDead;
 
-    public virtual void TakeDamage(float damage)
+    // takeDamage method takes damage point and location of object doing the attack
+    public virtual void TakeDamage(float damage, Transform damageDealer)
     {
         if (isDead) return;
         ReduceHp(damage);

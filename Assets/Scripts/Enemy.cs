@@ -34,6 +34,7 @@ public class Enemy : Entity
     public Enemy_BattleState battleState; // blender tree comprised move and idle
     public Enemy_IdleState idleState;
     public Enemy_MoveState moveState;
+    public Transform player { get; private set; } // get the player object from TryEnterBattleState method 
 
     protected override void Update()
     {
@@ -61,6 +62,17 @@ public class Enemy : Entity
                 playerCheck.position.y));
     }
 
+    public void TryEnterBattleState(Transform player)
+    {
+        // make sure not in the battle state nor attack state
+        if (stateMachine.currentState == battleState)
+            return;
+        if (stateMachine.currentState == attackState)
+            return;
+        this.player = player; // passing the player object 
+        stateMachine.ChangeState(battleState);
+    }
+
     // detect if it is player from ray cast function
     public RaycastHit2D PlayerDetected()
     {
@@ -69,5 +81,12 @@ public class Enemy : Entity
 
         if (hit.collider == null || hit.collider.gameObject.layer != LayerMask.NameToLayer("Player")) return default;
         return hit;
+    }
+
+    // player reference either from direction of ray cast or from behind 
+    public Transform GetPlayerReference()
+    {
+        if (player == null) player = PlayerDetected().transform;
+        return player;
     }
 }

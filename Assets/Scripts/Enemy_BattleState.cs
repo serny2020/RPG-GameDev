@@ -12,10 +12,23 @@ public class Enemy_BattleState : EnemyState
     public override void Enter()
     {
         base.Enter();
-        // get the player location 
+        // if (player == null)
+        //     player = enemy.player; // initial player object when enter this battle state
+        // // get the player location 
+        // if (player == null)
+        //     // player = GameObject.Find("Player").transform // costly operation
+        //     player = enemy.PlayerDetected().transform; // use ray cast to get player
+
+        UpdateBattleTimer(); // start timer if enter battle mode by getting attack from back 
         if (player == null)
-            // player = GameObject.Find("Player").transform // costly operation
-            player = enemy.PlayerDetected().transform; // use ray cast to get player
+            enemy.GetPlayerReference();
+        // hop back if player is too close
+        if (ShouldRetreat())
+        {
+            rb.linearVelocity =
+                new Vector2(enemy.retreatVelocity.x * -DirectionToPlayer(), enemy.retreatVelocity.y); // jump back
+            enemy.HandleFlip(DirectionToPlayer()); // change direction to player
+        }
     }
 
     public override void Update()
@@ -30,18 +43,10 @@ public class Enemy_BattleState : EnemyState
         if (WithinAttackRange() && enemy.PlayerDetected() == true)
             // attack if within range and player is in the same direction 
             stateMachine.ChangeState(enemy.attackState);
-        // hoop back if player is too close
-        if (ShouldRetreat())
-        {
-            rb.linearVelocity =
-                new Vector2(enemy.retreatVelocity.x * -DirectionToPlayer(), enemy.retreatVelocity.y); // jump back
-            enemy.HandleFlip(DirectionToPlayer());
-        }
+
         else
             // move towards player in the x direction
-        {
             enemy.SetVelocity(enemy.battleMoveSpeed * DirectionToPlayer(), rb.linearVelocity.y);
-        }
     }
 
     // set forget time when player disappear from range
