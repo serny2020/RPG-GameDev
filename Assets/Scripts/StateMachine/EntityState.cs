@@ -25,6 +25,7 @@ public abstract class EntityState
     public virtual void Update()
     {
         stateTimer -= Time.deltaTime; // dash time counting down
+        UpdateAnimationParameters(); // update the animation speed 
     }
 
     public virtual void Exit()
@@ -33,8 +34,12 @@ public abstract class EntityState
     }
 
     // event turn off attack
-    public void CallAnimationTrigger()
+    public void AnimationTrigger()
     {
         triggerCalled = true;
+    }
+
+    public virtual void UpdateAnimationParameters()
+    {
     }
 }

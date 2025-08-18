@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class EnemyState : EntityState
 {
     // specific class representing state of enemy
@@ -18,8 +16,13 @@ public class EnemyState : EntityState
     {
         base.Update();
         // for testing, trigger attack manually 
-        if (Input.GetKeyDown(KeyCode.F))
-            stateMachine.ChangeState(enemy.attackState);
+        // if (Input.GetKeyDown(KeyCode.F))
+        //     stateMachine.ChangeState(enemy.attackState);
+    }
+
+    public override void UpdateAnimationParameters()
+    {
+        base.UpdateAnimationParameters();
         // adjust walking animation speed by setting the battle multiplier
         var battleAnimSpeedMultiplier =
             enemy.battleMoveSpeed / enemy.moveSpeed; // multiplier is the division difference

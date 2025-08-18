@@ -23,12 +23,17 @@ public abstract class PlayerState : EntityState
     public override void Update()
     {
         base.Update();
-        animator.SetFloat("yVelocity",
-            rb.linearVelocity
-                .y); // change to jump state if velocity in v detected (The state transition is handled by unity here)
         // if (player.isGrounded) stateMachine.ChangeState(player.idleState);
         // enter dash state if keyboard is detected 
         if (input.Player.Dash.WasPressedThisFrame() && CanDash()) stateMachine.ChangeState(player.dashState);
+    }
+
+    public override void UpdateAnimationParameters()
+    {
+        base.UpdateAnimationParameters();
+        animator.SetFloat("yVelocity",
+            rb.linearVelocity
+                .y); // change to jump state if velocity in v detected (The state transition is handled by unity here)
     }
 
     // more constraints for transferring to dash state

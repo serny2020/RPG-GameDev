@@ -1,0 +1,37 @@
+using UnityEngine;
+
+public class Entity_Combat : MonoBehaviour
+{
+    public float damage = 10;
+    public Collider2D[] targetColliders; // dynamic list to store attacked targets
+
+    [Header("Target detection")] [SerializeField]
+    private Transform targetCheck;
+
+    [SerializeField] private float targetCheckRadius;
+    [SerializeField] private LayerMask whatIsTarget;
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.DrawWireSphere(targetCheck.position, targetCheckRadius);
+    }
+
+    public void PerformAttack()
+    {
+        GetDetectedColliders();
+
+        // apply attack to each item in the list
+        foreach (var target in targetColliders)
+        {
+            // Debug.Log("Attacking " + target.name);
+            Entity_Health targetHealth = target.GetComponent<Entity_Health>();
+            targetHealth.TakeDamage(damage); // reduce points from health object
+        }
+    }
+
+    private void GetDetectedColliders()
+    {
+        // cast ray to get the target attacked
+        targetColliders = Physics2D.OverlapCircleAll(targetCheck.position, targetCheckRadius, whatIsTarget);
+    }
+}

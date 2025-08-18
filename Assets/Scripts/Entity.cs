@@ -121,9 +121,9 @@ public class Entity : MonoBehaviour
     }
 
     // function calls to switch off attack
-    public void CallAnimationTrigger()
+    public void CurrentStateAnimationTrigger()
     {
-        stateMachine.currentState.CallAnimationTrigger();
+        stateMachine.currentState.AnimationTrigger();
     }
 
     // callback events for attack
