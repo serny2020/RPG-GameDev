@@ -157,4 +157,9 @@ public class Entity : MonoBehaviour
         rb.linearVelocity = Vector2.zero; // reset velocity to 0 after knockback to avoid sliding 
         isKnocked = false;
     }
+
+    // Entity dead state
+    public virtual void EntityDeath()
+    {
+    }
 }

@@ -32,6 +32,7 @@ public class Enemy : Entity
      */
     public Enemy_AttackState attackState;
     public Enemy_BattleState battleState; // blender tree comprised move and idle
+    public Enemy_DeadState deadState;
     public Enemy_IdleState idleState;
     public Enemy_MoveState moveState;
     public Transform player { get; private set; } // get the player object from TryEnterBattleState method 
@@ -88,5 +89,12 @@ public class Enemy : Entity
     {
         if (player == null) player = PlayerDetected().transform;
         return player;
+    }
+
+    // enemy dead
+    public override void EntityDeath()
+    {
+        base.EntityDeath();
+        stateMachine.ChangeState(deadState);
     }
 }

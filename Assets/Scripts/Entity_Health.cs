@@ -18,7 +18,9 @@ public class Entity_Health : MonoBehaviour
     protected Vector2 heavyKnockbackPower = new(7, 7);
 
     [SerializeField] private float heavyKnockbackDuration = .5f;
+
     [SerializeField] protected float heavyDamageThreshold = .3f;
+
     /*
      * damage effect
      */
@@ -68,7 +70,7 @@ public class Entity_Health : MonoBehaviour
     private void Die()
     {
         isDead = true;
-        Debug.Log("Entity died!");
+        entity.EntityDeath();
     }
 
     /*
