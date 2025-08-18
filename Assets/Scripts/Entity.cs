@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Entity : MonoBehaviour
@@ -19,6 +20,10 @@ public class Entity : MonoBehaviour
     [SerializeField] private Transform attackPoint; // this will be an empty object
     [SerializeField] private float attackRadius;
     [SerializeField] private LayerMask whatIsEnemy;
+
+    // knock back condition variable
+    private bool isKnocked;
+    private Coroutine knockbackCo;
 
     // state related variables
     protected StateMachine stateMachine;
@@ -116,6 +121,7 @@ public class Entity : MonoBehaviour
     // used to transfer keyboard input to velocity 
     public void SetVelocity(float xVelocity, float yVelocity)
     {
+        if (isKnocked) return; // avoid multiple knockback
         rb.linearVelocity = new Vector2(xVelocity, yVelocity);
         HandleFlip(xVelocity);
     }
@@ -132,5 +138,23 @@ public class Entity : MonoBehaviour
         var enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
         // enemyColliders = Physics2D.OverlapCircleAll(attackPoint.position, attackRadius, whatIsEnemy);
         foreach (var enemy in enemyColliders) enemy.GetComponent<Enemy_Old>().TakeDamage();
+    }
+
+    // function perform coroutine of knockback
+    public void ReceiveKnockback(Vector2 knockback, float duration)
+    {
+        if (knockbackCo != null)
+            StopCoroutine(knockbackCo);
+        knockbackCo = StartCoroutine(KnockbackCo(knockback, duration));
+    }
+
+    // Coroutine of knockback
+    private IEnumerator KnockbackCo(Vector2 knockback, float duration)
+    {
+        isKnocked = true;
+        rb.linearVelocity = knockback;
+        yield return new WaitForSeconds(duration);
+        rb.linearVelocity = Vector2.zero; // reset velocity to 0 after knockback to avoid sliding 
+        isKnocked = false;
     }
 }

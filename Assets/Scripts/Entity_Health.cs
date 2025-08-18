@@ -3,7 +3,26 @@ using UnityEngine;
 public class Entity_Health : MonoBehaviour
 {
     [SerializeField] protected float maxHp = 100;
+    [SerializeField] protected float currentHp; // used to calculate the threshold of heavy damage
     [SerializeField] protected bool isDead;
+
+    [Header("On Damage Knockback")] [SerializeField]
+    protected Vector2 knockbackPower = new(1.5f, 2.5f);
+
+    [SerializeField] private float knockbackDuration = .2f;
+
+    /*
+     * heavy damage (when current health is greater than threshold, do the heavy one
+     */
+    [Header("On Heavy Damage")] [SerializeField]
+    protected Vector2 heavyKnockbackPower = new(7, 7);
+
+    [SerializeField] private float heavyKnockbackDuration = .5f;
+    [SerializeField] protected float heavyDamageThreshold = .3f;
+    /*
+     * damage effect
+     */
+    private Entity entity;
     private Entity_VFX entityVfx; // get the vfx material
 
     // initialization
@@ -11,25 +30,57 @@ public class Entity_Health : MonoBehaviour
     {
         // set up reference connection of all objects before the game start
         entityVfx = GetComponent<Entity_VFX>();
+        // get the entity
+        entity = GetComponent<Entity>();
+        currentHp = maxHp;
     }
 
     // takeDamage method takes damage point and location of object doing the attack
     public virtual void TakeDamage(float damage, Transform damageDealer)
     {
         if (isDead) return;
-        entityVfx?.PlayOnDamageVfx(); // play the damage coroutine  
+        var knockback =
+            CalculateKnockback(damage, damageDealer); // calculate the knockback effect, including heavy damage modifier
+        var duration = CalculateDuration(damage); // Check whether it's heavy-damage duration or regular damage
+        entity?.ReceiveKnockback(knockback, knockbackDuration); // play the knockback coroutine animation
+        entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
         ReduceHp(damage);
+    }
+
+    // calculate the knockback effect, apply opposite speed to the damaged object facing direction
+    private Vector2 CalculateKnockback(float damage, Transform damageDealer)
+    {
+        var direction = damageDealer.position.x > transform.position.x ? -1 : 1; // move to the direction of damage 
+        // var knockback = knockbackPower;
+        var knockback = IsHeavyDamage(damage) ? heavyKnockbackPower : knockbackPower;
+        knockback.x = direction * knockback.x;
+        return knockback;
     }
 
     protected void ReduceHp(float damage)
     {
-        maxHp -= damage;
-        if (maxHp < 0) Die();
+        // maxHp -= damage;
+        currentHp -= damage;
+        // if (maxHp < 0) Die();
+        if (currentHp <= 0) Die();
     }
 
     private void Die()
     {
         isDead = true;
         Debug.Log("Entity died!");
+    }
+
+    /*
+     * Heavy damage related method
+     */
+    private float CalculateDuration(float damage)
+    {
+        return IsHeavyDamage(damage) ? heavyKnockbackDuration : knockbackDuration;
+    }
+
+    private bool IsHeavyDamage(float damage)
+    {
+        return damage / maxHp > heavyDamageThreshold;
     }
 }
