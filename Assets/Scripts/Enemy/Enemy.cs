@@ -43,6 +43,17 @@ public class Enemy : Entity
         inGameTime = Time.time; // start timer 
     }
 
+    // register all the events
+    private void OnEnable()
+    {
+        Player.OnPlayerDeath += HandlePlayerDeath;
+    }
+
+    private void OnDisable()
+    {
+        Player.OnPlayerDeath -= HandlePlayerDeath;
+    }
+
     protected override void OnDrawGizmos()
     {
         base.OnDrawGizmos();
@@ -96,5 +107,11 @@ public class Enemy : Entity
     {
         base.EntityDeath();
         stateMachine.ChangeState(deadState);
+    }
+
+    // call back function changing state when player dead
+    private void HandlePlayerDeath()
+    {
+        stateMachine.ChangeState(idleState);
     }
 }

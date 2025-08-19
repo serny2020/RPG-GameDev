@@ -1,16 +1,46 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 public class Player : Entity
 {
+    [Header("Movement details")] [SerializeField]
+    public float moveSpeed = 8f;
+
+    public float jumpForce = 12f;
+    [Range(0, 1)] public float wallSlideSlowMultiplier = 0.7f;
+    [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
+
+    public Vector2 wallJumpForce; // force when performing wall jump
+
+    // variables for dashing
+    [Space] public float dashDuration = 0.25f;
+    public float dashSpeed = 20;
+
+
+    [Header("Attack details")]
+    // variable used to tweak smooth attack transition from other states
+    public Vector2[] attackVelocity;
+
+    public Vector2 jumpAttackVelocity;
+    public float attackVelocityDuration = .1f;
+
+    public float comboResetTime = 1; // variable to track the time of combo attack
+
+    // movement and attack event related variable
+    private bool canJump = true;
+
+    private bool canMove = true;
+    private Coroutine queuedAttackCo; // used for smooth transition within attack combo
+
+    private float xInput; // for old input system
+
     /*
      * New input system
      */
-    public PlayerInputSet input { get; private set; }     // get new input system
+    public PlayerInputSet input { get; private set; } // get new input system
+
     public Vector2 moveInput { get; private set; } // for registering new input from input
-    /*
-     * End of new input system setup
-     */
 
     /*
      * State machine related variables
@@ -23,44 +53,13 @@ public class Player : Entity
     public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
     public Player_DashState dashState { get; private set; } // dash state
     public Player_BasicAttackState basicAttackState { get; private set; } // basic attack state 
-    public Player_JumpAttackState jumpAttackState { get; private set; } // jump attack 
+    public Player_JumpAttackState jumpAttackState { get; private set; } // jump attack
+
+    public Player_DeadState deadState { get; private set; } // player dead
     /*
-     * end of state machine 
+     * end of state machine
      */
-    
-    [Header("Movement details")] [SerializeField]
-    public float moveSpeed = 8f;
-    public float jumpForce = 12f;
-    [Range(0, 1)] public float wallSlideSlowMultiplier = 0.7f;
-    [Range(0, 1)] public float inAirMultiplier = 0.7f; // reduce horizontal speed in air
-    public Vector2 wallJumpForce; // force when performing wall jump
-    // variables for dashing
-    [Space] public float dashDuration = 0.25f;
-    public float dashSpeed = 20;
-    
 
-    [Header("Attack details")] 
-    // variable used to tweak smooth attack transition from other states
-    public Vector2[] attackVelocity;
-    public Vector2 jumpAttackVelocity;
-    public float attackVelocityDuration = .1f;
-    public float comboResetTime = 1; // variable to track the time of combo attack
-    private Coroutine queuedAttackCo; // used for smooth transition within attack combo
-
-    
-    /*
-     * Below is for the old input system
-     */
-    private float xInput;
-    // movement and attack event related variable
-    private bool canJump = true;
-
-    private bool canMove = true;
-    
-
-    /*
-     * Ends of variable in old input system
-     */
 
     protected override void Awake()
     {
@@ -75,26 +74,16 @@ public class Player : Entity
         dashState = new Player_DashState(this, stateMachine, "dash");
         basicAttackState = new Player_BasicAttackState(this, stateMachine, "basicAttack");
         jumpAttackState = new Player_JumpAttackState(this, stateMachine, "jumpAttack");
+        deadState = new Player_DeadState(this, stateMachine, "dead");
     }
+
     // initialize state machine 
     protected override void Start()
     {
         base.Start();
         stateMachine.Initialize(idleState);
     }
-    // code handling combo attacks
-    public void EnterAttackStateWithDelay()
-    {
-        if (queuedAttackCo != null) StopCoroutine(queuedAttackCo); // prevent multiple substate triggered at once 
 
-        queuedAttackCo = StartCoroutine(EnterAttackStateWithDelayCo());
-    }
-
-    private IEnumerator EnterAttackStateWithDelayCo()
-    {
-        yield return new WaitForEndOfFrame(); // wait until current combo attack finished
-        stateMachine.ChangeState(basicAttackState);
-    }
     // enable new input system
     private void OnEnable()
     {
@@ -109,7 +98,34 @@ public class Player : Entity
     {
         input.Disable();
     }
-    
+
+    /*
+     * End of new input system setup
+     */
+    public static event Action OnPlayerDeath; // used to change all enemy state to idle
+
+    // code handling combo attacks
+    public void EnterAttackStateWithDelay()
+    {
+        if (queuedAttackCo != null) StopCoroutine(queuedAttackCo); // prevent multiple substate triggered at once 
+
+        queuedAttackCo = StartCoroutine(EnterAttackStateWithDelayCo());
+    }
+
+    private IEnumerator EnterAttackStateWithDelayCo()
+    {
+        yield return new WaitForEndOfFrame(); // wait until current combo attack finished
+        stateMachine.ChangeState(basicAttackState);
+    }
+
+    // method changing to dead state
+    public override void EntityDeath()
+    {
+        base.EntityDeath();
+        OnPlayerDeath?.Invoke(); // notify all the enemies 
+        stateMachine.ChangeState(deadState);
+    }
+
     /*
      * below is code for old input system
      */
@@ -154,7 +170,7 @@ public class Player : Entity
         canMove = enable;
         canJump = enable;
     }
-    
+
     /*
      * End of old input system
      */
