@@ -56,6 +56,8 @@ public class Player : Entity
     public Player_JumpAttackState jumpAttackState { get; private set; } // jump attack
 
     public Player_DeadState deadState { get; private set; } // player dead
+
+    public Player_CounterAttackState counterAttackState { get; private set; } // player counter attack state
     /*
      * end of state machine
      */
@@ -75,6 +77,7 @@ public class Player : Entity
         basicAttackState = new Player_BasicAttackState(this, stateMachine, "basicAttack");
         jumpAttackState = new Player_JumpAttackState(this, stateMachine, "jumpAttack");
         deadState = new Player_DeadState(this, stateMachine, "dead");
+        counterAttackState = new Player_CounterAttackState(this, stateMachine, "counterAttack");
     }
 
     // initialize state machine 

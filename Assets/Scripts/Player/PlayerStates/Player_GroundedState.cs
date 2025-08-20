@@ -14,8 +14,10 @@ public class Player_GroundedState : PlayerState
         // not on ground check is necessary since ground detection happens before character actually grounded (velocity on y still negative)
         if (rb.linearVelocity.y < 0 && !player.isGrounded) stateMachine.ChangeState(player.fallState);
         // if Jump is detected from the input system, change to its state
-        if (input.Player.Jump.WasPerformedThisFrame()) stateMachine.ChangeState(player.jumpState);
+        if (input.Player.Jump.WasPressedThisFrame()) stateMachine.ChangeState(player.jumpState);
         // attack
-        if (input.Player.Attack.WasPerformedThisFrame()) stateMachine.ChangeState(player.basicAttackState);
+        if (input.Player.Attack.WasPressedThisFrame()) stateMachine.ChangeState(player.basicAttackState);
+        // counter-attack
+        if (input.Player.CounterAttack.WasPressedThisFrame()) stateMachine.ChangeState(player.counterAttackState);
     }
 }

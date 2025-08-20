@@ -33,9 +33,10 @@ public class Entity_Combat : MonoBehaviour
         }
     }
 
-    private void GetDetectedColliders()
+    protected Collider2D[] GetDetectedColliders()
     {
         // cast ray to get the target attacked
         targetColliders = Physics2D.OverlapCircleAll(targetCheck.position, targetCheckRadius, whatIsTarget);
+        return targetColliders;
     }
 }

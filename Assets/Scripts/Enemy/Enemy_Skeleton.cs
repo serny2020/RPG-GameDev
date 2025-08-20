@@ -26,6 +26,8 @@ public class Enemy_Skeleton : Enemy, ICounterable
         if (Input.GetKeyDown(KeyCode.F)) HandleCounter();
     }
 
+    public bool CanBeCountered => canBeStunned; // return if current enemy is in counter window
+
     [ContextMenu("Stun Enemy")]
     public void HandleCounter()
     {

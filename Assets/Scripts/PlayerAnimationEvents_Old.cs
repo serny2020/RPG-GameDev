@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerAnimationEvents : MonoBehaviour
+public class PlayerAnimationEvents_Old : MonoBehaviour
 {
     // for debugging purpose
     // private void AttackStarted()
