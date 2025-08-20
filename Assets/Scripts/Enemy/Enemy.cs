@@ -26,6 +26,9 @@ public class Enemy : Entity
     public float minRetreatDistance = 1;
     public Vector2 retreatVelocity;
 
+    [Header("Stunned state details")] public float stunnedDuration = 1;
+    public Vector2 stunnedVelocity = new(7, 7);
+    [SerializeField] protected bool canBeStunned;
 
     /*
      * define all the enemy states here
@@ -35,6 +38,7 @@ public class Enemy : Entity
     public Enemy_DeadState deadState;
     public Enemy_IdleState idleState;
     public Enemy_MoveState moveState;
+    public Enemy_StunnedState stunnedState;
     public Transform player { get; private set; } // get the player object from TryEnterBattleState method 
 
     protected override void Update()
@@ -113,5 +117,11 @@ public class Enemy : Entity
     private void HandlePlayerDeath()
     {
         stateMachine.ChangeState(idleState);
+    }
+
+    // toggle method for stunned state
+    public void EnableCounterWindow(bool enable)
+    {
+        canBeStunned = enable;
     }
 }

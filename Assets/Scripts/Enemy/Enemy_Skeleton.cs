@@ -1,4 +1,6 @@
-public class Enemy_Skeleton : Enemy
+using UnityEngine;
+
+public class Enemy_Skeleton : Enemy, ICounterable
 {
     protected override void Awake()
     {
@@ -9,11 +11,25 @@ public class Enemy_Skeleton : Enemy
         attackState = new Enemy_AttackState(this, stateMachine, "attack");
         battleState = new Enemy_BattleState(this, stateMachine, "battle");
         deadState = new Enemy_DeadState(this, stateMachine, "idle");
+        stunnedState = new Enemy_StunnedState(this, stateMachine, "stunned");
     }
 
     protected override void Start()
     {
         base.Start();
         stateMachine.Initialize(idleState); // starts at idle
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        if (Input.GetKeyDown(KeyCode.F)) HandleCounter();
+    }
+
+    [ContextMenu("Stun Enemy")]
+    public void HandleCounter()
+    {
+        if (canBeStunned == false) return;
+        stateMachine.ChangeState(stunnedState);
     }
 }

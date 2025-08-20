@@ -23,10 +23,13 @@ public class Entity_Combat : MonoBehaviour
         // apply attack to each item in the list
         foreach (var target in targetColliders)
         {
+            var damageable = target.GetComponent<IDamageable>();
+            damageable?.TakeDamage(damage, transform);
+
             // Debug.Log("Attacking " + target.name);
-            var targetHealth = target.GetComponent<Entity_Health>();
+            // var targetHealth = target.GetComponent<Entity_Health>();
             // passing current object location to the target
-            targetHealth?.TakeDamage(damage, transform); // reduce points from health object 
+            // targetHealth?.TakeDamage(damage, transform); // reduce points from health object 
         }
     }
 

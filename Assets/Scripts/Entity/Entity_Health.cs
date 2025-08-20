@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Entity_Health : MonoBehaviour
+public class Entity_Health : MonoBehaviour, IDamageable
 {
     [SerializeField] protected float maxHp = 100;
     [SerializeField] protected float currentHp; // used to calculate the threshold of heavy damage
