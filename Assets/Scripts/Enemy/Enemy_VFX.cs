@@ -7,6 +7,7 @@ public class Enemy_VFX : Entity_VFX
 
     public void EnableAttackAlert(bool enable)
     {
+        if (attackAlert == null) return; // if no attack alert component, return to avoid null pointer reference 
         attackAlert.SetActive(enable); // activate the object
     }
 }

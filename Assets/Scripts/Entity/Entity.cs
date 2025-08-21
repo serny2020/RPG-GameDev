@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -85,6 +86,8 @@ public class Entity : MonoBehaviour
                 new Vector3(wallCheckDistance * facingDirection, 0)); // second check measuring distance from wall
     }
 
+    public event Action OnFlipped; // event used to set health bar rotation unchanged when enemy flipped
+
 
     private void HandleCollision()
     {
@@ -109,6 +112,7 @@ public class Entity : MonoBehaviour
         transform.Rotate(0, 180, 0);
         facingRight = !facingRight;
         facingDirection *= -1;
+        OnFlipped?.Invoke(); // notify the call back functions registered in the health bar (this help maintain health bar rotation and execute when only necessary)
     }
 
     public void HandleFlip(float xVelocity)
