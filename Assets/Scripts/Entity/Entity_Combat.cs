@@ -11,6 +11,13 @@ public class Entity_Combat : MonoBehaviour
     [SerializeField] private float targetCheckRadius;
     [SerializeField] private LayerMask whatIsTarget;
 
+    private Entity_VFX vfx;
+
+    private void Awake()
+    {
+        vfx = GetComponent<Entity_VFX>(); // get the vfx component to display the hit effect
+    }
+
     private void OnDrawGizmos()
     {
         Gizmos.DrawWireSphere(targetCheck.position, targetCheckRadius);
@@ -24,7 +31,9 @@ public class Entity_Combat : MonoBehaviour
         foreach (var target in targetColliders)
         {
             var damageable = target.GetComponent<IDamageable>();
-            damageable?.TakeDamage(damage, transform);
+            if (damageable == null) continue; // skip if noting return to avoid null reference below
+            damageable.TakeDamage(damage, transform);
+            vfx.CreateOnHitVFX(target.transform); // display on hit vfx effect
 
             // Debug.Log("Attacking " + target.name);
             // var targetHealth = target.GetComponent<Entity_Health>();

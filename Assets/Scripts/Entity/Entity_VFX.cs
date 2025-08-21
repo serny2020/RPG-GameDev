@@ -7,6 +7,12 @@ public class Entity_VFX : MonoBehaviour
     private Material onDamageMaterial; // get the damage material
 
     [SerializeField] private float onDamageVfxDuration = .2f;
+
+    [Header("On Doing Damage VFX")] [SerializeField]
+    private GameObject hitVfx; // get the reference to hit vfx prefab
+
+    [SerializeField] private Color hitVfxColor = Color.white; // settings of vfx hit color, default white
+
     private Coroutine onDamageVfxCoroutine; // coroutine variable 
     private Material originalMaterial;
 
@@ -30,5 +36,12 @@ public class Entity_VFX : MonoBehaviour
         sr.material = onDamageMaterial;
         yield return new WaitForSeconds(onDamageVfxDuration);
         sr.material = originalMaterial;
+    }
+
+    public void CreateOnHitVFX(Transform target)
+    {
+        // instantiate prefab objects from the reference
+        var vfx = Instantiate(hitVfx, target.position, Quaternion.identity);
+        vfx.GetComponentInChildren<SpriteRenderer>().color = hitVfxColor; // assign the color to vfx instance 
     }
 }
