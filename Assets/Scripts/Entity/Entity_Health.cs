@@ -30,6 +30,12 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     private Slider healthBar; // display health bar of entity 
 
+    /*
+     * player property status
+     */
+    private Entity_Stats stats; // object encapsulate all the additional game properties  
+
+
     // initialization
     protected virtual void Awake()
     {
@@ -37,8 +43,9 @@ public class Entity_Health : MonoBehaviour, IDamageable
         entityVfx = GetComponent<Entity_VFX>();
         // get the entity
         entity = GetComponent<Entity>();
+        stats = GetComponent<Entity_Stats>(); // get the stats system 
         healthBar = GetComponentInChildren<Slider>(); // get the unity UI slider for health bar
-        currentHp = maxHp;
+        currentHp = stats.GetMaxHealth();
         UpdateHealthBar(); // initialize the health bar
     }
 
@@ -89,13 +96,15 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     private bool IsHeavyDamage(float damage)
     {
-        return damage / maxHp > heavyDamageThreshold;
+        return damage / stats.GetMaxHealth() > heavyDamageThreshold;
     }
 
     // method to update health bar
     private void UpdateHealthBar()
     {
         if (healthBar == null) return;
-        healthBar.value = currentHp / maxHp; // assign the health bar value as percentage between current and full (max)
+        healthBar.value =
+            currentHp / stats
+                .GetMaxHealth(); // assign the health bar value as percentage between current and full (max)
     }
 }
