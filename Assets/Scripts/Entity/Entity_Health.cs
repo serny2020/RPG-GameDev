@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Entity_Health : MonoBehaviour, IDamageable
 {
@@ -27,6 +28,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
     private Entity entity;
     private Entity_VFX entityVfx; // get the vfx material
 
+    private Slider healthBar; // display health bar of entity 
+
     // initialization
     protected virtual void Awake()
     {
@@ -34,7 +37,9 @@ public class Entity_Health : MonoBehaviour, IDamageable
         entityVfx = GetComponent<Entity_VFX>();
         // get the entity
         entity = GetComponent<Entity>();
+        healthBar = GetComponentInChildren<Slider>(); // get the unity UI slider for health bar
         currentHp = maxHp;
+        UpdateHealthBar(); // initialize the health bar
     }
 
     // takeDamage method takes damage point and location of object doing the attack
@@ -64,6 +69,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
         // maxHp -= damage;
         currentHp -= damage;
         // if (maxHp < 0) Die();
+        UpdateHealthBar(); // update the health bar when damage  
         if (currentHp <= 0) Die();
     }
 
@@ -84,5 +90,12 @@ public class Entity_Health : MonoBehaviour, IDamageable
     private bool IsHeavyDamage(float damage)
     {
         return damage / maxHp > heavyDamageThreshold;
+    }
+
+    // method to update health bar
+    private void UpdateHealthBar()
+    {
+        if (healthBar == null) return;
+        healthBar.value = currentHp / maxHp; // assign the health bar value as percentage between current and full (max)
     }
 }
