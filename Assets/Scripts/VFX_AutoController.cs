@@ -17,6 +17,11 @@ public class VFX_AutoController : MonoBehaviour
     [SerializeField] private float yMinOffset = -0.3f;
     [SerializeField] private float yMaxOffset = 0.3f;
 
+    [Header("Random Rotation")] [SerializeField]
+    private float minRotation;
+
+    [SerializeField] private float maxRotation = 360;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
@@ -39,7 +44,7 @@ public class VFX_AutoController : MonoBehaviour
     private void ApplyRandomRotation()
     {
         if (randomRotation == false) return;
-        float zRotation = Random.Range(0, 360);
+        var zRotation = Random.Range(minRotation, maxRotation);
         transform.Rotate(0, 0, zRotation); // change spawn rotation 
     }
 }

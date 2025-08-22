@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class Entity_Combat : MonoBehaviour
 {
-    public float damage = 10;
     public Collider2D[] targetColliders; // dynamic list to store attacked targets
 
     [Header("Target detection")] [SerializeField]
@@ -10,12 +9,14 @@ public class Entity_Combat : MonoBehaviour
 
     [SerializeField] private float targetCheckRadius;
     [SerializeField] private LayerMask whatIsTarget;
+    private Entity_Stats stats; // get character properties 
 
     private Entity_VFX vfx;
 
     private void Awake()
     {
         vfx = GetComponent<Entity_VFX>(); // get the vfx component to display the hit effect
+        stats = GetComponent<Entity_Stats>();
     }
 
     private void OnDrawGizmos()
@@ -32,10 +33,12 @@ public class Entity_Combat : MonoBehaviour
         {
             var damageable = target.GetComponent<IDamageable>();
             if (damageable == null) continue; // skip if noting return to avoid null reference below
+            bool isCrit;
+            var damage = stats.GetPhysicalDamage(out isCrit);
             var targetGotHit = damageable.TakeDamage(damage, transform);
             if (targetGotHit)
                 // play vfx only when target got hit, added chance of evasion
-                vfx.CreateOnHitVFX(target.transform); // display on hit vfx effect
+                vfx.CreateOnHitVFX(target.transform, isCrit); // display on hit vfx effect
 
             // Debug.Log("Attacking " + target.name);
             // var targetHealth = target.GetComponent<Entity_Health>();

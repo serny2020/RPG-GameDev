@@ -11,7 +11,10 @@ public class Entity_VFX : MonoBehaviour
     [Header("On Doing Damage VFX")] [SerializeField]
     private GameObject hitVfx; // get the reference to hit vfx prefab
 
+    [SerializeField] private GameObject critHitVfx;
+
     [SerializeField] private Color hitVfxColor = Color.white; // settings of vfx hit color, default white
+    private Entity entity; // get the entity information 
 
     private Coroutine onDamageVfxCoroutine; // coroutine variable 
     private Material originalMaterial;
@@ -22,6 +25,7 @@ public class Entity_VFX : MonoBehaviour
     {
         sr = GetComponentInChildren<SpriteRenderer>();
         originalMaterial = sr.material;
+        entity = GetComponent<Entity>();
     }
 
     public void PlayOnDamageVfx()
@@ -38,10 +42,15 @@ public class Entity_VFX : MonoBehaviour
         sr.material = originalMaterial;
     }
 
-    public void CreateOnHitVFX(Transform target)
+    public void CreateOnHitVFX(Transform target, bool isCrit)
     {
+        var hitPrefab = isCrit ? critHitVfx : hitVfx; // display different animation depend on whether is crit hit
         // instantiate prefab objects from the reference
-        var vfx = Instantiate(hitVfx, target.position, Quaternion.identity);
+        var vfx = Instantiate(hitPrefab, target.position, Quaternion.identity);
         vfx.GetComponentInChildren<SpriteRenderer>().color = hitVfxColor; // assign the color to vfx instance 
+
+        if (entity.facingDirection == -1 && isCrit)
+            // flip direction of animation if cirtical attack from opposite 
+            vfx.transform.Rotate(0, 180, 0);
     }
 }
