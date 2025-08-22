@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 public class Entity_Health : MonoBehaviour, IDamageable
 {
-    [SerializeField] protected float maxHp = 100;
+    // [SerializeField] protected float maxHp = 100;
     [SerializeField] protected float currentHp; // used to calculate the threshold of heavy damage
     [SerializeField] protected bool isDead;
 
@@ -46,19 +46,34 @@ public class Entity_Health : MonoBehaviour, IDamageable
         stats = GetComponent<Entity_Stats>(); // get the stats system 
         healthBar = GetComponentInChildren<Slider>(); // get the unity UI slider for health bar
         currentHp = stats.GetMaxHealth();
+        // currentHp = maxHp;
         UpdateHealthBar(); // initialize the health bar
     }
 
     // takeDamage method takes damage point and location of object doing the attack
-    public virtual void TakeDamage(float damage, Transform damageDealer)
+    public virtual bool TakeDamage(float damage, Transform damageDealer)
     {
-        if (isDead) return;
+        if (isDead) return false;
+        // evade the attack
+        if (AttackEvaded())
+        {
+            Debug.Log($"{gameObject.name} evade the attack!");
+            return false;
+        }
+
         var knockback =
             CalculateKnockback(damage, damageDealer); // calculate the knockback effect, including heavy damage modifier
         var duration = CalculateDuration(damage); // Check whether it's heavy-damage duration or regular damage
         entity?.ReceiveKnockback(knockback, knockbackDuration); // play the knockback coroutine animation
         entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
         ReduceHp(damage);
+
+        return true;
+    }
+
+    private bool AttackEvaded()
+    {
+        return Random.Range(0, 100) < stats.GetEvasion();
     }
 
     // calculate the knockback effect, apply opposite speed to the damaged object facing direction
@@ -97,12 +112,15 @@ public class Entity_Health : MonoBehaviour, IDamageable
     private bool IsHeavyDamage(float damage)
     {
         return damage / stats.GetMaxHealth() > heavyDamageThreshold;
+        // return damage / maxHp > heavyDamageThreshold;
     }
 
     // method to update health bar
     private void UpdateHealthBar()
     {
         if (healthBar == null) return;
+        // healthBar.value =
+        //     currentHp / maxHp;
         healthBar.value =
             currentHp / stats
                 .GetMaxHealth(); // assign the health bar value as percentage between current and full (max)

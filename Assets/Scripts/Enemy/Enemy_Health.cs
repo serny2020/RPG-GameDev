@@ -4,12 +4,19 @@ public class Enemy_Health : Entity_Health
 {
     private Enemy enemy => GetComponent<Enemy>(); // get the enemy
 
-    public override void TakeDamage(float damage, Transform damageDealer)
+    public override bool TakeDamage(float damage, Transform damageDealer)
     {
-        base.TakeDamage(damage, damageDealer); // deduct health when damage
-        if (isDead) return; // make sure enemy dead and exit 
+        var wasHit =
+            base.TakeDamage(damage,
+                damageDealer); // catch return value from parent to decide if evasion or if enemy is dead
+        if (wasHit == false)
+            // return false if enemy is dead or evade the attack, 
+            // this is necessary for EntityCombat to reflect attack vfx correctly 
+            return false; // make sure enemy dead and exit 
         if (damageDealer.GetComponent<Player>() != null)
             // if attack is detected from player, enter battle state 
             enemy.TryEnterBattleState(damageDealer);
+
+        return true;
     }
 }

@@ -32,8 +32,10 @@ public class Entity_Combat : MonoBehaviour
         {
             var damageable = target.GetComponent<IDamageable>();
             if (damageable == null) continue; // skip if noting return to avoid null reference below
-            damageable.TakeDamage(damage, transform);
-            vfx.CreateOnHitVFX(target.transform); // display on hit vfx effect
+            var targetGotHit = damageable.TakeDamage(damage, transform);
+            if (targetGotHit)
+                // play vfx only when target got hit, added chance of evasion
+                vfx.CreateOnHitVFX(target.transform); // display on hit vfx effect
 
             // Debug.Log("Attacking " + target.name);
             // var targetHealth = target.GetComponent<Entity_Health>();
