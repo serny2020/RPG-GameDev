@@ -61,12 +61,20 @@ public class Entity_Health : MonoBehaviour, IDamageable
             return false;
         }
 
+        var attackerStats = damageDealer.GetComponent<Entity_Stats>(); // get the opponent info 
+        var armorReduction =
+            attackerStats != null ? attackerStats.GetArmorReduction() : 0; // get the armor reduction info. from opponent
+
+        var mitigation = stats.GetArmorMitigation(armorReduction); // armor protection, taking into reduction factor
+        var finalDamage = damage * (1 - mitigation); // damage received, after armor protection
         var knockback =
-            CalculateKnockback(damage, damageDealer); // calculate the knockback effect, including heavy damage modifier
-        var duration = CalculateDuration(damage); // Check whether it's heavy-damage duration or regular damage
+            CalculateKnockback(finalDamage,
+                damageDealer); // calculate the knockback effect, including heavy damage modifier
+        var duration = CalculateDuration(finalDamage); // Check whether it's heavy-damage duration or regular damage
         entity?.ReceiveKnockback(knockback, knockbackDuration); // play the knockback coroutine animation
         entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
-        ReduceHp(damage);
+        ReduceHp(finalDamage);
+        Debug.Log("Damage taken: " + finalDamage);
 
         return true;
     }

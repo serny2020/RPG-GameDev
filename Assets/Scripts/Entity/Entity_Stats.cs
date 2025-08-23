@@ -50,6 +50,30 @@ public class Entity_Stats : MonoBehaviour
 
         return finalDamage;
     }
-    
 
+    // return the armor protection and considering the all protection factors 
+    public float GetArmorMitigation(float armorReduction)
+    {
+        var baseArmor = defense.armor.GetValue();
+        var bonusArmor = major.vitality.GetValue(); // Bonus armor from Vitality: +1 per VIT
+        var totalArmor = baseArmor + bonusArmor;
+
+        var reductionMultiplier = Mathf.Clamp01(1 - armorReduction); // clamp the reduction value to 0 and 1
+
+        var effectiveArmor = totalArmor * reductionMultiplier; // apply armor reduciton
+
+        var mitigation = effectiveArmor / (effectiveArmor + 100); // mitigation percentage 
+        var mitigationCap = .85f; // Max mitigation will be capped at 85%
+
+        var finalMitigation = Mathf.Clamp(mitigation, 0, mitigationCap);
+
+        return finalMitigation;
+    }
+
+    // armor reduction again particular type of attacks 
+    public float GetArmorReduction()
+    {
+        var finalReduction = offense.armorReduction.GetValue() / 100;
+        return finalReduction;
+    }
 }

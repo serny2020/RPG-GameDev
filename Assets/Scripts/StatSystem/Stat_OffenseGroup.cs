@@ -3,11 +3,13 @@ using System;
 [Serializable]
 public class Stat_OffenseGroup
 {
+    // physical defense
+    public Stat armorReduction;
     public Stat critChance;
 
     public Stat critPower;
 
-    // physical defense
+
     public Stat damage;
 
     // Elemental resistance

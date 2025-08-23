@@ -35,6 +35,7 @@ public class Entity_Combat : MonoBehaviour
             if (damageable == null) continue; // skip if noting return to avoid null reference below
             bool isCrit;
             var damage = stats.GetPhysicalDamage(out isCrit);
+            // passing the current object information to TakeDamage through transform 
             var targetGotHit = damageable.TakeDamage(damage, transform);
             if (targetGotHit)
                 // play vfx only when target got hit, added chance of evasion
