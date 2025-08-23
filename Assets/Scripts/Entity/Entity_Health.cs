@@ -51,7 +51,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
     }
 
     // takeDamage method takes damage point and location of object doing the attack
-    public virtual bool TakeDamage(float damage, Transform damageDealer)
+    // taking account of elemental factors
+    public virtual bool TakeDamage(float damage, float elementalDamage, ElementType element, Transform damageDealer)
     {
         if (isDead) return false;
         // evade the attack
@@ -63,20 +64,33 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
         var attackerStats = damageDealer.GetComponent<Entity_Stats>(); // get the opponent info 
         var armorReduction =
-            attackerStats != null ? attackerStats.GetArmorReduction() : 0; // get the armor reduction info. from opponent
+            attackerStats != null
+                ? attackerStats.GetArmorReduction()
+                : 0; // get the armor reduction info. from opponent
 
+        // armor resistance
         var mitigation = stats.GetArmorMitigation(armorReduction); // armor protection, taking into reduction factor
-        var finalDamage = damage * (1 - mitigation); // damage received, after armor protection
+        var physicalDamageTaken = damage * (1 - mitigation); // physical damage received, after armor protection
+
+        // element damage resistance
+        var resistance = stats.GetElementalResistance(element);
+        var elementalDamageTaken = elementalDamage * (1 - resistance); // elemental damage taken with resistance
+
+        TakeKnockback(damageDealer, physicalDamageTaken);
+        ReduceHp(physicalDamageTaken + elementalDamageTaken);
+        Debug.Log("Elemental Damage taken: " + elementalDamageTaken + " - element: " + element);
+
+        return true;
+    }
+
+    // method do the entity knockback when attacked 
+    private void TakeKnockback(Transform damageDealer, float finalDamage)
+    {
         var knockback =
             CalculateKnockback(finalDamage,
                 damageDealer); // calculate the knockback effect, including heavy damage modifier
         var duration = CalculateDuration(finalDamage); // Check whether it's heavy-damage duration or regular damage
         entity?.ReceiveKnockback(knockback, knockbackDuration); // play the knockback coroutine animation
-        entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
-        ReduceHp(finalDamage);
-        Debug.Log("Damage taken: " + finalDamage);
-
-        return true;
     }
 
     private bool AttackEvaded()
@@ -96,6 +110,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     protected void ReduceHp(float damage)
     {
+        entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
         // maxHp -= damage;
         currentHp -= damage;
         // if (maxHp < 0) Die();

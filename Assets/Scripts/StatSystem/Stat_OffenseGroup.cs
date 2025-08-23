@@ -15,5 +15,5 @@ public class Stat_OffenseGroup
     // Elemental resistance
     public Stat fireDamage;
     public Stat iceDamage;
-    public Stat lightningDamageå;
+    public Stat lightningDamage;
 }

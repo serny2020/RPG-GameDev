@@ -6,6 +6,7 @@ public class Entity_Stats : MonoBehaviour
     public Stat_MajorGroup major;
     public Stat_DefenseGroup defense;
     public Stat_OffenseGroup offense;
+    public ElementType elementType; // element related stats
 
     public float GetMaxHealth()
     {
@@ -75,5 +76,74 @@ public class Entity_Stats : MonoBehaviour
     {
         var finalReduction = offense.armorReduction.GetValue() / 100;
         return finalReduction;
+    }
+
+    // return the damages from elemental properties and highest type of element causing the damage 
+    public float GetElementalDamage(out ElementType element)
+    {
+        var fireDamage = offense.fireDamage.GetValue();
+        var iceDamage = offense.iceDamage.GetValue();
+        var lightningDamage = offense.lightningDamage.GetValue();
+        var bonusElementalDamage = major.intelligence.GetValue(); // Bonus elemental damage from Intelligence +1 per INT
+
+
+        // final basic elemental damage: take the highest damage among all damages 
+        var highestDamage = fireDamage;
+        element = ElementType.Fire; // output of element damage which is the highest value among all elemental damages 
+
+        if (iceDamage > highestDamage)
+        {
+            highestDamage = iceDamage;
+            element = ElementType.Ice;
+        }
+
+        if (lightningDamage > highestDamage)
+        {
+            highestDamage = lightningDamage;
+            element = ElementType.Lightning;
+        }
+
+        if (highestDamage <= 0)
+        {
+            element = ElementType.None;
+            return 0;
+        }
+
+        // elemental damage bonus
+        var bonusFire = fireDamage == highestDamage ? 0 : fireDamage * .5f;
+        var bonusIce = iceDamage == highestDamage ? 0 : iceDamage * .5f;
+        var bonusLightning = lightningDamage == highestDamage ? 0 : lightningDamage * .5f;
+
+        var weakerElementsDamage = bonusFire + bonusIce + bonusLightning;
+
+        var finalDamage = highestDamage + weakerElementsDamage + bonusElementalDamage;
+
+        return finalDamage;
+    }
+
+    // return the percentage resistance against the element damage
+    public float GetElementalResistance(ElementType element)
+    {
+        float baseResistance = 0;
+        var bonusResistance = major.intelligence.GetValue() * .5f; // Bonus resistance from Intelligence: +0.5% per INT
+
+        switch (element)
+        {
+            case ElementType.Fire:
+                baseResistance = defense.fireRes.GetValue();
+                break;
+            case ElementType.Ice:
+                baseResistance = defense.iceRes.GetValue();
+                break;
+            case ElementType.Lightning:
+                baseResistance = defense.lightningRes.GetValue();
+                break;
+        }
+
+        var resistance = baseResistance + bonusResistance;
+        var resistanceCap = 75f; // Resistance will be capped at 75%
+        var finalResistance = Mathf.Clamp(resistance, 0, resistanceCap) / 100; // Convert value into 0 to 1 multiplier
+
+        return finalResistance;
     }
 }

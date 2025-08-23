@@ -9,7 +9,7 @@ public class Chest : MonoBehaviour, IDamageable
     private Animator animator => GetComponentInChildren<Animator>();
     private Entity_VFX entityVfx => GetComponent<Entity_VFX>(); // flash material when chest got hit
 
-    public bool TakeDamage(float damage, Transform damageDealer)
+    public bool TakeDamage(float damage, float elementalDamage, ElementType element, Transform damageDealer)
     {
         entityVfx.PlayOnDamageVfx();
         animator.SetBool("openChest", true); // play open chest animation 

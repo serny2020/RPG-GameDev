@@ -4,10 +4,10 @@ public class Enemy_Health : Entity_Health
 {
     private Enemy enemy => GetComponent<Enemy>(); // get the enemy
 
-    public override bool TakeDamage(float damage, Transform damageDealer)
+    public override bool TakeDamage(float damage, float elementalDamage, ElementType element, Transform damageDealer)
     {
         var wasHit =
-            base.TakeDamage(damage,
+            base.TakeDamage(damage, elementalDamage, element,
                 damageDealer); // catch return value from parent to decide if evasion or if enemy is dead
         if (wasHit == false)
             // return false if enemy is dead or evade the attack, 
