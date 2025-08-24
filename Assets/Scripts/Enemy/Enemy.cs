@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Enemy : Entity
@@ -123,5 +124,30 @@ public class Enemy : Entity
     public void EnableCounterWindow(bool enable)
     {
         canBeStunned = enable;
+    }
+
+    // implementation of slowdown effect
+    protected override IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
+    {
+        // 1. Store original speeds
+        var originalMoveSpeed = moveSpeed;
+        var originalBattleSpeed = battleMoveSpeed;
+        var originalAnimSpeed = animator.speed;
+
+        // 2. Calculate how much to slow down
+        var speedMultiplier = 1 - slowMultiplier;
+
+        // 3. Apply the slowdown
+        moveSpeed = moveSpeed * speedMultiplier;
+        battleMoveSpeed = battleMoveSpeed * speedMultiplier;
+        animator.speed = animator.speed * speedMultiplier;
+
+        // 4. Wait for the effect duration
+        yield return new WaitForSeconds(duration);
+
+        // 5. Restore original values
+        moveSpeed = originalMoveSpeed;
+        battleMoveSpeed = originalBattleSpeed;
+        animator.speed = originalAnimSpeed;
     }
 }

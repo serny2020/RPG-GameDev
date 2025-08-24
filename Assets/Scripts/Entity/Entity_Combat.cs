@@ -9,6 +9,11 @@ public class Entity_Combat : MonoBehaviour
 
     [SerializeField] private float targetCheckRadius;
     [SerializeField] private LayerMask whatIsTarget;
+
+    [Header("Status effect details")] [SerializeField]
+    private float defaultDuration = 3;
+
+    [SerializeField] private float chillSlowMultiplier = 0.2f;
     private Entity_Stats stats; // get character properties 
 
     private Entity_VFX vfx;
@@ -37,12 +42,21 @@ public class Entity_Combat : MonoBehaviour
             var damage = stats.GetPhysicalDamage(out isCrit);
             var elementalDamage =
                 stats.GetElementalDamage(
-                    out var element); // get the elemental properties and element type from the out parameter of current object
+                    out var element,
+                    .6f); // get the elemental properties and element type from the out parameter of current object
             // passing the current object information to TakeDamage through transform 
             var targetGotHit = damageable.TakeDamage(damage, elementalDamage, element, transform);
+
+            // apply element attack
+            if (element != ElementType.None)
+                ApplyStatusEffect(target.transform, element);
+
             if (targetGotHit)
+            {
+                vfx.UpdateOnHitColor(element);
                 // play vfx only when target got hit, added chance of evasion
                 vfx.CreateOnHitVFX(target.transform, isCrit); // display on hit vfx effect
+            }
 
             // Debug.Log("Attacking " + target.name);
             // var targetHealth = target.GetComponent<Entity_Health>();
@@ -56,5 +70,24 @@ public class Entity_Combat : MonoBehaviour
         // cast ray to get the target attacked
         targetColliders = Physics2D.OverlapCircleAll(targetCheck.position, targetCheckRadius, whatIsTarget);
         return targetColliders;
+    }
+
+    // apply the special element attack
+    public void ApplyStatusEffect(Transform target, ElementType element, float scaleFactor = 1)
+    {
+        var statusHandler = target.GetComponent<Entity_StatusHandler>();
+
+        if (statusHandler == null) return;
+
+        if (element == ElementType.Ice && statusHandler.CanBeApplied(ElementType.Ice))
+            // ice effect reduce speed 
+            statusHandler.ApplyChilledEffect(defaultDuration, chillSlowMultiplier);
+
+        if (element == ElementType.Fire && statusHandler.CanBeApplied(ElementType.Fire))
+        {
+            // fire effect generate consistent damage over duration 
+            var fireDamge = stats.offense.fireDamage.GetValue() * scaleFactor;
+            statusHandler.ApplyBurnEffect(defaultDuration, fireDamge);
+        }
     }
 }

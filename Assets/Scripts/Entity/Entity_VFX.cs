@@ -14,9 +14,17 @@ public class Entity_VFX : MonoBehaviour
     [SerializeField] private GameObject critHitVfx;
 
     [SerializeField] private Color hitVfxColor = Color.white; // settings of vfx hit color, default white
+
+    [Header("Element Colors")] [SerializeField]
+    private Color chillVfx = Color.cyan; // display ice attack vfx 
+
+    [SerializeField] private Color burnVfx = Color.red; // default burn effect color
+
     private Entity entity; // get the entity information 
 
     private Coroutine onDamageVfxCoroutine; // coroutine variable 
+
+    private Color originalHitVfxColor;
     private Material originalMaterial;
 
     private SpriteRenderer sr; // get the animator
@@ -26,6 +34,7 @@ public class Entity_VFX : MonoBehaviour
         sr = GetComponentInChildren<SpriteRenderer>();
         originalMaterial = sr.material;
         entity = GetComponent<Entity>();
+        originalHitVfxColor = hitVfxColor; // vfx color of normal attack
     }
 
     public void PlayOnDamageVfx()
@@ -52,5 +61,45 @@ public class Entity_VFX : MonoBehaviour
         if (entity.facingDirection == -1 && isCrit)
             // flip direction of animation if cirtical attack from opposite 
             vfx.transform.Rotate(0, 180, 0);
+    }
+
+    // change the vfx color according to attack type of element 
+    public void UpdateOnHitColor(ElementType element)
+    {
+        if (element == ElementType.Ice) hitVfxColor = chillVfx;
+        if (element == ElementType.None) hitVfxColor = originalHitVfxColor;
+    }
+
+    // vfx effect on entity in chill attack
+    public void PlayOnStatusVfx(float duration, ElementType element)
+    {
+        if (element == ElementType.Ice) StartCoroutine(PlayStatusVfxCo(duration, chillVfx));
+        if (element == ElementType.Fire) StartCoroutine(PlayStatusVfxCo(duration, burnVfx));
+    }
+
+    // implementation of coroutine for elemental vfx
+    private IEnumerator PlayStatusVfxCo(float duration, Color effectColor)
+    {
+        var tickInterval = .25f; // how often the color toggles
+        float timeHasPassed = 0;
+
+        // brighter and darker versions of the given color
+        var lightColor = effectColor * 1.2f;
+        var darkColor = effectColor * .9f;
+
+        var toggle = false;
+
+        // Loop until time runs out
+        while (timeHasPassed < duration)
+        {
+            sr.color = toggle ? lightColor : darkColor; // alternate color
+            toggle = !toggle; // flip boolean
+
+            yield return new WaitForSeconds(tickInterval);
+            timeHasPassed += tickInterval;
+        }
+
+        // reset sprite color
+        sr.color = Color.white;
     }
 }

@@ -30,7 +30,8 @@ public class Entity_Stats : MonoBehaviour
     }
 
     // return damage including chance of critical damage and bool variable indicating if is critical hit 
-    public float GetPhysicalDamage(out bool isCrit)
+    // scale factor used to indicate the percentage of current physical damage compared to other damages, default is 1
+    public float GetPhysicalDamage(out bool isCrit, float scaleFactor = 1)
     {
         var baseDamage = offense.damage.GetValue();
         var bonusDamage = major.strength.GetValue();
@@ -49,7 +50,7 @@ public class Entity_Stats : MonoBehaviour
         isCrit = Random.Range(0, 100) < critChance; // one of the returning value showing if is critical hit
         var finalDamage = isCrit ? totalBaseDamage * critPower : totalBaseDamage;
 
-        return finalDamage;
+        return finalDamage * scaleFactor;
     }
 
     // return the armor protection and considering the all protection factors 
@@ -79,7 +80,8 @@ public class Entity_Stats : MonoBehaviour
     }
 
     // return the damages from elemental properties and highest type of element causing the damage 
-    public float GetElementalDamage(out ElementType element)
+    // scaleFactor is the percentage of elemental damage compared to other damages 
+    public float GetElementalDamage(out ElementType element, float scaleFactor = 1)
     {
         var fireDamage = offense.fireDamage.GetValue();
         var iceDamage = offense.iceDamage.GetValue();
@@ -118,7 +120,7 @@ public class Entity_Stats : MonoBehaviour
 
         var finalDamage = highestDamage + weakerElementsDamage + bonusElementalDamage;
 
-        return finalDamage;
+        return finalDamage * scaleFactor;
     }
 
     // return the percentage resistance against the element damage

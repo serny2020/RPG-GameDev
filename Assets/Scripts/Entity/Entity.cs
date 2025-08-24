@@ -25,6 +25,7 @@ public class Entity : MonoBehaviour
     // knock back condition variable
     private bool isKnocked;
     private Coroutine knockbackCo;
+    private Coroutine slowDownCo; // coroutine for slow down effect
 
     // state related variables
     protected StateMachine stateMachine;
@@ -165,5 +166,17 @@ public class Entity : MonoBehaviour
     // Entity dead state
     public virtual void EntityDeath()
     {
+    }
+
+    // coroutine for slow down attacked target
+    public virtual void SlowDownEntity(float duration, float slowMultiplier)
+    {
+        if (slowDownCo != null) StopCoroutine(slowDownCo);
+        slowDownCo = StartCoroutine(SlowDownEntityCo(duration, slowMultiplier));
+    }
+
+    protected virtual IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
+    {
+        yield return null; // virtual function here just adhering to function return type,  nothing is performed here 
     }
 }

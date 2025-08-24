@@ -5,7 +5,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
 {
     // [SerializeField] protected float maxHp = 100;
     [SerializeField] protected float currentHp; // used to calculate the threshold of heavy damage
-    [SerializeField] protected bool isDead;
+    [SerializeField] public bool isDead;
 
     [Header("On Damage Knockback")] [SerializeField]
     protected Vector2 knockbackPower = new(1.5f, 2.5f);
@@ -108,7 +108,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
         return knockback;
     }
 
-    protected void ReduceHp(float damage)
+    public void ReduceHp(float damage)
     {
         entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
         // maxHp -= damage;

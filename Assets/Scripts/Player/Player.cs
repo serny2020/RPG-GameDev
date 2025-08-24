@@ -129,6 +129,37 @@ public class Player : Entity
         stateMachine.ChangeState(deadState);
     }
 
+    // implementation of slowdown effect
+    protected override IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
+    {
+        var originalMoveSpeed = moveSpeed;
+        var originalJumpForce = jumpForce;
+        var originalAnimSpeed = animator.speed;
+        var originalWallJump = wallJumpForce;
+        var originalJumpAttack = jumpAttackVelocity;
+        var originalAttackVelocity = attackVelocity;
+
+        var speedMultiplier = 1 - slowMultiplier;
+
+        moveSpeed = moveSpeed * speedMultiplier;
+        jumpForce = jumpForce * speedMultiplier;
+        animator.speed = animator.speed * speedMultiplier;
+        wallJumpForce = wallJumpForce * speedMultiplier;
+        jumpAttackVelocity = jumpAttackVelocity * speedMultiplier;
+
+        for (var i = 0; i < attackVelocity.Length; i++) attackVelocity[i] = attackVelocity[i] * speedMultiplier;
+
+        yield return new WaitForSeconds(duration);
+
+        moveSpeed = originalMoveSpeed;
+        jumpForce = originalJumpForce;
+        animator.speed = originalAnimSpeed;
+        wallJumpForce = originalWallJump;
+        jumpAttackVelocity = originalJumpAttack;
+
+        for (var i = 0; i < attackVelocity.Length; i++) attackVelocity[i] = originalAttackVelocity[i];
+    }
+
     /*
      * below is code for old input system
      */
