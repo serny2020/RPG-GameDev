@@ -8,7 +8,7 @@ public class Stat
     [SerializeField] private float baseValue;
     [SerializeField] private List<StatModifier> modifiers = new(); // store the stat objects
     private float finalValue; // final stat value 
-    private bool needToBeRecalculated;
+    private bool needToBeRecalculated = true; // intial to true (default is false)
 
     public float GetValue()
     {
@@ -17,6 +17,7 @@ public class Stat
             finalValue = GetFinalValue();
             needToBeRecalculated = false;
         }
+
         return finalValue; // return the sum
     }
 

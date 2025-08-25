@@ -1,13 +1,27 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
+
+// encapulation of buff info
+[Serializable]
+public class Buff
+{
+    public StatType type;
+    public float value;
+}
+
 public class Object_Buff : MonoBehaviour
 {
-    [Header("Buff details")] [SerializeField]
-    private float buffDuration = 4;
+    [Header("Buff details")]
+    // [SerializeField] private StatType buffType;
+    // [SerializeField] private float buffValue = 5;
+    [SerializeField]
+    private Buff[] buffs; // storing different buffs
+
+    [SerializeField] private float buffDuration = 4;
 
     [SerializeField] private bool canBeUsed = true;
-    [SerializeField] private float buffValue = 5;
     [SerializeField] private string buffName;
 
     [Header("Floaty movement")] [SerializeField]
@@ -45,10 +59,24 @@ public class Object_Buff : MonoBehaviour
     {
         canBeUsed = true; // only allowed for picking up once
         spriteRenderer.color = Color.clear; // set is transparent 
-        statsToModify.offense.damage.AddModifier(buffValue, buffName); // add value from the buff
-        yield return new WaitForSeconds(duration); // coroutine to simulate the pick up time
-
-        statsToModify.offense.damage.RemoveModifier(buffName); // add value from the buff
+        // statsToModify.offense.damage.AddModifier(buffValue, buffName); // add value from the buff
+        // statsToModify.GetStatByType(buffType)
+        //     .AddModifier(buffValue, buffName); // improve on previous method, adding different buffs
+        ApplyBuff(true);
+        yield return
+            new WaitForSeconds(duration); // coroutine to simulate the buff time (during which buff value is added up)
+        // statsToModify.offense.damage.RemoveModifier(buffName); // add value from the buff
+        // statsToModify.GetStatByType(buffType).RemoveModifier(buffName);
+        ApplyBuff(false);
         Destroy(gameObject); // remove the game object
+    }
+
+    private void ApplyBuff(bool apply)
+    {
+        foreach (var buff in buffs)
+            if (apply)
+                statsToModify.GetStatByType(buff.type).AddModifier(buff.value, buffName);
+            else
+                statsToModify.GetStatByType(buff.type).RemoveModifier(buffName);
     }
 }
