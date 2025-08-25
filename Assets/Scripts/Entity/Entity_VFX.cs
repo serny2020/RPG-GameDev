@@ -19,6 +19,7 @@ public class Entity_VFX : MonoBehaviour
     private Color chillVfx = Color.cyan; // display ice attack vfx 
 
     [SerializeField] private Color burnVfx = Color.red; // default burn effect color
+    [SerializeField] private Color electrifyVfx = Color.yellow; // default electrify effect color
 
     private Entity entity; // get the entity information 
 
@@ -75,6 +76,7 @@ public class Entity_VFX : MonoBehaviour
     {
         if (element == ElementType.Ice) StartCoroutine(PlayStatusVfxCo(duration, chillVfx));
         if (element == ElementType.Fire) StartCoroutine(PlayStatusVfxCo(duration, burnVfx));
+        if (element == ElementType.Lightning) StartCoroutine(PlayStatusVfxCo(duration, electrifyVfx));
     }
 
     // implementation of coroutine for elemental vfx
@@ -101,5 +103,13 @@ public class Entity_VFX : MonoBehaviour
 
         // reset sprite color
         sr.color = Color.white;
+    }
+
+    // stop all vfx
+    public void StopAllVfx()
+    {
+        StopAllCoroutines();
+        sr.color = Color.white;
+        sr.material = originalMaterial;
     }
 }

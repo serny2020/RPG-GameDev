@@ -3,7 +3,16 @@ using UnityEngine;
 
 public class Entity_StatusHandler : MonoBehaviour
 {
+    [Header("Electrify effect details")] [SerializeField]
+    private GameObject lightningStrikeVfx;
+
+    [SerializeField] private float currentCharge;
+    [SerializeField] private float maximumCharge = 1f;
     private ElementType currentEffect = ElementType.None;
+    private Coroutine electrifyCo; // displaying electrify coroutine 
+
+
+    // entity properties 
     private Entity entity;
     private Entity_Health entityHealth;
     private Entity_Stats entityStats; // entity stats for resistance
@@ -19,6 +28,8 @@ public class Entity_StatusHandler : MonoBehaviour
 
     public bool CanBeApplied(ElementType element)
     {
+        if (element == ElementType.Lightning && currentEffect == ElementType.Lightning)
+            return true;
         return currentEffect == ElementType.None;
     }
 
@@ -63,7 +74,7 @@ public class Entity_StatusHandler : MonoBehaviour
         currentEffect = ElementType.None; // stop vfx
     }
 
-    // implementation of burn effect 
+    // implementation of burning effect 
     private IEnumerator BurnEffectCo(float duration, float totalDamage)
     {
         currentEffect = ElementType.Fire;
@@ -82,5 +93,50 @@ public class Entity_StatusHandler : MonoBehaviour
         }
 
         currentEffect = ElementType.None; // restore element status 
+    }
+
+    // end of electrify status
+    private void StopElectrifyEffect()
+    {
+        currentEffect = ElementType.None;
+        currentCharge = 0;
+        entityVfx.StopAllVfx();
+    }
+
+    // doing electrify damage 
+    private void DoLightningStrike(float damage)
+    {
+        Instantiate(lightningStrikeVfx, transform.position, Quaternion.identity);
+        entityHealth.ReduceHp(damage);
+    }
+
+    private IEnumerator ElectrifyEffectCo(float duration)
+    {
+        currentEffect = ElementType.Lightning;
+        entityVfx.PlayOnStatusVfx(duration, ElementType.Lightning);
+
+        yield return new WaitForSeconds(duration); // displaying electrify status for a period of time
+        StopElectrifyEffect();
+    }
+
+    public void ApplyElectrifyEffect(float duration, float damage, float charge)
+    {
+        // electrify resistance
+        var lightningResistance = entityStats.GetElementalResistance(ElementType.Lightning);
+        var finalCharge = charge * (1 - lightningResistance); // make it harder to build up the electricity charge
+        currentCharge += finalCharge; // increase electrify counter
+
+        if (currentCharge >= maximumCharge)
+        {
+            // do electrify damage if reaching threshold
+            DoLightningStrike(charge);
+            StopElectrifyEffect(); // exit electrify vfx status   
+            return;
+        }
+
+        if (electrifyCo != null) // prevent multiple undefined damage count 
+            StopCoroutine(electrifyCo);
+        electrifyCo = StartCoroutine(ElectrifyEffectCo(duration));
+        // StartCoroutine(ElectrifyEffectCo(duration));
     }
 }
