@@ -8,6 +8,7 @@ public abstract class EntityState
     protected float stateDuration;
     protected StateMachine stateMachine;
     protected float stateTimer; // clock counting the dash time
+    protected Entity_Stats stats; // entity stats related properties, passing to all the child entity
     protected bool triggerCalled; // toggle off attack
 
     public EntityState(StateMachine stateMachine, string animatorStateBoolName)
@@ -41,5 +42,13 @@ public abstract class EntityState
 
     public virtual void UpdateAnimationParameters()
     {
+    }
+
+    // for all entities to change attack speed, passed from entity stats class (properties center control)
+    // value from unity animator parameters 
+    public void SyncAttackSpeed()
+    {
+        var attackSpeed = stats.offense.attackSpeed.GetValue();
+        animator.SetFloat("attackSpeedMultiplier", attackSpeed);
     }
 }

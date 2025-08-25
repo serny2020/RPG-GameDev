@@ -10,6 +10,7 @@ public class EnemyState : EntityState
         this.enemy = enemy;
         rb = enemy.rb;
         animator = enemy.animator;
+        stats = enemy.stats; // get entity stats properties 
     }
 
     public override void Update()

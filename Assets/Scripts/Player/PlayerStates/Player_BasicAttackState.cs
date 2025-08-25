@@ -27,6 +27,9 @@ public class Player_BasicAttackState : PlayerState
         comboAttackQueued = false; // initial combo attack status is false
         // check if combo index is out of limit
         ResetComboIndexIfNeeded();
+        // change attack speed by attackSpeedMultiplier
+        SyncAttackSpeed();
+
         // change attack direction if necessary
         if (player.moveInput.x != 0)
             attackDir = (int)player.moveInput.x;

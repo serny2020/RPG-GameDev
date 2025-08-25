@@ -18,6 +18,7 @@ public abstract class PlayerState : EntityState
         rb = player.rb;
         animator = player.animator;
         input = player.input;
+        stats = player.stats;
     }
 
     public override void Update()

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 public class Entity_Health : MonoBehaviour, IDamageable
 {
     // [SerializeField] protected float maxHp = 100;
-    [SerializeField] protected float currentHp; // used to calculate the threshold of heavy damage
+    [SerializeField] protected float currentHealth; // used to calculate the threshold of heavy damage
     [SerializeField] public bool isDead;
 
     [Header("On Damage Knockback")] [SerializeField]
@@ -22,18 +22,23 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     [SerializeField] protected float heavyDamageThreshold = .3f;
 
+    [Header("Health regen")] [SerializeField]
+    private float regenInterval = 1;
+
+    [SerializeField] private bool canRegenerateHealth = true;
+
     /*
      * damage effect
      */
     private Entity entity;
-    private Entity_VFX entityVfx; // get the vfx material
-
-    private Slider healthBar; // display health bar of entity 
 
     /*
      * player property status
      */
-    private Entity_Stats stats; // object encapsulate all the additional game properties  
+    private Entity_Stats entityStats; // object encapsulate all the additional game properties  
+    private Entity_VFX entityVfx; // get the vfx material
+
+    private Slider healthBar; // display health bar of entity 
 
 
     // initialization
@@ -43,11 +48,13 @@ public class Entity_Health : MonoBehaviour, IDamageable
         entityVfx = GetComponent<Entity_VFX>();
         // get the entity
         entity = GetComponent<Entity>();
-        stats = GetComponent<Entity_Stats>(); // get the stats system 
+        entityStats = GetComponent<Entity_Stats>(); // get the stats system 
         healthBar = GetComponentInChildren<Slider>(); // get the unity UI slider for health bar
-        currentHp = stats.GetMaxHealth();
+        currentHealth = entityStats.GetMaxHealth();
         // currentHp = maxHp;
         UpdateHealthBar(); // initialize the health bar
+        InvokeRepeating(nameof(RegenerateHealth), 0,
+            regenInterval); // 0 delay of start, regenInterval between each occurrence 
     }
 
     // takeDamage method takes damage point and location of object doing the attack
@@ -69,15 +76,16 @@ public class Entity_Health : MonoBehaviour, IDamageable
                 : 0; // get the armor reduction info. from opponent
 
         // armor resistance
-        var mitigation = stats.GetArmorMitigation(armorReduction); // armor protection, taking into reduction factor
+        var mitigation =
+            entityStats.GetArmorMitigation(armorReduction); // armor protection, taking into reduction factor
         var physicalDamageTaken = damage * (1 - mitigation); // physical damage received, after armor protection
 
         // element damage resistance
-        var resistance = stats.GetElementalResistance(element);
+        var resistance = entityStats.GetElementalResistance(element);
         var elementalDamageTaken = elementalDamage * (1 - resistance); // elemental damage taken with resistance
 
         TakeKnockback(damageDealer, physicalDamageTaken);
-        ReduceHp(physicalDamageTaken + elementalDamageTaken);
+        ReduceHealth(physicalDamageTaken + elementalDamageTaken);
         Debug.Log("Elemental Damage taken: " + elementalDamageTaken + " - element: " + element);
 
         return true;
@@ -95,7 +103,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     private bool AttackEvaded()
     {
-        return Random.Range(0, 100) < stats.GetEvasion();
+        return Random.Range(0, 100) < entityStats.GetEvasion();
     }
 
     // calculate the knockback effect, apply opposite speed to the damaged object facing direction
@@ -108,14 +116,36 @@ public class Entity_Health : MonoBehaviour, IDamageable
         return knockback;
     }
 
-    public void ReduceHp(float damage)
+    public void ReduceHealth(float damage)
     {
         entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
         // maxHp -= damage;
-        currentHp -= damage;
+        currentHealth -= damage;
         // if (maxHp < 0) Die();
         UpdateHealthBar(); // update the health bar when damage  
-        if (currentHp <= 0) Die();
+        if (currentHealth <= 0) Die();
+    }
+
+    /*
+     * Health regen related method
+     */
+    // method to regenerate health
+    private void RegenerateHealth()
+    {
+        if (canRegenerateHealth == false) return;
+        var regenAmount = entityStats.resources.healthRegen.GetValue();
+        IncreaseHealth(regenAmount);
+    }
+
+    // implementation of regenerating health
+    public void IncreaseHealth(float healAmount)
+    {
+        if (isDead) return;
+        var newHealth = currentHealth + healAmount;
+        var maxHealth = entityStats.GetMaxHealth();
+
+        currentHealth = Mathf.Min(maxHealth, newHealth); // clamp the amount of health regeneration to be within max
+        UpdateHealthBar();
     }
 
     private void Die()
@@ -134,7 +164,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     private bool IsHeavyDamage(float damage)
     {
-        return damage / stats.GetMaxHealth() > heavyDamageThreshold;
+        return damage / entityStats.GetMaxHealth() > heavyDamageThreshold;
         // return damage / maxHp > heavyDamageThreshold;
     }
 
@@ -145,7 +175,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
         // healthBar.value =
         //     currentHp / maxHp;
         healthBar.value =
-            currentHp / stats
+            currentHealth / entityStats
                 .GetMaxHealth(); // assign the health bar value as percentage between current and full (max)
     }
 }

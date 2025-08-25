@@ -2,17 +2,17 @@ using UnityEngine;
 
 public class Entity_Stats : MonoBehaviour
 {
-    public Stat maxHealth;
     public Stat_MajorGroup major;
     public Stat_DefenseGroup defense;
     public Stat_OffenseGroup offense;
     public ElementType elementType; // element related stats
+    public Stat_ResourceGroup resources; // health regen related 
 
     public float GetMaxHealth()
     {
-        var baseHp = maxHealth.GetValue();
+        var baseMaxHealth = resources.maxHealth.GetValue(); // considering regen
         var bonusHp = major.vitality.GetValue() * 5;
-        var finalMaxHealth = baseHp + bonusHp;
+        var finalMaxHealth = baseMaxHealth + bonusHp;
         return finalMaxHealth;
     }
 

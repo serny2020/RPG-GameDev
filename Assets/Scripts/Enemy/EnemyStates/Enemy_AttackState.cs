@@ -5,6 +5,12 @@ public class Enemy_AttackState : EnemyState
     {
     }
 
+    public override void Enter()
+    {
+        base.Enter();
+        SyncAttackSpeed(); // change attack speed with attackSpeedMultiplier (in unity animator parameter settings)
+    }
+
     public override void Update()
     {
         base.Update();

@@ -15,6 +15,8 @@ public class Entity_Combat : MonoBehaviour
 
     [SerializeField] private float chillSlowMultiplier = 0.2f;
     [SerializeField] private float electrifyChargeBuildUp = 0.4f;
+    [Space] [SerializeField] private float fireScale = 0.8f;
+    [Space] [SerializeField] private float lightningScale = 2.5f;
     private Entity_Stats stats; // get character properties 
 
 
@@ -88,12 +90,14 @@ public class Entity_Combat : MonoBehaviour
         if (element == ElementType.Fire && statusHandler.CanBeApplied(ElementType.Fire))
         {
             // fire effect generate consistent damage over duration 
+            scaleFactor = fireScale;
             var fireDamge = stats.offense.fireDamage.GetValue() * scaleFactor;
             statusHandler.ApplyBurnEffect(defaultDuration, fireDamge);
         }
 
         if (element == ElementType.Lightning && statusHandler.CanBeApplied(ElementType.Lightning))
         {
+            scaleFactor = lightningScale;
             var LightningDamage = stats.offense.lightningDamage.GetValue() * scaleFactor;
             statusHandler.ApplyElectrifyEffect(defaultDuration, LightningDamage, electrifyChargeBuildUp);
         }
