@@ -2,11 +2,13 @@ using UnityEngine;
 
 public class Entity_Stats : MonoBehaviour
 {
-    public Stat_MajorGroup major;
-    public Stat_DefenseGroup defense;
-    public Stat_OffenseGroup offense;
-    public ElementType elementType; // element related stats
+    public Stat_SetupSO defaultStatSetup; // Scriptable object for easy game property value set up
     public Stat_ResourceGroup resources; // health regen related 
+    public Stat_OffenseGroup offense;
+    public Stat_DefenseGroup defense;
+
+    public Stat_MajorGroup major;
+    // public ElementType elementType; // element related stats
 
     public float GetMaxHealth()
     {
@@ -112,9 +114,12 @@ public class Entity_Stats : MonoBehaviour
         }
 
         // elemental damage bonus
-        var bonusFire = fireDamage == highestDamage ? 0 : fireDamage * .5f;
-        var bonusIce = iceDamage == highestDamage ? 0 : iceDamage * .5f;
-        var bonusLightning = lightningDamage == highestDamage ? 0 : lightningDamage * .5f;
+        // var bonusFire = fireDamage == highestDamage ? 0 : fireDamage * .5f;
+        // var bonusIce = iceDamage == highestDamage ? 0 : iceDamage * .5f;
+        // var bonusLightning = lightningDamage == highestDamage ? 0 : lightningDamage * .5f;        
+        var bonusFire = element == ElementType.Fire ? 0 : fireDamage * .5f;
+        var bonusIce = element == ElementType.Ice ? 0 : iceDamage * .5f;
+        var bonusLightning = element == ElementType.Lightning ? 0 : lightningDamage * .5f;
 
         var weakerElementsDamage = bonusFire + bonusIce + bonusLightning;
 
@@ -184,5 +189,41 @@ public class Entity_Stats : MonoBehaviour
                 Debug.LogWarning($"StatType {type} not implemented yet.");
                 return null;
         }
+    }
+
+    // sycn data from SetupSO to current entity stat variable
+    [ContextMenu("Update Default Stats Setup")]
+    public void ApplyDefaultStatSetup()
+    {
+        if (defaultStatSetup == null)
+        {
+            Debug.Log("No default stat setup assigned");
+            return;
+        }
+
+        resources.maxHealth.SetBaseValue(defaultStatSetup.maxHealth);
+        resources.healthRegen.SetBaseValue(defaultStatSetup.healthRegen);
+
+        major.strength.SetBaseValue(defaultStatSetup.strength);
+        major.agility.SetBaseValue(defaultStatSetup.agility);
+        major.intelligence.SetBaseValue(defaultStatSetup.intelligence);
+        major.vitality.SetBaseValue(defaultStatSetup.vitality);
+
+        offense.attackSpeed.SetBaseValue(defaultStatSetup.attackSpeed);
+        offense.damage.SetBaseValue(defaultStatSetup.damage);
+        offense.critChance.SetBaseValue(defaultStatSetup.critChance);
+        offense.critPower.SetBaseValue(defaultStatSetup.critPower);
+        offense.armorReduction.SetBaseValue(defaultStatSetup.armorReduction);
+
+        offense.iceDamage.SetBaseValue(defaultStatSetup.iceDamage);
+        offense.fireDamage.SetBaseValue(defaultStatSetup.fireDamage);
+        offense.lightningDamage.SetBaseValue(defaultStatSetup.lightningDamage);
+
+        defense.armor.SetBaseValue(defaultStatSetup.armor);
+        defense.evasion.SetBaseValue(defaultStatSetup.evasion);
+
+        defense.iceRes.SetBaseValue(defaultStatSetup.iceResistance);
+        defense.fireRes.SetBaseValue(defaultStatSetup.fireResistance);
+        defense.lightningRes.SetBaseValue(defaultStatSetup.lightningResistance);
     }
 }

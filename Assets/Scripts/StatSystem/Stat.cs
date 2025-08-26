@@ -43,6 +43,11 @@ public class Stat
         return finalValue;
     }
 
+    public void SetBaseValue(float value)
+    {
+        baseValue = value;
+    }
+
     // class to store source and its corresponding value property
     [Serializable]
     public class StatModifier
