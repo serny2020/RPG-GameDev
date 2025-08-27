@@ -35,33 +35,6 @@ public class Player : Entity
 
     private float xInput; // for old input system
 
-    /*
-     * New input system
-     */
-    public PlayerInputSet input { get; private set; } // get new input system
-
-    public Vector2 moveInput { get; private set; } // for registering new input from input
-
-    /*
-     * State machine related variables
-     */
-    public Player_IdleState idleState { get; private set; }
-    public Player_MoveState moveState { get; private set; }
-    public Player_JumpState jumpState { get; private set; }
-    public Player_FallState fallState { get; private set; }
-    public Player_WallSlideState wallSlideState { get; private set; }
-    public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
-    public Player_DashState dashState { get; private set; } // dash state
-    public Player_BasicAttackState basicAttackState { get; private set; } // basic attack state 
-    public Player_JumpAttackState jumpAttackState { get; private set; } // jump attack
-
-    public Player_DeadState deadState { get; private set; } // player dead
-
-    public Player_CounterAttackState counterAttackState { get; private set; } // player counter attack state
-    /*
-     * end of state machine
-     */
-
 
     protected override void Awake()
     {
@@ -118,7 +91,7 @@ public class Player : Entity
     private IEnumerator EnterAttackStateWithDelayCo()
     {
         yield return new WaitForEndOfFrame(); // wait until current combo attack finished
-        stateMachine.ChangeState(basicAttackState);
+        stateMachine.ChangeState(basicAttackState); // stay in combo attack state but enter the next combo attack frame 
     }
 
     // method changing to dead state
@@ -204,6 +177,33 @@ public class Player : Entity
         canMove = enable;
         canJump = enable;
     }
+
+
+    #region New input system
+
+    public PlayerInputSet input { get; private set; } // get new input system
+
+    public Vector2 moveInput { get; private set; } // for registering new input from input
+
+    #endregion
+
+    #region State machine related variables
+
+    public Player_IdleState idleState { get; private set; }
+    public Player_MoveState moveState { get; private set; }
+    public Player_JumpState jumpState { get; private set; }
+    public Player_FallState fallState { get; private set; }
+    public Player_WallSlideState wallSlideState { get; private set; }
+    public Player_WallJumpState wallJumpState { get; private set; } // wall jump direction
+    public Player_DashState dashState { get; private set; } // dash state
+    public Player_BasicAttackState basicAttackState { get; private set; } // basic attack state 
+    public Player_JumpAttackState jumpAttackState { get; private set; } // jump attack
+
+    public Player_DeadState deadState { get; private set; } // player dead
+
+    public Player_CounterAttackState counterAttackState { get; private set; } // player counter attack state
+
+    #endregion
 
     /*
      * End of old input system

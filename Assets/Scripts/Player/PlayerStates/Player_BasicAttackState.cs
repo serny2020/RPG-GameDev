@@ -54,8 +54,10 @@ public class Player_BasicAttackState : PlayerState
     {
         if (comboAttackQueued)
         {
-            animator.SetBool(animatorStateBoolName, false); // exit current frame of sub-state
-            player.EnterAttackStateWithDelay(); // enter next sub-state that is next frame of current attack combo
+            animator.SetBool(animatorStateBoolName,
+                false); // exit current frame of sub-state, this doesn't change current state, still in combo attack state so no Enter method is called and comboAttackQueued stay true
+            // enterAttackStateWithDelay use coroutine to wait until previous sub-state combo frame finished before executing next frame
+            player.EnterAttackStateWithDelay(); // stay in the same state but play next frame by waiting previous frame finish
         }
         else
         {
