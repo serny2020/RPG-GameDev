@@ -4,6 +4,8 @@ using UnityEngine.UI;
 
 public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
 {
+    [SerializeField] private Skill_DataSO skillData; // scriptable object
+    [SerializeField] private string skillName; // for development in unity UI
     [SerializeField] private Image skillIcon; // for visual feedback 
 
     // [SerializeField] private Color skillLockedColor; // color for locked skill. Now use the hex code below instead 
@@ -18,6 +20,15 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
         // UpdateIconColor(skillLockedColor); // default skill icons are locked 
+    }
+
+    // update the member variable from scriptable object
+    private void OnValidate()
+    {
+        if (skillData == null) return;
+        skillName = skillData.displayName;
+        skillIcon.sprite = skillData.icon;
+        gameObject.name = "UI_TreeNode_" + skillData.displayName;
     }
 
     public void OnPointerDown(PointerEventData eventData)
