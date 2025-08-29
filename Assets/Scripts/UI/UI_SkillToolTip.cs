@@ -1,3 +1,4 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 
@@ -7,21 +8,71 @@ public class UI_SkillToolTip : UI_ToolTip
     [SerializeField] private TextMeshProUGUI skillDescription;
     [SerializeField] private TextMeshProUGUI skillRequirements;
 
+
+    [Space] [SerializeField] private string metConditionHex; // hex code for color that meet requirement
+    [SerializeField] private string notMetConditionHex; // hex code for color that not meet requirement
+    [SerializeField] private string importantInfoHex; // hex code color for prerequisite
+    [SerializeField] private string lockedSkillText = "You've taken a different path - this skill is now locked";
+    [SerializeField] private Color exampleColor; // displaying color panel for picking hex code 
+    private UI_SkillTree skillTree; // skill tree object for displaying tool tips 
+
+    protected override void Awake()
+    {
+        base.Awake();
+        skillTree =
+            GetComponentInParent<UI_SkillTree>(); // get the root of skill tree used for manage current node's predecessor and ancestor  
+    }
+
     public override void ShowToolTip(bool show, RectTransform targetRect)
     {
         base.ShowToolTip(show, targetRect); // method from parent 
     }
 
     // overload method from parent
-    public void ShowToolTip(bool show, RectTransform targetRect, Skill_DataSO skillData)
+    // UI_TreeNode object contains (scriptable object-Skill_DataSO) that is centralized data management needed to show in tool tips
+    public void ShowToolTip(bool show, RectTransform targetRect, UI_TreeNode node)
     {
         base.ShowToolTip(show, targetRect); // method from parent 
 
         // fill up the text from scriptable object
         if (show == false) return;
-        skillName.text = skillData.displayName;
-        skillDescription.text = skillData.description;
-        skillRequirements.text = "Requirements: \n"
-                                 + " -" + skillData.cost + " skill point.";
+        skillName.text = node.skillData.displayName;
+        skillDescription.text = node.skillData.description;
+
+        var skillLockedText = $"<color={importantInfoHex}>{lockedSkillText}</color>";
+        var requirements = node.isLocked
+            ? skillLockedText // display the locked text with importantInfoHex format, explaining why can't lock this skill
+            : GetRequirements(node.skillData.cost, node.neededNodes, node.conflictNodes);
+
+        // skillRequirements.text = "Requirements: \n"
+        //                          + " -" + node.skillData.cost + " skill point.";
+        skillRequirements.text = requirements;
+    }
+
+    private string GetRequirements(int skillCost, UI_TreeNode[] neededNodes, UI_TreeNode[] conflictNodes)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Requirements:");
+
+        var costColor = skillTree.EnoughSkillPoints(skillCost) ? metConditionHex : notMetConditionHex;
+
+        sb.AppendLine($"<color={costColor}>- {skillCost} skill point(s) </color>"); // display points needed
+
+        foreach (var node in neededNodes)
+        {
+            // display prerequisite nodes 
+            var nodeColor = node.isUnlocked ? metConditionHex : notMetConditionHex;
+            sb.AppendLine($"<color={nodeColor}>- {node.skillData.displayName}</color>");
+        }
+
+        // displaying conflict nodes
+        if (conflictNodes.Length <= 0) return sb.ToString(); // check if there is any conflicting nodes
+        sb.AppendLine(); // space
+        // warning for player of locking others if taking this path
+        sb.AppendLine($"<color={importantInfoHex}>Locks out: </color>");
+        foreach (var node in conflictNodes)
+            sb.AppendLine($"<color={importantInfoHex}>- {node.skillData.displayName} </color>");
+
+        return sb.ToString();
     }
 }

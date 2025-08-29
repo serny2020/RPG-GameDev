@@ -16,11 +16,12 @@ public class UI_TreeConnectHandler : MonoBehaviour
     [SerializeField]
     private UI_TreeConnectionDetails[] connectionDetails; // connection properties, 1-to-1 mapping to connections list
 
-    private RectTransform rect;
+    private RectTransform rect => GetComponent<RectTransform>();
 
     private void OnValidate()
     {
-        if (rect == null) rect = GetComponent<RectTransform>();
+        if (connectionDetails.Length <= 0) return; // simple return if no connection details is created in unity ui
+        // if (rect == null) rect = GetComponent<RectTransform>(); // this has null pointer error
         if (connectionDetails.Length != connections.Length)
             Debug.Log("Amount of details should be same as amount of connections. - " + gameObject.name);
         UpdateConnections(); // update value when there is a change 

@@ -5,7 +5,7 @@ public class UI_ToolTip : MonoBehaviour
     [SerializeField] private Vector2 offset = new(300, 20); // distance 300 offset on x, 20 on y
     private RectTransform rectTransform; // get the target icon location
 
-    private void Awake()
+    protected virtual void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
     }

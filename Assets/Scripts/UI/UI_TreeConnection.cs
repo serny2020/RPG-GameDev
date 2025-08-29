@@ -9,7 +9,7 @@ public class UI_TreeConnection : MonoBehaviour
     public void DirectConnection(NodeDirectionType direction, float length)
     {
         var shouldBeActive = direction != NodeDirectionType.None;
-        var finalLength = shouldBeActive ? length : 0; // safty check if type is of none, return 0 length 
+        var finalLength = shouldBeActive ? length : 0; // safety check if type is of none, return 0 length 
         var angle = GetDirectionAngle(direction); // get the angle degrees 
 
         rotationPoint.localRotation = Quaternion.Euler(0, 0, angle); // set rotation 
