@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UI_TreeConnection : MonoBehaviour
 {
@@ -6,14 +7,21 @@ public class UI_TreeConnection : MonoBehaviour
     [SerializeField] private RectTransform connectionLength; // used to set length
     [SerializeField] private RectTransform childNodeConnectionPoint; // child node location
 
-    public void DirectConnection(NodeDirectionType direction, float length)
+    public void DirectConnection(NodeDirectionType direction, float length, float offset)
     {
         var shouldBeActive = direction != NodeDirectionType.None;
         var finalLength = shouldBeActive ? length : 0; // safety check if type is of none, return 0 length 
         var angle = GetDirectionAngle(direction); // get the angle degrees 
 
-        rotationPoint.localRotation = Quaternion.Euler(0, 0, angle); // set rotation 
+        rotationPoint.localRotation =
+            Quaternion.Euler(0, 0, angle + offset); // set rotation, offset for flex rotation other than fix angle
         connectionLength.sizeDelta = new Vector2(finalLength, connectionLength.sizeDelta.y); // set length
+    }
+
+    // get the ui connection line component  
+    public Image GetConnectionImage()
+    {
+        return connectionLength.GetComponent<Image>();
     }
 
     // convert direction type to degree

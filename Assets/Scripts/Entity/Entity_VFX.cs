@@ -82,7 +82,7 @@ public class Entity_VFX : MonoBehaviour
     // implementation of coroutine for elemental vfx
     private IEnumerator PlayStatusVfxCo(float duration, Color effectColor)
     {
-        var tickInterval = .25f; // how often the color toggles
+        var tickInterval = .25f; // how long the color toggles last
         float timeHasPassed = 0;
 
         // brighter and darker versions of the given color

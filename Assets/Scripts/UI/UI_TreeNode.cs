@@ -23,6 +23,8 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public bool isUnlocked;
     public bool isLocked;
     [SerializeField] private int skillCost; // debugging info for skill points
+
+    private UI_TreeConnectHandler connectHandler; // for reset the color of connection line
     private Color lastColor; // color before hovering 
     private RectTransform rect; // get the current tree node location
     private UI_SkillTree skillTree; // skill tree root manage all the points
@@ -34,6 +36,7 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         ui = GetComponentInParent<UI>(); // fetching tool tips methods in UI_ToolTip
         rect = GetComponent<RectTransform>(); // get the tree node location
         skillTree = GetComponentInParent<UI_SkillTree>();
+        connectHandler = GetComponent<UI_TreeConnectHandler>();
 
         UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
         // UpdateIconColor(skillLockedColor); // default skill icons are locked 
@@ -53,34 +56,42 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public void OnPointerDown(PointerEventData eventData)
     {
         if (CanBeUnlocked()) Unlock();
-        else Debug.Log("Can't unlock");
+        else if (isLocked)
+            ui.skillToolTip.LockedSkillEffect(); //coroutine blinking text if current node can't be unlocked
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(true, rect, this); // show tool tip at current rect location
-        if (isUnlocked ==
-            false)
-            // only highlight if icon is locked,
-            // since unlock function use UpdateIconColor that use the last highlight (gray) color
-            UpdateIconColor(Color.white * .9f); // set color to highlight color
+        if (isUnlocked || isLocked) return;
+        // only highlight if icon is neither locked nor unlocked,
+        // since unlock function use UpdateIconColor that use the last highlight (gray) color
+
+        var color = Color.white * .9f;
+        color.a = 1; // no transparency 
+
+        UpdateIconColor(color); // set color to highlight color
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(false, rect); // remove tool tip at current rect location
-        if (isUnlocked == false)
-            // only highlight if icon is locked
-            UpdateIconColor(lastColor); // set to previous color
+        if (isUnlocked || isLocked) return;
+        // only highlight if icon is neither locked nor unlocked,
+        // adding isLocked status since it is not necessary for highlighting one that is already in bright color
+        UpdateIconColor(lastColor); // set to previous color
     }
 
     private void Unlock()
     {
         isUnlocked = true;
         UpdateIconColor(Color.white); // bright background indicating unlock
+        LockConflictNodes(); // lock nodes that is conflict with this
 
         skillTree.RemoveSkillPoints(skillData.cost); // cost of skill points
-        LockConflictNodes(); // lock nodes that is conflict with this
+        connectHandler
+            .UnlockConnectionImage(
+                true); // change connection line color
     }
 
 
@@ -123,5 +134,16 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         foreach (var node in conflictNodes)
             node.isLocked = true;
+    }
+
+    // reset node color and add back skillpoints
+    public void Refound()
+    {
+        // reset node as unvisited 
+        isUnlocked = false;
+        isLocked = false;
+        UpdateIconColor(GetColorByHex(lockedColorHex)); // reset color
+        skillTree.AddSkillPoints(skillData.cost); // add back skill point
+        connectHandler.UnlockConnectionImage(false); // set back connection line color
     }
 }

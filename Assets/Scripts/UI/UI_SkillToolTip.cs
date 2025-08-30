@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -15,12 +16,16 @@ public class UI_SkillToolTip : UI_ToolTip
     [SerializeField] private string lockedSkillText = "You've taken a different path - this skill is now locked";
     [SerializeField] private Color exampleColor; // displaying color panel for picking hex code 
     private UI_SkillTree skillTree; // skill tree object for displaying tool tips 
+    private Coroutine textEffectCo; // for blinking effect
+    private UI ui; // to get UI_SkillTree 
 
     protected override void Awake()
     {
         base.Awake();
-        skillTree =
-            GetComponentInParent<UI_SkillTree>(); // get the root of skill tree used for manage current node's predecessor and ancestor  
+        ui = GetComponentInParent<UI>();
+        // skillTree =
+        // GetComponentInParent<UI_SkillTree>(); // get the root of skill tree used for manage current node's predecessor and ancestor  
+        skillTree = ui.GetComponentInChildren<UI_SkillTree>();
     }
 
     public override void ShowToolTip(bool show, RectTransform targetRect)
@@ -74,5 +79,31 @@ public class UI_SkillToolTip : UI_ToolTip
             sb.AppendLine($"<color={importantInfoHex}>- {node.skillData.displayName} </color>");
 
         return sb.ToString();
+    }
+
+    // return the formated text
+    private string GetColoredText(string color, string text)
+    {
+        return $"<color={color}>{text}</color>";
+    }
+
+    // coroutine to display blinking effect of text
+    private IEnumerator TextBlinkEffectCo(TextMeshProUGUI text, float blinkInterval, int blinkCount)
+    {
+        for (var i = 0; i < blinkCount; i++)
+        {
+            text.text = GetColoredText(notMetConditionHex, lockedSkillText);
+            yield return new WaitForSeconds(blinkInterval); //display text in notMetCondition format
+
+            text.text = GetColoredText(importantInfoHex, lockedSkillText);
+            yield return new WaitForSeconds(blinkInterval); //display original text format
+        }
+    }
+
+    public void LockedSkillEffect()
+    {
+        if (textEffectCo != null)
+            StopCoroutine(textEffectCo); // more consistent coroutine display if fired effect multiple times
+        textEffectCo = StartCoroutine(TextBlinkEffectCo(skillRequirements, .15f, 3));
     }
 }

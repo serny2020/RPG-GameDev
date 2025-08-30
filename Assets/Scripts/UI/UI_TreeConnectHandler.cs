@@ -1,12 +1,15 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
+// class that encapsulate child nodes and connection 
 [Serializable]
 public class UI_TreeConnectionDetails
 {
     public NodeDirectionType direction; // get the direction, definition of type is enum from UI_TreeConnection
     [Range(100f, 350f)] public float length; // length of connection
     public UI_TreeConnectHandler childNode; // child node location
+    [Range(-50f, 50f)] public float rotation; // adding flex rotation of child node
 }
 
 public class UI_TreeConnectHandler : MonoBehaviour
@@ -16,7 +19,15 @@ public class UI_TreeConnectHandler : MonoBehaviour
     [SerializeField]
     private UI_TreeConnectionDetails[] connectionDetails; // connection properties, 1-to-1 mapping to connections list
 
+    private Image connectionImage; // used to set the color of connection line
+    private Color originalColor; // used to store original color of line before connection 
+
     private RectTransform rect => GetComponent<RectTransform>();
+
+    private void Awake()
+    {
+        if (connectionImage != null) originalColor = connectionImage.color; // store the original line color
+    }
 
     private void OnValidate()
     {
@@ -34,13 +45,52 @@ public class UI_TreeConnectHandler : MonoBehaviour
         {
             var detail = connectionDetails[i];
             var connection = connections[i];
-            connection.DirectConnection(detail.direction, detail.length); // passing the value from details
+
+            connection.DirectConnection(detail.direction, detail.length,
+                detail.rotation); // passing the value from details
 
             var targetPos =
                 connection.GetConnectionPoint(
                     rect); // get the new position relative to parent (parent's local position)
+            var connectionImage = connection.GetConnectionImage(); // get the connection line image
+
+            // avoid null pointer if no child node is attached,
+            // reference to connection is attached
+            if (detail.childNode == null) continue;
+
             detail.childNode.SetPosition(targetPos); // set the child node position to new position
+            detail.childNode
+                .SetConnectionImage(connectionImage); // assign connection image from child to current variable 
+            detail.childNode.transform.SetAsLastSibling(); // ensure rendering order to avoid icon rendering block 
         }
+    }
+
+    // method to update location of child nodes when root node location changes
+    public void UpdateAllConnections()
+    {
+        UpdateConnections();
+        // nodes are flatten in list already 
+        foreach (var node in connectionDetails)
+        {
+            if (node.childNode == null) continue;
+            node.childNode.UpdateConnections();
+        }
+    }
+
+    // get connection image from child
+    public void SetConnectionImage(Image image)
+    {
+        connectionImage = image;
+    }
+
+    // method to update line color when connected
+    public void UnlockConnectionImage(bool unlocked)
+    {
+        if (connectionImage == null) return;
+        connectionImage.color =
+            unlocked
+                ? Color.white
+                : originalColor; //Assign to connectionImage.color either Color.white or originalColor, depending on unlocked.
     }
 
     // set the position of current node to new position
