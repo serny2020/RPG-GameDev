@@ -35,12 +35,15 @@ public class Player : Entity
     private UI ui; // get the ui for skill tree
 
     private float xInput; // for old input system
+    public Player_SkillManager skillManager { get; private set; } // component manage all skills 
 
     protected override void Awake()
     {
         base.Awake();
         input = new PlayerInputSet(); // new input system 
         ui = FindAnyObjectByType<UI>(); // get ui component, this is costly operation, never call it in Update()
+        skillManager = GetComponent<Player_SkillManager>(); // get the script 
+
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
