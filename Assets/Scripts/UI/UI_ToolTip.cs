@@ -50,4 +50,11 @@ public class UI_ToolTip : MonoBehaviour
             targetPosition.y = screenBottom + verticalHalf + offset.y;
         rectTransform.position = targetPosition;
     }
+
+    // return the formated text
+    // used in subclasses, such as skillToolTip
+    protected string GetColoredText(string color, string text)
+    {
+        return $"<color={color}>{text}</color>";
+    }
 }

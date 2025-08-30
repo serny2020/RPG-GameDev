@@ -25,7 +25,7 @@ public class UI_SkillToolTip : UI_ToolTip
         ui = GetComponentInParent<UI>();
         // skillTree =
         // GetComponentInParent<UI_SkillTree>(); // get the root of skill tree used for manage current node's predecessor and ancestor  
-        skillTree = ui.GetComponentInChildren<UI_SkillTree>();
+        skillTree = ui.GetComponentInChildren<UI_SkillTree>(true);
     }
 
     public override void ShowToolTip(bool show, RectTransform targetRect)
@@ -81,11 +81,6 @@ public class UI_SkillToolTip : UI_ToolTip
         return sb.ToString();
     }
 
-    // return the formated text
-    private string GetColoredText(string color, string text)
-    {
-        return $"<color={color}>{text}</color>";
-    }
 
     // coroutine to display blinking effect of text
     private IEnumerator TextBlinkEffectCo(TextMeshProUGUI text, float blinkInterval, int blinkCount)

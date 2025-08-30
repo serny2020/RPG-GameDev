@@ -32,14 +32,15 @@ public class Player : Entity
 
     private bool canMove = true;
     private Coroutine queuedAttackCo; // used for smooth transition within attack combo
+    private UI ui; // get the ui for skill tree
 
     private float xInput; // for old input system
-
 
     protected override void Awake()
     {
         base.Awake();
         input = new PlayerInputSet(); // new input system 
+        ui = FindAnyObjectByType<UI>(); // get ui component, this is costly operation, never call it in Update()
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
@@ -68,6 +69,8 @@ public class Player : Entity
         // register new input system to the game engine
         input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
         input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
+        // keys for toggle skill tree ui
+        input.Player.ToggleSkillTreeUI.performed += ctx => ui.ToggleSkillTreeUI();
     }
 
     private void OnDisable()

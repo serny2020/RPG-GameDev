@@ -42,6 +42,16 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         // UpdateIconColor(skillLockedColor); // default skill icons are locked 
     }
 
+    // reset the color when component is disabled
+    // preventing color issue when disable skill tree and cursor still hovering on tree node
+    private void OnDisable()
+    {
+        if (isLocked)
+            UpdateIconColor(GetColorByHex(lockedColorHex)); // reset to locked color if current state is lock
+        if (isUnlocked)
+            UpdateIconColor(Color.white); // reset to unlocked color
+    }
+
     // update the member variable from scriptable object
     private void OnValidate()
     {
@@ -51,7 +61,6 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         skillCost = skillData.cost; // reflecting value from skillData scriptable object in unity ui
         gameObject.name = "UI_TreeNode_" + skillData.displayName;
     }
-
 
     public void OnPointerDown(PointerEventData eventData)
     {
@@ -63,23 +72,29 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public void OnPointerEnter(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(true, rect, this); // show tool tip at current rect location
-        if (isUnlocked || isLocked) return;
-        // only highlight if icon is neither locked nor unlocked,
-        // since unlock function use UpdateIconColor that use the last highlight (gray) color
-
-        var color = Color.white * .9f;
-        color.a = 1; // no transparency 
-
-        UpdateIconColor(color); // set color to highlight color
+        if (isUnlocked == false || isLocked == false)
+            // only highlight if icon is neither locked nor unlocked,
+            // since unlock function use UpdateIconColor that use the last highlight (gray) color
+            ToggleNodeHighlight(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(false, rect); // remove tool tip at current rect location
-        if (isUnlocked || isLocked) return;
-        // only highlight if icon is neither locked nor unlocked,
-        // adding isLocked status since it is not necessary for highlighting one that is already in bright color
-        UpdateIconColor(lastColor); // set to previous color
+        if (isUnlocked == false || isLocked == false)
+            // only highlight if icon is neither locked nor unlocked,
+            // adding isLocked status since it is not necessary for highlighting one that is already in bright color
+            ToggleNodeHighlight(false);
+    }
+
+    // toggle highlight color when cursor hover
+    private void ToggleNodeHighlight(bool highlight)
+    {
+        var highlightColor = Color.white * .9f;
+        highlightColor.a = 1; // no transparency 
+        var colorToApply = highlight ? highlightColor : lastColor;
+
+        UpdateIconColor(colorToApply); // set color to highlight color
     }
 
     private void Unlock()
