@@ -72,19 +72,19 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public void OnPointerEnter(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(true, rect, this); // show tool tip at current rect location
-        if (isUnlocked == false || isLocked == false)
-            // only highlight if icon is neither locked nor unlocked,
-            // since unlock function use UpdateIconColor that use the last highlight (gray) color
-            ToggleNodeHighlight(true);
+        if (isUnlocked || isLocked) return;
+        // only highlight if icon is neither locked nor unlocked,
+        // since unlock function use UpdateIconColor that use the last highlight (gray) color
+        ToggleNodeHighlight(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(false, rect); // remove tool tip at current rect location
-        if (isUnlocked == false || isLocked == false)
-            // only highlight if icon is neither locked nor unlocked,
-            // adding isLocked status since it is not necessary for highlighting one that is already in bright color
-            ToggleNodeHighlight(false);
+        if (isUnlocked || isLocked) return;
+        // only highlight if icon is neither locked nor unlocked,
+        // adding isLocked status since it is not necessary for highlighting one that is already in bright color
+        ToggleNodeHighlight(false);
     }
 
     // toggle highlight color when cursor hover
@@ -107,6 +107,10 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         connectHandler
             .UnlockConnectionImage(
                 true); // change connection line color
+        
+        // chain of changing upgrade type all the way down the skill management hierarchy 
+        // 
+        skillTree.skillManager.GetSkillByType(skillData.skillType).SetSkillUpgrade(skillData.upgradeType);
     }
 
 

@@ -5,12 +5,22 @@ public class Skill_Base : MonoBehaviour
     [Header("General details")] [SerializeField]
     private float cooldown;
 
+    [SerializeField] protected SkillType skillType; // base skill
+    [SerializeField] protected SkillUpgradeType upgradeType; // child branch of base skill
+
     private float lastTimeUsed;
 
     protected virtual void Awake()
     {
-        lastTimeUsed = lastTimeUsed -  cooldown; // reset cooldown on awake to allow use skills immediately 
+        lastTimeUsed = lastTimeUsed - cooldown; // reset cooldown on awake to allow use skills immediately 
     }
+
+    // change to different branches of upgrade skill type for the base skill type
+    public void SetSkillUpgrade(SkillUpgradeType upgrade)
+    {
+        upgradeType = upgrade;
+    }
+
     // method to check if cool down is finished 
     public bool CanUseSkill()
     {
