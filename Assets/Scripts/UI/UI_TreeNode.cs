@@ -107,10 +107,10 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         connectHandler
             .UnlockConnectionImage(
                 true); // change connection line color
-        
+
         // chain of changing upgrade type all the way down the skill management hierarchy 
-        // 
-        skillTree.skillManager.GetSkillByType(skillData.skillType).SetSkillUpgrade(skillData.upgradeType);
+        // skill tree is ui component, while skillManager from player 
+        skillTree.skillManager.GetSkillByType(skillData.skillType).SetSkillUpgrade(skillData.upgradeData);
     }
 
 

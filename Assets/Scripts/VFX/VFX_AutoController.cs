@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class VFX_AutoController : MonoBehaviour
 {
@@ -22,9 +24,22 @@ public class VFX_AutoController : MonoBehaviour
 
     [SerializeField] private float maxRotation = 360;
 
+    [Header("Fade effect")] [SerializeField]
+    private bool canFade; // used to toggle fading
+
+    [SerializeField] private float fadeSpeed = 1;
+    private SpriteRenderer sr; // used for fading effect vfx
+
+    private void Awake()
+    {
+        // get spriteRender component for fading effect
+        sr = GetComponentInChildren<SpriteRenderer>();
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
+        if (canFade) StartCoroutine(FadeCo()); // coroutine changing white transparence of sprite render
         ApplyRandomOffset(); // spawn at random location around the center
         ApplyRandomRotation(); // spawn location rotate around z 
         if (autoDestroy) Destroy(gameObject, destroyAfter); // destroy the prefab instance after destroyAfter time
@@ -46,5 +61,19 @@ public class VFX_AutoController : MonoBehaviour
         if (randomRotation == false) return;
         var zRotation = Random.Range(minRotation, maxRotation);
         transform.Rotate(0, 0, zRotation); // change spawn rotation 
+    }
+
+    // method changing rendering alpha to simulate fading
+    private IEnumerator FadeCo()
+    {
+        var targetColor = Color.white; // change the white transparency 
+        while (targetColor.a > 0)
+        {
+            targetColor.a = targetColor.a - fadeSpeed * Time.deltaTime; // decreasing alpha value for fading
+            sr.color = targetColor;
+            yield return null;
+        }
+
+        sr.color = targetColor;
     }
 }

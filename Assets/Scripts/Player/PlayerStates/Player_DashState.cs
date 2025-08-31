@@ -12,6 +12,8 @@ public class Player_DashState : PlayerState
     public override void Enter()
     {
         base.Enter();
+        skillManager.dash.OnStartEffect(); // upgrade skills if any branch is unlocked 
+        player.vfx.DoImageEchoEffect(player.dashDuration); // play shadowing vfx effect 
         // dashDirection = player.facingDirection; // save the direction before entering dash state
         dashDirection =
             player.moveInput.x != 0
@@ -40,6 +42,7 @@ public class Player_DashState : PlayerState
     public override void Exit()
     {
         base.Exit();
+        skillManager.dash.OnEndEffect(); // reset upgrade on current skill
         player.SetVelocity(0, 0);
         rb.gravityScale = originalGravityScale; // reset to the gravity before dashing
     }

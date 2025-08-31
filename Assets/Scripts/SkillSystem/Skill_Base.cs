@@ -16,9 +16,16 @@ public class Skill_Base : MonoBehaviour
     }
 
     // change to different branches of upgrade skill type for the base skill type
-    public void SetSkillUpgrade(SkillUpgradeType upgrade)
+    public void SetSkillUpgrade(UpgradeData upgrade)
     {
-        upgradeType = upgrade;
+        upgradeType = upgrade.upgradeType; // update sub-type
+        cooldown = upgrade.cooldown; // update cooldown 
+    }
+
+    // used by base skill to help switch different upgrade
+    protected bool Unlocked(SkillUpgradeType upgradeCheck)
+    {
+        return upgradeType == upgradeCheck;
     }
 
     // method to check if cool down is finished 

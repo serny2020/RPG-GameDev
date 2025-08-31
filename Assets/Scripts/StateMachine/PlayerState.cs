@@ -4,7 +4,7 @@ public abstract class PlayerState : EntityState
 {
     protected PlayerInputSet input;
     protected Player player;
-    protected Player_SkillManager skills;
+    protected Player_SkillManager skillManager;
 
 
     /*
@@ -20,7 +20,7 @@ public abstract class PlayerState : EntityState
         animator = player.animator;
         input = player.input;
         stats = player.stats;
-        skills = player.skillManager;
+        skillManager = player.skillManager;
     }
 
     public override void Update()
@@ -30,7 +30,7 @@ public abstract class PlayerState : EntityState
         // enter dash state if keyboard is detected 
         if (input.Player.Dash.WasPressedThisFrame() && CanDash())
         {
-            skills.dash.SetSkillOnCooldown();
+            skillManager.dash.SetSkillOnCooldown();
             stateMachine.ChangeState(player.dashState);
         }
     }
@@ -48,7 +48,7 @@ public abstract class PlayerState : EntityState
     // dash while in slide is not allowed
     private bool CanDash()
     {
-        if (skills.dash.CanUseSkill() == false) return false; // skill setting from centralized manager 
+        if (skillManager.dash.CanUseSkill() == false) return false; // skill setting from centralized manager 
         if (player.wallDetected) return false;
         if (stateMachine.currentState == player.dashState) return false;
         return true;

@@ -36,6 +36,7 @@ public class Player : Entity
 
     private float xInput; // for old input system
     public Player_SkillManager skillManager { get; private set; } // component manage all skills 
+    public Player_VFX vfx { get; private set; } // vfx used displaying shadows 
 
     protected override void Awake()
     {
@@ -43,6 +44,7 @@ public class Player : Entity
         input = new PlayerInputSet(); // new input system 
         ui = FindAnyObjectByType<UI>(); // get ui component, this is costly operation, never call it in Update()
         skillManager = GetComponent<Player_SkillManager>(); // get the script 
+        vfx = GetComponent<Player_VFX>(); // vfx used in child class (Player_DashState)
 
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");

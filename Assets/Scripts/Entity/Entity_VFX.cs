@@ -28,7 +28,7 @@ public class Entity_VFX : MonoBehaviour
     private Color originalHitVfxColor;
     private Material originalMaterial;
 
-    private SpriteRenderer sr; // get the animator
+    protected SpriteRenderer sr; // get the animator
 
     private void Awake()
     {
