@@ -7,10 +7,10 @@ public class Skill_Shard : Skill_Base
 
     public void CreateShard()
     {
+        if (upgradeType == SkillUpgradeType.None) return; // if upgrade type of this skill is locked, can't use it
         // catch the instance of prefab object for destroying it
         var shard = Instantiate(shardPrefab, transform.position,
             Quaternion.identity); // create shard animation prefab at current location
         shard.GetComponent<SkillObject_Shard>().SetupShard(detonationTime); // do explosion 
-        
     }
 }

@@ -65,6 +65,7 @@ public class UI_SkillToolTip : UI_ToolTip
 
         foreach (var node in neededNodes)
         {
+            if (node == null) continue; // avoid null ptr reference, skip node if no reference is attached
             // display prerequisite nodes 
             var nodeColor = node.isUnlocked ? metConditionHex : notMetConditionHex;
             sb.AppendLine($"<color={nodeColor}>- {node.skillData.displayName}</color>");
@@ -76,7 +77,10 @@ public class UI_SkillToolTip : UI_ToolTip
         // warning for player of locking others if taking this path
         sb.AppendLine($"<color={importantInfoHex}>Locks out: </color>");
         foreach (var node in conflictNodes)
+        {
+            if (node == null) continue; // avoid null ptr reference, skip node if no reference is attached
             sb.AppendLine($"<color={importantInfoHex}>- {node.skillData.displayName} </color>");
+        }
 
         return sb.ToString();
     }

@@ -148,11 +148,21 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         return color;
     }
 
-    // lock all conflicting nodes
+    // lock all child nodes of conflicting node
     private void LockConflictNodes()
     {
         foreach (var node in conflictNodes)
+        {
             node.isLocked = true;
+            node.LockChildNodes(); // DFS to brute force all child node
+        }
+    }
+
+    // helper recursive function to traverse all nodes and lock them
+    public void LockChildNodes()
+    {
+        isLocked = true;
+        foreach (var node in connectHandler.GetChildNodes()) node.LockChildNodes();
     }
 
     // reset node color and add back skillpoints

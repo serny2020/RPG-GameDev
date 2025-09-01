@@ -12,12 +12,13 @@ public class Player_SkillManager : MonoBehaviour
         shard = GetComponentInChildren<Skill_Shard>();
     }
 
-    // get the main base skill of skill type
+    // used in TreeNode to unlock corresponding skill
     public Skill_Base GetSkillByType(SkillType type)
     {
         switch (type)
         {
             case SkillType.Dash: return dash;
+            case SkillType.TimeShard: return shard;
 
             default:
                 Debug.Log($"Skill type {type} not implemented yet");

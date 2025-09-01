@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -98,5 +99,19 @@ public class UI_TreeConnectHandler : MonoBehaviour
     public void SetPosition(Vector2 position)
     {
         rect.anchoredPosition = position;
+    }
+
+    // store all child node of current node in list
+    // used to lock all the children node of the current root automatically 
+    public UI_TreeNode[] GetChildNodes()
+    {
+        var childrenToReturn = new List<UI_TreeNode>();
+
+        // iterate connectionDetails to get tree node component of each child
+        foreach (var node in connectionDetails)
+            if (node.childNode != null)
+                // node is of type UI_TreeConnectionDetail encapsulating child tree nodes and connection properties 
+                childrenToReturn.Add(node.childNode.GetComponent<UI_TreeNode>());
+        return childrenToReturn.ToArray(); // convert dynamic list to array
     }
 }
