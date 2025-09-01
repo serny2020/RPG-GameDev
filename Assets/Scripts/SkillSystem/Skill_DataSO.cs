@@ -5,6 +5,7 @@ using UnityEngine;
 public class Skill_DataSO : ScriptableObject
 {
     public int cost;
+    public bool unlockedByDefault; // unlock the node in unity ui
     public SkillType skillType;
     public UpgradeData upgradeData;
 

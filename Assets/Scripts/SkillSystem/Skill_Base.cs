@@ -31,6 +31,8 @@ public class Skill_Base : MonoBehaviour
     // method to check if cool down is finished 
     public bool CanUseSkill()
     {
+        if (upgradeType == SkillUpgradeType.None)
+            return false; // block the usage if upgrade is locked
         if (OnCooldown())
         {
             Debug.Log("On cooldown");

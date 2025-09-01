@@ -30,7 +30,6 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private UI_SkillTree skillTree; // skill tree root manage all the points
     private UI ui; // parent script sharing tool tip methods
 
-
     private void Awake()
     {
         ui = GetComponentInParent<UI>(); // fetching tool tips methods in UI_ToolTip
@@ -40,6 +39,13 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
         UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
         // UpdateIconColor(skillLockedColor); // default skill icons are locked 
+    }
+
+    // start called after awake
+    // thus ensuring skillData is initialized in skillManager's awake before using it here
+    private void Start()
+    {
+        if (skillData.unlockedByDefault) Unlock(); // if set to unlock in unity ui, unlock this tree node
     }
 
     // reset the color when component is disabled
