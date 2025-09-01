@@ -32,4 +32,26 @@ public class SkillObject_Base : MonoBehaviour
             damageable.TakeDamage(1, 1, ElementType.None, transform);
         }
     }
+
+    // used to find the closest target within range
+    protected Transform FindClosestTarget()
+    {
+        Transform target = null;
+        var closestDistance = Mathf.Infinity;
+
+        // iterate all enemy object within this range
+        foreach (var enemy in EnemiesAround(transform, 10))
+        {
+            var distance = Vector2.Distance(transform.position, enemy.transform.position);
+
+            // update enemy object to the closest 
+            if (distance < closestDistance)
+            {
+                target = enemy.transform;
+                closestDistance = distance;
+            }
+        }
+
+        return target; // return the closest target
+    }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 public class Skill_Base : MonoBehaviour
 {
     [Header("General details")] [SerializeField]
-    private float cooldown;
+    protected float cooldown;
 
     [SerializeField] protected SkillType skillType; // base skill
     [SerializeField] protected SkillUpgradeType upgradeType; // child branch of base skill
@@ -13,6 +13,11 @@ public class Skill_Base : MonoBehaviour
     protected virtual void Awake()
     {
         lastTimeUsed = lastTimeUsed - cooldown; // reset cooldown on awake to allow use skills immediately 
+    }
+
+    // method to check if this skill is locked
+    public virtual void TryUseSkill()
+    {
     }
 
     // change to different branches of upgrade skill type for the base skill type

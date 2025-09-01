@@ -77,7 +77,8 @@ public class Player : Entity
         // keys for toggle skill tree ui
         input.Player.ToggleSkillTreeUI.performed += ctx => ui.ToggleSkillTreeUI();
         // keys for doing shard skill
-        input.Player.Spell.performed += ctx => skillManager.shard.CreateShard();
+        // TryUseSkill switch different shard upgrade
+        input.Player.Spell.performed += ctx => skillManager.shard.TryUseSkill();
     }
 
     private void OnDisable()
