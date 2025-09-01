@@ -74,7 +74,7 @@ public class Entity_Stats : MonoBehaviour
         return finalMitigation;
     }
 
-    // armor reduction again particular type of attacks 
+    // armor reduction from particular type of attacks 
     public float GetArmorReduction()
     {
         var finalReduction = offense.armorReduction.GetValue() / 100;

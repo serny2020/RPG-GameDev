@@ -73,7 +73,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
         var armorReduction =
             attackerStats != null
                 ? attackerStats.GetArmorReduction()
-                : 0; // get the armor reduction info. from opponent
+                : 0; // get the armor reduction info. from opponent, doing more damage if there is reduction 
 
         // armor resistance
         var mitigation =
