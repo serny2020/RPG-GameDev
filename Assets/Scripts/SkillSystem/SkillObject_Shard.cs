@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class SkillObject_Shard : SkillObject_Base
@@ -22,6 +23,8 @@ public class SkillObject_Shard : SkillObject_Base
         Explode(); // do damage
     }
 
+    public event Action OnExplode; // event used to set cooldown if any enemy trigger shard explosion 
+
     // method initialize the closest target and moving speed
     public void MoveTowardClosestTarget(float speed)
     {
@@ -35,10 +38,12 @@ public class SkillObject_Shard : SkillObject_Base
         Invoke(nameof(Explode), detonationTime);
     }
 
-    private void Explode()
+    public void Explode()
     {
         DamageEnemiesInRadius(transform, checkRadius); // reducing health point of enemy
         Instantiate(vfxPrefab, transform.position, Quaternion.identity); // play explosion prefab animation 
+
+        OnExplode?.Invoke(); // trigger event and notify cooldown
         Destroy(gameObject); // destroy the shard prefab instance when explosion,
         // gameObject is current instance that script is running on. 
         // Destroying prefab data is prohibited  

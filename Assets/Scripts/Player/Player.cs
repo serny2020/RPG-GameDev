@@ -86,10 +86,19 @@ public class Player : Entity
         input.Disable();
     }
 
+    public static event Action
+        OnPlayerDeath; // used to change all enemy state to idle, global variable used without instantiation 
+
+    // method to teleport player
+    public void TeleportPlayer(Vector3 position)
+    {
+        transform.position = position;
+    }
+
     /*
      * End of new input system setup
      */
-    public static event Action OnPlayerDeath; // used to change all enemy state to idle
+
 
     // code handling combo attacks
     public void EnterAttackStateWithDelay()

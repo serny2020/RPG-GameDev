@@ -15,22 +15,51 @@ public class Skill_Shard : Skill_Base
     [SerializeField] private int currentCharges;
     [SerializeField] private bool isRecharging;
 
+    [Header("Teleport Shard Upgrade")] [SerializeField]
+    private float shardExistDuration = 10; // shard existing time for teleport 
+
+    [SerializeField] private float savedHealthPercent;
+
     private SkillObject_Shard currentShard; // used to hold shard object
+
+    [Header("Health Rewind Shard Upgrade")]
+    private Entity_Health playerHealth; // for teleport hp rewind 
 
     protected override void Awake()
     {
         base.Awake();
         currentCharges = maxCharges; // default charging value (number of shards within batch)
+        playerHealth = GetComponentInParent<Entity_Health>();
+    }
+
+    // method generates shard duration depending on upgarde type
+    public float GetDetonationTime()
+    {
+        if (Unlocked(SkillUpgradeType.Shard_Teleport) || Unlocked(SkillUpgradeType.Shard_TeleportHpRewind))
+            return shardExistDuration; // teleport shard duration
+        return detonationTime; // explosive shard
     }
 
     // method doing regular shard
     public void CreateShard()
     {
+        var detonationTime = GetDetonationTime(); // get duration of shard based on upgrade type
         // catch the instance of prefab object for destroying it
         var shard = Instantiate(shardPrefab, transform.position,
             Quaternion.identity); // create instance of shard at current location
         currentShard = shard.GetComponent<SkillObject_Shard>();
         currentShard.SetupShard(detonationTime); // explosion 
+        if (Unlocked(SkillUpgradeType.Shard_Teleport) || Unlocked(SkillUpgradeType.Shard_TeleportHpRewind))
+            currentShard.OnExplode += ForceCooldown; // subscribe to do cooldown 
+    }
+
+    private void ForceCooldown()
+    {
+        if (OnCooldown() == false)
+        {
+            SetSkillOnCooldown();
+            currentShard.OnExplode -= ForceCooldown; // cooldown finished, reset event
+        }
     }
 
     // method switching different type of upgrades
@@ -43,6 +72,10 @@ public class Skill_Shard : Skill_Base
             HandleShardMoving(); // do moving shard 
         if (Unlocked(SkillUpgradeType.Shard_Multicast))
             HandleShardMulticast(); // do multi shard attack
+        if (Unlocked(SkillUpgradeType.Shard_Teleport))
+            HandleShardTeleport(); // do teleport 
+        if (Unlocked(SkillUpgradeType.Shard_TeleportHpRewind))
+            HandleShardHealthRewind(); // do teleport rewind
     }
 
     private void HandleShardRegular()
@@ -80,5 +113,46 @@ public class Skill_Shard : Skill_Base
         }
 
         isRecharging = false;
+    }
+
+    public void HandleShardTeleport()
+    {
+        if (currentShard == null)
+        {
+            CreateShard();
+        }
+        else
+        {
+            SwapPlayerAndShard();
+            SetSkillOnCooldown(); // cooldown after swap position 
+        }
+    }
+
+    // helper method to swap player and shard
+    private void SwapPlayerAndShard()
+    {
+        var shardPosition = currentShard.transform.position;
+        var playerPosition = player.transform.position;
+
+        currentShard.transform.position = playerPosition; // move shard to player's position
+        currentShard.Explode(); // detonate shard
+
+        player.TeleportPlayer(shardPosition); // move player to shard position
+    }
+
+    // method for teleport and rewind
+    private void HandleShardHealthRewind()
+    {
+        if (currentShard == null)
+        {
+            CreateShard();
+            savedHealthPercent = playerHealth.GetHealthPercent(); // save health before teleport
+        }
+        else
+        {
+            SwapPlayerAndShard();
+            playerHealth.SetHealthToPercent(savedHealthPercent); // restore health to the point before teleport
+            SetSkillOnCooldown();
+        }
     }
 }

@@ -178,4 +178,17 @@ public class Entity_Health : MonoBehaviour, IDamageable
             currentHealth / entityStats
                 .GetMaxHealth(); // assign the health bar value as percentage between current and full (max)
     }
+
+    // method to get current health percentage
+    public float GetHealthPercent()
+    {
+        return currentHealth / entityStats.GetMaxHealth();
+    }
+
+    // method used by teleport and rewind to set health to the percentage passed to it
+    public void SetHealthToPercent(float percent)
+    {
+        currentHealth = entityStats.GetMaxHealth() * Mathf.Clamp01(percent); // set current health
+        UpdateHealthBar();
+    }
 }

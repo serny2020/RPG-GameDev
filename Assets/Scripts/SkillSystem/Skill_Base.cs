@@ -9,9 +9,11 @@ public class Skill_Base : MonoBehaviour
     [SerializeField] protected SkillUpgradeType upgradeType; // child branch of base skill
 
     private float lastTimeUsed;
+    public Player player { get; private set; }
 
     protected virtual void Awake()
     {
+        player = GetComponentInParent<Player>(); // get the player object
         lastTimeUsed = lastTimeUsed - cooldown; // reset cooldown on awake to allow use skills immediately 
     }
 
@@ -48,7 +50,7 @@ public class Skill_Base : MonoBehaviour
     }
 
     // method of checking cooldown time
-    private bool OnCooldown()
+    protected bool OnCooldown()
     {
         return Time.time < lastTimeUsed + cooldown;
     }
