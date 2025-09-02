@@ -4,6 +4,7 @@ using UnityEngine;
 public class SkillObject_Shard : SkillObject_Base
 {
     [SerializeField] private GameObject vfxPrefab;
+    private Skill_Shard shardManager; // class has player status and scale factor for calculating damages to enemy 
     private float speed;
 
     private Transform target; // var to hold the closet target
@@ -32,8 +33,15 @@ public class SkillObject_Shard : SkillObject_Base
         this.speed = speed;
     }
 
-    public void SetupShard(float detonationTime)
+    public void SetupShard(Skill_Shard shardManager)
     {
+        this.shardManager = shardManager; // get the information of attacker
+
+        playerStats = shardManager.player.stats; // current attacker (shard)
+        damageScaleData = shardManager.damageScaleData; // damage factor
+
+
+        var detonationTime = shardManager.GetDetonationTime();
         // calling explosion with delay
         Invoke(nameof(Explode), detonationTime);
     }

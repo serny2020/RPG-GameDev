@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+// class used to displaying different elemental effects
 public class Entity_StatusHandler : MonoBehaviour
 {
     [Header("Electrify effect details")] [SerializeField]
@@ -24,6 +25,17 @@ public class Entity_StatusHandler : MonoBehaviour
         entityVfx = GetComponent<Entity_VFX>(); // get the vfx to display element effects
         entityStats = GetComponent<Entity_Stats>(); // stats for resistance 
         entityHealth = GetComponent<Entity_Health>();
+    }
+
+    // special effects based on attack type
+    public void ApplyStatusEffect(ElementType element, ElementalEffectData effectData)
+    {
+        if (element == ElementType.Ice && CanBeApplied(ElementType.Ice))
+            ApplyChilledEffect(effectData.chillDuration, effectData.chillSlowMultiplier);
+        if (element == ElementType.Fire && CanBeApplied(ElementType.Fire))
+            ApplyBurnEffect(effectData.burnDuration, effectData.burnDamage);
+        if (element == ElementType.Lightning && CanBeApplied(ElementType.Lightning))
+            ApplyElectrifyEffect(effectData.shockDuration, effectData.shockDamage, effectData.shockCharge);
     }
 
     public bool CanBeApplied(ElementType element)

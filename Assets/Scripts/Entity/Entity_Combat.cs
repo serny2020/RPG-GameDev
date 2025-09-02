@@ -17,7 +17,8 @@ public class Entity_Combat : MonoBehaviour
     [SerializeField] private float electrifyChargeBuildUp = 0.4f;
     [Space] [SerializeField] private float fireScale = 0.8f;
     [Space] [SerializeField] private float lightningScale = 2.5f;
-    private Entity_Stats stats; // get character properties 
+    public DamageScaleData basicAttackScale; // class holds different damage factors 
+    private Entity_Stats stats; // damage properties from attacker (current object)
 
 
     private Entity_VFX vfx;
@@ -42,6 +43,11 @@ public class Entity_Combat : MonoBehaviour
         {
             var damageable = target.GetComponent<IDamageable>();
             if (damageable == null) continue; // skip if noting return to avoid null reference below
+
+            // instantiate damage factor class
+            // passing current entity status, and class of damage scale factors 
+            var effectData = new ElementalEffectData(stats, basicAttackScale);
+
             bool isCrit;
             var damage = stats.GetPhysicalDamage(out isCrit);
             var elementalDamage =
@@ -51,9 +57,10 @@ public class Entity_Combat : MonoBehaviour
             // passing the current object information to TakeDamage through transform 
             var targetGotHit = damageable.TakeDamage(damage, elementalDamage, element, transform);
 
-            // apply element attack
+            // display elemental effects 
             if (element != ElementType.None)
-                ApplyStatusEffect(target.transform, element);
+                // ApplyStatusEffect(target.transform, element); // old ways of doing damage, now encapsulate factors in a class
+                target.GetComponent<Entity_StatusHandler>().ApplyStatusEffect(element, effectData);
 
             if (targetGotHit)
             {
@@ -76,30 +83,32 @@ public class Entity_Combat : MonoBehaviour
         return targetColliders;
     }
 
-    // apply the special element attack
-    public void ApplyStatusEffect(Transform target, ElementType element, float scaleFactor = 1)
-    {
-        var statusHandler = target.GetComponent<Entity_StatusHandler>();
+    // apply the special element effect
+    // update: refactored this method to Entity_StatusHandler
 
-        if (statusHandler == null) return;
-
-        if (element == ElementType.Ice && statusHandler.CanBeApplied(ElementType.Ice))
-            // ice effect reduce speed 
-            statusHandler.ApplyChilledEffect(defaultDuration, chillSlowMultiplier);
-
-        if (element == ElementType.Fire && statusHandler.CanBeApplied(ElementType.Fire))
-        {
-            // fire effect generate consistent damage over duration 
-            scaleFactor = fireScale;
-            var fireDamge = stats.offense.fireDamage.GetValue() * scaleFactor;
-            statusHandler.ApplyBurnEffect(defaultDuration, fireDamge);
-        }
-
-        if (element == ElementType.Lightning && statusHandler.CanBeApplied(ElementType.Lightning))
-        {
-            scaleFactor = lightningScale;
-            var LightningDamage = stats.offense.lightningDamage.GetValue() * scaleFactor;
-            statusHandler.ApplyElectrifyEffect(defaultDuration, LightningDamage, electrifyChargeBuildUp);
-        }
-    }
+    // public void ApplyStatusEffect(Transform target, ElementType element, float scaleFactor = 1)
+    // {
+    //     var statusHandler = target.GetComponent<Entity_StatusHandler>();
+    //
+    //     if (statusHandler == null) return;
+    //
+    //     if (element == ElementType.Ice && statusHandler.CanBeApplied(ElementType.Ice))
+    //         // ice effect reduce speed 
+    //         statusHandler.ApplyChilledEffect(defaultDuration, chillSlowMultiplier);
+    //
+    //     if (element == ElementType.Fire && statusHandler.CanBeApplied(ElementType.Fire))
+    //     {
+    //         // fire effect generate consistent damage over duration 
+    //         scaleFactor = fireScale;
+    //         var fireDamge = stats.offense.fireDamage.GetValue() * scaleFactor;
+    //         statusHandler.ApplyBurnEffect(defaultDuration, fireDamge);
+    //     }
+    //
+    //     if (element == ElementType.Lightning && statusHandler.CanBeApplied(ElementType.Lightning))
+    //     {
+    //         scaleFactor = lightningScale;
+    //         var LightningDamage = stats.offense.lightningDamage.GetValue() * scaleFactor;
+    //         statusHandler.ApplyElectrifyEffect(defaultDuration, LightningDamage, electrifyChargeBuildUp);
+    //     }
+    // }
 }

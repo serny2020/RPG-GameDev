@@ -5,6 +5,9 @@ public class SkillObject_Base : MonoBehaviour
     [SerializeField] protected LayerMask whatIsEnemy;
     [SerializeField] protected Transform targetCheck;
     [SerializeField] protected float checkRadius = 1;
+    protected DamageScaleData damageScaleData; // damage scale factor 
+
+    protected Entity_Stats playerStats; // holding shards factor of doing damages 
 
     protected virtual void OnDrawGizmos()
     {
@@ -27,9 +30,21 @@ public class SkillObject_Base : MonoBehaviour
         {
             var damageable = target.GetComponent<IDamageable>();
             if (damageable == null) continue; // skip non-damageable object
-            // do damage, 1 point off physical damage, 1 point off elemental damage,
+
+            var effectData =
+                new ElementalEffectData(playerStats,
+                    damageScaleData); // get attack value based on player's attack properties and damage multiplier 
+
+            var physDamage = playerStats.GetPhysicalDamage(out var isCrit, damageScaleData.physical);
+            var elemDamage = playerStats.GetElementalDamage(out var element, damageScaleData.elemental);
+
+            // do damage: physical damage, element damage, element type
             // use current object's location (transform) as attacker 
-            damageable.TakeDamage(1, 1, ElementType.None, transform);
+            damageable.TakeDamage(physDamage, elemDamage, element, transform);
+
+            // display element damage effect
+            if (element != ElementType.None)
+                target.GetComponent<Entity_StatusHandler>().ApplyStatusEffect(element, effectData);
         }
     }
 

@@ -20,7 +20,7 @@ public class Skill_Shard : Skill_Base
 
     [SerializeField] private float savedHealthPercent;
 
-    private SkillObject_Shard currentShard; // used to hold shard object
+    private SkillObject_Shard currentShard; // used to hold shard object, indicating attacker properties 
 
     [Header("Health Rewind Shard Upgrade")]
     private Entity_Health playerHealth; // for teleport hp rewind 
@@ -48,7 +48,7 @@ public class Skill_Shard : Skill_Base
         var shard = Instantiate(shardPrefab, transform.position,
             Quaternion.identity); // create instance of shard at current location
         currentShard = shard.GetComponent<SkillObject_Shard>();
-        currentShard.SetupShard(detonationTime); // explosion 
+        currentShard.SetupShard(this); // explosion, passing current object with all data
         if (Unlocked(SkillUpgradeType.Shard_Teleport) || Unlocked(SkillUpgradeType.Shard_TeleportHpRewind))
             currentShard.OnExplode += ForceCooldown; // subscribe to do cooldown 
     }

@@ -10,6 +10,7 @@ public class Skill_Base : MonoBehaviour
 
     private float lastTimeUsed;
     public Player player { get; private set; }
+    public DamageScaleData damageScaleData { get; private set; } // class holds all kinds of damage factors 
 
     protected virtual void Awake()
     {
@@ -27,6 +28,7 @@ public class Skill_Base : MonoBehaviour
     {
         upgradeType = upgrade.upgradeType; // update sub-type
         cooldown = upgrade.cooldown; // update cooldown 
+        damageScaleData = upgrade.damageScaleData; // get damage factors 
     }
 
     // used by base skill to help switch different upgrade
