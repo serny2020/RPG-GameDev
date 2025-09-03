@@ -10,14 +10,14 @@ public class Skill_Dash : Skill_Base
             CreateClone();
         if (Unlocked(SkillUpgradeType.Dash_ShardOnStart) || Unlocked(SkillUpgradeType.Dash_ShardOnStartAndArrival))
             // upgrade on shard
-            CreateClone();
+            CreateShard();
     }
 
     // method that simulate the upgrade of skill creating on start and arrival  
     public void OnEndEffect()
     {
         if (Unlocked(SkillUpgradeType.Dash_CloneOnStartAndArrival)) CreateClone();
-        if (Unlocked(SkillUpgradeType.Dash_ShardOnStart)) CreateShard();
+        if (Unlocked(SkillUpgradeType.Dash_ShardOnStartAndArrival)) CreateShard();
     }
 
     /*
@@ -25,8 +25,8 @@ public class Skill_Dash : Skill_Base
      */
     private void CreateShard()
     {
-        Debug.Log("Create time shard!");
         // skill manager shard create shard
+        skillManager.shard.CreateRawShard();
     }
 
     private void CreateClone()

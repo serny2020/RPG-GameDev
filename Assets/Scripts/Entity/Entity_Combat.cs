@@ -10,13 +10,14 @@ public class Entity_Combat : MonoBehaviour
     [SerializeField] private float targetCheckRadius;
     [SerializeField] private LayerMask whatIsTarget;
 
-    [Header("Status effect details")] [SerializeField]
-    private float defaultDuration = 3;
-
-    [SerializeField] private float chillSlowMultiplier = 0.2f;
-    [SerializeField] private float electrifyChargeBuildUp = 0.4f;
-    [Space] [SerializeField] private float fireScale = 0.8f;
-    [Space] [SerializeField] private float lightningScale = 2.5f;
+    // scale factor settings below is handled by damageScaleData class
+    // [Header("Status effect details")] [SerializeField]
+    // private float defaultDuration = 3;
+    //
+    // [SerializeField] private float chillSlowMultiplier = 0.2f;
+    // [SerializeField] private float electrifyChargeBuildUp = 0.4f;
+    // [Space] [SerializeField] private float fireScale = 0.8f;
+    // [Space] [SerializeField] private float lightningScale = 2.5f;
     public DamageScaleData basicAttackScale; // class holds different damage factors 
     private Entity_Stats stats; // damage properties from attacker (current object)
 
@@ -46,28 +47,40 @@ public class Entity_Combat : MonoBehaviour
 
             // instantiate damage factor class
             // passing current entity status, and class of damage scale factors 
-            var effectData = new ElementalEffectData(stats, basicAttackScale);
+            // var effectData = new ElementalEffectData(stats, basicAttackScale);
 
-            bool isCrit;
-            var damage = stats.GetPhysicalDamage(out isCrit);
-            var elementalDamage =
-                stats.GetElementalDamage(
-                    out var element,
-                    .6f); // get the elemental properties and element type from the out parameter of current object
+            // bool isCrit;
+            // var damage = stats.GetPhysicalDamage(out isCrit);
+            // var elementalDamage =
+            //     stats.GetElementalDamage(
+            //         out var element,
+            // .6f); // get the elemental properties and element type from the out parameter of current object
             // passing the current object information to TakeDamage through transform 
-            var targetGotHit = damageable.TakeDamage(damage, elementalDamage, element, transform);
+            // var targetGotHit = damageable.TakeDamage(damage, elementalDamage, element, transform);
 
             // display elemental effects 
+            // if (element != ElementType.None)
+            // ApplyStatusEffect(target.transform, element); // old ways of doing damage, now encapsulate factors in a class
+            // target.GetComponent<Entity_StatusHandler>().ApplyStatusEffect(element, effectData);
+
+
+            var attackData = stats.GetAttackData(basicAttackScale); // calculate attack value
+            var statusHandler = target.GetComponent<Entity_StatusHandler>(); // used to apply status effect
+
+            var physDamage = attackData.physicalDamage;
+            var elementalDamage = attackData.elementalDamage;
+            var element = attackData.element;
+
+            var targetGotHit = damageable.TakeDamage(physDamage, elementalDamage, element, transform);
             if (element != ElementType.None)
-                // ApplyStatusEffect(target.transform, element); // old ways of doing damage, now encapsulate factors in a class
-                target.GetComponent<Entity_StatusHandler>().ApplyStatusEffect(element, effectData);
+                statusHandler?.ApplyStatusEffect(element, attackData.effectData);
 
             if (targetGotHit)
-            {
-                vfx.UpdateOnHitColor(element);
+                // vfx.UpdateOnHitColor(element);
                 // play vfx only when target got hit, added chance of evasion
-                vfx.CreateOnHitVFX(target.transform, isCrit); // display on hit vfx effect
-            }
+                // vfx.CreateOnHitVFX(target.transform, isCrit, element); // display on hit vfx effect
+                vfx.CreateOnHitVFX(target.transform, attackData.isCrit,
+                    element); // display on hit vfx effect, show different color on element type
 
             // Debug.Log("Attacking " + target.name);
             // var targetHealth = target.GetComponent<Entity_Health>();

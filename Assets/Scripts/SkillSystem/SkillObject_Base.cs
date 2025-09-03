@@ -8,6 +8,7 @@ public class SkillObject_Base : MonoBehaviour
     protected DamageScaleData damageScaleData; // damage scale factor 
 
     protected Entity_Stats playerStats; // holding shards factor of doing damages 
+    protected ElementType usedElement; // used to display different vfx based on element type
 
     protected virtual void OnDrawGizmos()
     {
@@ -31,20 +32,36 @@ public class SkillObject_Base : MonoBehaviour
             var damageable = target.GetComponent<IDamageable>();
             if (damageable == null) continue; // skip non-damageable object
 
-            var effectData =
-                new ElementalEffectData(playerStats,
-                    damageScaleData); // get attack value based on player's attack properties and damage multiplier 
+            // var effectData =
+            //     new ElementalEffectData(playerStats,
+            //         damageScaleData); // get attack value based on player's attack properties and damage multiplier 
+            //
+            // var physDamage = playerStats.GetPhysicalDamage(out var isCrit, damageScaleData.physical);
+            // var elemDamage = playerStats.GetElementalDamage(out var element, damageScaleData.elemental);
+            //
+            // // do damage: physical damage, element damage, element type
+            // // use current object's location (transform) as attacker 
+            // damageable.TakeDamage(physDamage, elemDamage, element, transform);
+            //
+            // // display element damage effect
+            // if (element != ElementType.None)
+            //     target.GetComponent<Entity_StatusHandler>().ApplyStatusEffect(element, effectData);
+            //
+            // usedElement = element; // store the element type for vfx effect color
 
-            var physDamage = playerStats.GetPhysicalDamage(out var isCrit, damageScaleData.physical);
-            var elemDamage = playerStats.GetElementalDamage(out var element, damageScaleData.elemental);
+            var attackData = playerStats.GetAttackData(damageScaleData);
+            var statusHandler = target.GetComponent<Entity_StatusHandler>();
 
-            // do damage: physical damage, element damage, element type
-            // use current object's location (transform) as attacker 
-            damageable.TakeDamage(physDamage, elemDamage, element, transform);
+            var physDamage = attackData.physicalDamage;
+            var elementalDamage = attackData.elementalDamage;
+            var element = attackData.element;
 
+            damageable.TakeDamage(physDamage, elementalDamage, element, transform);
             // display element damage effect
             if (element != ElementType.None)
-                target.GetComponent<Entity_StatusHandler>().ApplyStatusEffect(element, effectData);
+                statusHandler?.ApplyStatusEffect(element, attackData.effectData);
+
+            usedElement = element; // store the element type for vfx effect color
         }
     }
 

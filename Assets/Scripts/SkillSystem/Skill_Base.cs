@@ -9,11 +9,16 @@ public class Skill_Base : MonoBehaviour
     [SerializeField] protected SkillUpgradeType upgradeType; // child branch of base skill
 
     private float lastTimeUsed;
+
+    public Player_SkillManager
+        skillManager { get; private set; } // sharing skill among different skill base (shard dashing)
+
     public Player player { get; private set; }
     public DamageScaleData damageScaleData { get; private set; } // class holds all kinds of damage factors 
 
     protected virtual void Awake()
     {
+        skillManager = GetComponentInParent<Player_SkillManager>();
         player = GetComponentInParent<Player>(); // get the player object
         lastTimeUsed = lastTimeUsed - cooldown; // reset cooldown on awake to allow use skills immediately 
     }

@@ -1,17 +1,14 @@
-using System;
-
-[Serializable]
 public class ElementalEffectData
 {
-    public float chillDuration;
-    public float chillSlowMultiplier;
-
-    public float burnDuration;
     public float burnDamage;
 
-    public float shockDuration;
-    public float shockDamage;
+    public float burnDuration;
+    public float chillDuration;
+    public float chillSlowMultiplier;
     public float shockCharge;
+    public float shockDamage;
+
+    public float shockDuration;
 
     public ElementalEffectData(Entity_Stats entityStats, DamageScaleData damageScale)
     {

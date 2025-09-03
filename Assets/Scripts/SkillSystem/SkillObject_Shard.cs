@@ -46,10 +46,28 @@ public class SkillObject_Shard : SkillObject_Base
         Invoke(nameof(Explode), detonationTime);
     }
 
+    // method to set up shard for shard dashing
+    public void SetupShard(Skill_Shard shardManager, float detonationTime, bool canMove, float shardSpeed)
+    {
+        this.shardManager = shardManager; // get the information of attacker
+
+        playerStats = shardManager.player.stats; // current attacker (shard)
+        damageScaleData = shardManager.damageScaleData; // damage factor
+        // calling explosion with delay
+        Invoke(nameof(Explode), detonationTime);
+
+        // if current skill can move shard after dashing
+        if (canMove)
+            MoveTowardClosestTarget(detonationTime);
+    }
+
     public void Explode()
     {
         DamageEnemiesInRadius(transform, checkRadius); // reducing health point of enemy
-        Instantiate(vfxPrefab, transform.position, Quaternion.identity); // play explosion prefab animation 
+        // Instantiate(vfxPrefab, transform.position, Quaternion.identity); // play explosion prefab animation 
+        var vfx = Instantiate(vfxPrefab, transform.position, Quaternion.identity); // play explosion prefab animation 
+        vfx.GetComponentInChildren<SpriteRenderer>().color =
+            shardManager.player.vfx.GetElementColor(usedElement); // set the vfx color 
 
         OnExplode?.Invoke(); // trigger event and notify cooldown
         Destroy(gameObject); // destroy the shard prefab instance when explosion,

@@ -10,6 +10,11 @@ public class Entity_Stats : MonoBehaviour
     public Stat_MajorGroup major;
     // public ElementType elementType; // element related stats
 
+    public AttackData GetAttackData(DamageScaleData scaleData)
+    {
+        return new AttackData(this, scaleData);
+    }
+
     public float GetMaxHealth()
     {
         var baseMaxHealth = resources.maxHealth.GetValue(); // considering regen

@@ -7,7 +7,7 @@ public class Skill_Shard : Skill_Base
     [SerializeField] private float detonationTime = 2;
 
     [Header("Moving Shard Upgrade")] [SerializeField]
-    private float ShardSpeed = 7;
+    private float shardSpeed = 7;
 
     [Header("Multicast Shard Upgrade")] [SerializeField]
     private int maxCharges = 3; // number of shard per batch 
@@ -41,16 +41,27 @@ public class Skill_Shard : Skill_Base
     }
 
     // method doing regular shard
+    // this shard creation is used when shard as base skill
     public void CreateShard()
     {
         var detonationTime = GetDetonationTime(); // get duration of shard based on upgrade type
         // catch the instance of prefab object for destroying it
         var shard = Instantiate(shardPrefab, transform.position,
             Quaternion.identity); // create instance of shard at current location
-        currentShard = shard.GetComponent<SkillObject_Shard>();
+        currentShard = shard.GetComponent<SkillObject_Shard>(); // used to set up value for this shard
         currentShard.SetupShard(this); // explosion, passing current object with all data
         if (Unlocked(SkillUpgradeType.Shard_Teleport) || Unlocked(SkillUpgradeType.Shard_TeleportHpRewind))
             currentShard.OnExplode += ForceCooldown; // subscribe to do cooldown 
+    }
+
+    // create shard for shard dashing
+    // create different set up value shard 
+    public void CreateRawShard()
+    {
+        // check if corresponding skill upgrade tag in unlocked
+        var canMove = Unlocked(SkillUpgradeType.Shard_MoveToEnemy) || Unlocked(SkillUpgradeType.Shard_Multicast);
+        var shard = Instantiate(shardPrefab, transform.position, Quaternion.identity); // create raw shard,
+        shard.GetComponent<SkillObject_Shard>().SetupShard(this, detonationTime, canMove, shardSpeed); // set up values 
     }
 
     private void ForceCooldown()
@@ -87,7 +98,7 @@ public class Skill_Shard : Skill_Base
     private void HandleShardMoving()
     {
         CreateShard();
-        currentShard.MoveTowardClosestTarget(ShardSpeed);
+        currentShard.MoveTowardClosestTarget(shardSpeed);
 
         SetSkillOnCooldown(); // cooldown time for each shard fire
     }
@@ -96,7 +107,7 @@ public class Skill_Shard : Skill_Base
     {
         if (currentCharges <= 0) return;
         CreateShard();
-        currentShard.MoveTowardClosestTarget(ShardSpeed);
+        currentShard.MoveTowardClosestTarget(shardSpeed);
         currentCharges--; // reduce charge count of current batch 
         if (isRecharging == false)
             StartCoroutine(ShardRechargeCo());

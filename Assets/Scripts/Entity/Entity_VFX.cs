@@ -52,12 +52,15 @@ public class Entity_VFX : MonoBehaviour
         sr.material = originalMaterial;
     }
 
-    public void CreateOnHitVFX(Transform target, bool isCrit)
+    // display different vfx effect based on whether is critical damage or element type
+    public void CreateOnHitVFX(Transform target, bool isCrit, ElementType element)
     {
         var hitPrefab = isCrit ? critHitVfx : hitVfx; // display different animation depend on whether is crit hit
         // instantiate prefab objects from the reference
         var vfx = Instantiate(hitPrefab, target.position, Quaternion.identity);
-        vfx.GetComponentInChildren<SpriteRenderer>().color = hitVfxColor; // assign the color to vfx instance 
+        // vfx.GetComponentInChildren<SpriteRenderer>().color = hitVfxColor; // assign the color to vfx instance 
+        // commented out below so hit vfx effect remain white
+        // vfx.GetComponentInChildren<SpriteRenderer>().color = GetElementColor(element); // assign the color to vfx instance, color depend on element type
 
         if (entity.facingDirection == -1 && isCrit)
             // flip direction of animation if cirtical attack from opposite 
@@ -65,11 +68,28 @@ public class Entity_VFX : MonoBehaviour
     }
 
     // change the vfx color according to attack type of element 
-    public void UpdateOnHitColor(ElementType element)
+    // public void UpdateOnHitColor(ElementType element)
+    // {
+    //     if (element == ElementType.Ice) hitVfxColor = chillVfx;
+    //     if (element == ElementType.None) hitVfxColor = originalHitVfxColor;
+    // }
+
+    // method to display different vfx color based on element type
+    public Color GetElementColor(ElementType element)
     {
-        if (element == ElementType.Ice) hitVfxColor = chillVfx;
-        if (element == ElementType.None) hitVfxColor = originalHitVfxColor;
+        switch (element)
+        {
+            case ElementType.Ice:
+                return chillVfx;
+            case ElementType.Fire:
+                return burnVfx;
+            case ElementType.Lightning:
+                return electrifyVfx;
+            default:
+                return Color.white;
+        }
     }
+
 
     // vfx effect on entity in chill attack
     public void PlayOnStatusVfx(float duration, ElementType element)
