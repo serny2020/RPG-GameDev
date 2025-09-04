@@ -37,6 +37,9 @@ public class Player : Entity
     private float xInput; // for old input system
     public Player_SkillManager skillManager { get; private set; } // component manage all skills 
     public Player_VFX vfx { get; private set; } // vfx used displaying shadows 
+    public Entity_Health health { get; private set; }
+    public Entity_StatusHandler statusHandler { get; private set; }
+    public Vector2 mousePosition { get; private set; } // detect mouse position for flipping sword throw 
 
     protected override void Awake()
     {
@@ -45,6 +48,8 @@ public class Player : Entity
         ui = FindAnyObjectByType<UI>(); // get ui component, this is costly operation, never call it in Update()
         skillManager = GetComponent<Player_SkillManager>(); // get the script 
         vfx = GetComponent<Player_VFX>(); // vfx used in child class (Player_DashState)
+        statusHandler = GetComponent<Entity_StatusHandler>();
+        health = GetComponent<Entity_Health>();
 
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
@@ -57,6 +62,7 @@ public class Player : Entity
         jumpAttackState = new Player_JumpAttackState(this, stateMachine, "jumpAttack");
         deadState = new Player_DeadState(this, stateMachine, "dead");
         counterAttackState = new Player_CounterAttackState(this, stateMachine, "counterAttack");
+        swordThrowState = new Player_SwordThrowState(this, stateMachine, "swordThrow");
     }
 
     // initialize state machine 
@@ -79,6 +85,8 @@ public class Player : Entity
         // keys for doing shard skill
         // TryUseSkill switch different shard upgrade
         input.Player.Spell.performed += ctx => skillManager.shard.TryUseSkill();
+        // detecting mouse position (2d vector on screen) 
+        input.Player.Mouse.performed += ctx => mousePosition = ctx.ReadValue<Vector2>();
     }
 
     private void OnDisable()
@@ -222,6 +230,7 @@ public class Player : Entity
     public Player_DeadState deadState { get; private set; } // player dead
 
     public Player_CounterAttackState counterAttackState { get; private set; } // player counter attack state
+    public Player_SwordThrowState swordThrowState { get; private set; } // player throwing sword 
 
     #endregion
 

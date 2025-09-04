@@ -19,5 +19,9 @@ public class Player_GroundedState : PlayerState
         if (input.Player.Attack.WasPressedThisFrame()) stateMachine.ChangeState(player.basicAttackState);
         // counter-attack
         if (input.Player.CounterAttack.WasPressedThisFrame()) stateMachine.ChangeState(player.counterAttackState);
+        // throw sword 
+        if (input.Player.RangeAttack.WasPressedThisFrame())
+            stateMachine.ChangeState(player.swordThrowState
+            );
     }
 }
