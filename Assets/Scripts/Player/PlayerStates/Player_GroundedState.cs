@@ -19,9 +19,8 @@ public class Player_GroundedState : PlayerState
         if (input.Player.Attack.WasPressedThisFrame()) stateMachine.ChangeState(player.basicAttackState);
         // counter-attack
         if (input.Player.CounterAttack.WasPressedThisFrame()) stateMachine.ChangeState(player.counterAttackState);
-        // throw sword 
-        if (input.Player.RangeAttack.WasPressedThisFrame())
-            stateMachine.ChangeState(player.swordThrowState
-            );
+        // throw sword, allowed to use if key is pressed and skill is unlocked
+        if (input.Player.RangeAttack.WasPressedThisFrame() && skillManager.swordThrow.CanUseSkill())
+            stateMachine.ChangeState(player.swordThrowState);
     }
 }

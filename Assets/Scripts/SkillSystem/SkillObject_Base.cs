@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class SkillObject_Base : MonoBehaviour
 {
+    [SerializeField] private GameObject onHitVfx; // play damage vfx
+    protected bool targetGotHit; // used to play damage vfx from throwing sword
+    [Space]
     [SerializeField] protected LayerMask whatIsEnemy;
     [SerializeField] protected Transform targetCheck;
     [SerializeField] protected float checkRadius = 1;
@@ -56,10 +59,14 @@ public class SkillObject_Base : MonoBehaviour
             var elementalDamage = attackData.elementalDamage;
             var element = attackData.element;
 
-            damageable.TakeDamage(physDamage, elementalDamage, element, transform);
+            targetGotHit = damageable.TakeDamage(physDamage, elementalDamage, element, transform);
             // display element damage effect
             if (element != ElementType.None)
                 statusHandler?.ApplyStatusEffect(element, attackData.effectData);
+            
+            // play damage vfx if current skill is attacking target
+            if (targetGotHit)
+                Instantiate(onHitVfx, target.transform.position, Quaternion.identity);
 
             usedElement = element; // store the element type for vfx effect color
         }

@@ -21,6 +21,7 @@ public class Skill_Base : MonoBehaviour
         skillManager = GetComponentInParent<Player_SkillManager>();
         player = GetComponentInParent<Player>(); // get the player object
         lastTimeUsed = lastTimeUsed - cooldown; // reset cooldown on awake to allow use skills immediately 
+        damageScaleData = new DamageScaleData();
     }
 
     // method to check if this skill is locked
@@ -43,7 +44,7 @@ public class Skill_Base : MonoBehaviour
     }
 
     // method to check if cool down is finished 
-    public bool CanUseSkill()
+    public virtual bool CanUseSkill()
     {
         if (upgradeType == SkillUpgradeType.None)
             return false; // block the usage if upgrade is locked
