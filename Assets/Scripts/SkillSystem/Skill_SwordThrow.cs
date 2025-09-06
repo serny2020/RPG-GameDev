@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Skill_SwordThrow : Skill_Base
 {
+    private SkillObject_Sword currentSword;
+
     [Header("Regular Sword Upgrade")] [SerializeField]
     private GameObject swordPrefab; // get sword properties 
 
@@ -13,11 +15,20 @@ public class Skill_SwordThrow : Skill_Base
     [SerializeField] private int numberOfDots = 20;
     [SerializeField] private float spaceBetweenDots = 0.5f;
     private Vector2 confirmedDirection;
-    private SkillObject_Sword currentSword;
+    private float swordGravity; // used to calculate trajectory, value from the sword prefab
     private Transform[] dots;
 
-    private float swordGravity; // used to calculate trajectory, value from the sword prefab
+    [Header("Pierce Sword Upgrade")] [SerializeField]
+    private GameObject pierceSwordPrefab;
 
+    public int pierceAmount = 2; // number of enemy to pierce through
+
+    [Header("Spin Sword Upgrade")] [SerializeField]
+    private GameObject spinSwordPrefab;
+
+    public int maxDistance = 5; // max reaching distance 
+    public float attackPerSecond = 6;
+    public float maxSpinDuration = 3; // spin duration 
 
     protected override void Awake()
     {
@@ -25,6 +36,18 @@ public class Skill_SwordThrow : Skill_Base
         swordGravity =
             swordPrefab.GetComponent<Rigidbody2D>().gravityScale; // set gravity, used to calculate the sword throw
         dots = GenerateDots(); // create dots array
+    }
+
+    // method to create different instance of sword based on upgrade
+    private GameObject GetSwordPrefab()
+    {
+        if (Unlocked(SkillUpgradeType.SwordThrow))
+            return swordPrefab;
+        if (Unlocked(SkillUpgradeType.SwordThrow_Pierce))
+            return pierceSwordPrefab;
+        if (Unlocked(SkillUpgradeType.SwordThrow_Spin))
+            return spinSwordPrefab;
+        return null;
     }
 
     // method to put dots on trajectory 
@@ -92,8 +115,12 @@ public class Skill_SwordThrow : Skill_Base
     // if canComeback is false do trajectory otherwise moving back to player
     public void ThrowSword()
     {
+        // get different type of prefab from unity ui reference 
+        var swordPrefab = GetSwordPrefab();
         // throwing sword starts at the 2nd dot 
-        var newSword = Instantiate(swordPrefab, dots[1].position, Quaternion.identity, transform);
+        // passing prefab sword to create instance 
+        var newSword = Instantiate(swordPrefab, dots[1].position, Quaternion.identity);
+        // , transform); // the last parameter of instantiate is setting the parent of the current instance which shouldn't be set
 
         // overwrite the instance of throwing sword by properties below
         currentSword = newSword.GetComponent<SkillObject_Sword>();

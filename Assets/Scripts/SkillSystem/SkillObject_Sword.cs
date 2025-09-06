@@ -12,7 +12,7 @@ public class SkillObject_Sword : SkillObject_Base
     protected Rigidbody2D swordRigidbody;
 
     // method to set the sword always oriented towards target
-    public void Update()
+    protected virtual void Update()
     {
         transform.right = swordRigidbody.linearVelocity; // pointing direction 
         HandleComeback(); // sword coming back if bool value shouldComeback is true, otherwise do projectile above
@@ -42,7 +42,7 @@ public class SkillObject_Sword : SkillObject_Base
         shouldComeback = true;
     }
 
-    private void StopSword(Collider2D collision)
+    protected void StopSword(Collider2D collision)
     {
         swordRigidbody.simulated = false; // freeze to simulate stick
         transform.parent = collision.transform; // if hit on enemy stick on it,

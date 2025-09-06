@@ -4,14 +4,20 @@ public class SkillObject_Base : MonoBehaviour
 {
     [SerializeField] private GameObject onHitVfx; // play damage vfx
     protected bool targetGotHit; // used to play damage vfx from throwing sword
-    [Space]
-    [SerializeField] protected LayerMask whatIsEnemy;
+    [Space] [SerializeField] protected LayerMask whatIsEnemy;
     [SerializeField] protected Transform targetCheck;
     [SerializeField] protected float checkRadius = 1;
     protected DamageScaleData damageScaleData; // damage scale factor 
 
     protected Entity_Stats playerStats; // holding shards factor of doing damages 
     protected ElementType usedElement; // used to display different vfx based on element type
+
+    protected Animator animator; // used to transit to spin state
+
+    protected virtual void Awake()
+    {
+        animator = GetComponentInChildren<Animator>();
+    }
 
     protected virtual void OnDrawGizmos()
     {
@@ -63,7 +69,7 @@ public class SkillObject_Base : MonoBehaviour
             // display element damage effect
             if (element != ElementType.None)
                 statusHandler?.ApplyStatusEffect(element, attackData.effectData);
-            
+
             // play damage vfx if current skill is attacking target
             if (targetGotHit)
                 Instantiate(onHitVfx, target.transform.position, Quaternion.identity);
