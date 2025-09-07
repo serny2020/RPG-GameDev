@@ -850,7 +850,7 @@ GameObject:
   - component: {fileID: 167556070}
   - component: {fileID: 167556069}
   m_Layer: 5
-  m_Name: UI_TreeNode_Phantom recall
+  m_Name: UI_TreeNode_The Xenablade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -909,14 +909,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2edf301387e1448348112ef1159791cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  skillData: {fileID: 11400000, guid: f1b6a860b4d6e4a3b9b31943c1aba432, type: 2}
-  skillName: Phantom recall
+  skillData: {fileID: 11400000, guid: 7379243901e5f4a89b926bd3486f1722, type: 2}
+  skillName: The Xenablade
   skillIcon: {fileID: 1849406596}
   lockedColorHex: '#9F9797'
   neededNodes:
   - {fileID: 192424203}
   conflictNodes:
-  - {fileID: 1768454878}
+  - {fileID: 584190826}
+  - {fileID: 922911134}
   isUnlocked: 0
   isLocked: 0
   skillCost: 2
@@ -2075,11 +2076,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -21.642567
+      value: -11.84
       objectReference: {fileID: 0}
     - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.3005924
+      value: -2.43
       objectReference: {fileID: 0}
     - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2111,6 +2112,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1580718764756556220, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: moveSpeed
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1580718764756556220, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: battleMoveSpeed
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3915091378091629021, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
@@ -3429,7 +3438,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.783557, y: -1.3717145, z: 24.38375}
+  m_LocalPosition: {x: -12.383557, y: -1.6317145, z: 24.38375}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3789,7 +3798,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1184643374, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
+  m_Sprite: {fileID: -1493271087, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3965,7 +3974,7 @@ GameObject:
   - component: {fileID: 584190826}
   - component: {fileID: 584190825}
   m_Layer: 5
-  m_Name: UI_TreeNode_Irritated shard
+  m_Name: UI_TreeNode_The bulletsword
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4002,13 +4011,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2edf301387e1448348112ef1159791cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  skillData: {fileID: 11400000, guid: d5cfaeb6d6e8745feb1cf91273e88796, type: 2}
-  skillName: Irritated shard
+  skillData: {fileID: 11400000, guid: 1995c0a44897c4547bfd4e7aacb73076, type: 2}
+  skillName: The bulletsword
   skillIcon: {fileID: 573900948}
   lockedColorHex: '#9F9797'
-  neededNodes: []
+  neededNodes:
+  - {fileID: 192424203}
   conflictNodes:
-  - {fileID: 1768454878}
+  - {fileID: 167556070}
+  - {fileID: 922911134}
   isUnlocked: 0
   isLocked: 0
   skillCost: 2
@@ -4120,18 +4131,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cooldown: 0
   skillType: 3
-  upgradeType: 12
-  swordPrefab: {fileID: 6446215914219222662, guid: c4d2238577f6e406da0ce23c047a1800, type: 3}
-  throwPower: 0.65
+  upgradeType: 14
   predictionDot: {fileID: 2568461285517606483, guid: f8fdf32e26ab042b6b81478e95fe9af4, type: 3}
   numberOfDots: 20
   spaceBetweenDots: 0.02
+  swordPrefab: {fileID: 6446215914219222662, guid: c4d2238577f6e406da0ce23c047a1800, type: 3}
+  regularThrowPower: 1.96
   pierceSwordPrefab: {fileID: 8371460216060008453, guid: f2a81d56a06dd4006a91fbaef86e1ebf, type: 3}
   pierceAmount: 2
+  pierceThrowPower: 5.73
   spinSwordPrefab: {fileID: 7438736071026380765, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
   maxDistance: 5
   attackPerSecond: 6
   maxSpinDuration: 3
+  spinThrowPower: 3.78
+  bounceSwordPrefab: {fileID: 2222397314690466649, guid: 88374e8391cd0450796a9f6059fac039, type: 3}
+  bounceCount: 5
+  bounceSpeed: 12
+  bounceThrowPower: 4.2
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -5588,63 +5605,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 830276522}
   m_CullTransparentMesh: 1
---- !u!1001 &841704009
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -8.634801
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -2.2013319
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 29859405451368605, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7438736071026380765, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
-      propertyPath: m_Name
-      value: SkillObject_SwordSpin
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: e4ce6551f23af4d6ebcbe90c16f10de3, type: 3}
 --- !u!1 &848300507
 GameObject:
   m_ObjectHideFlags: 0
@@ -5828,7 +5788,7 @@ Transform:
   m_GameObject: {fileID: 863680426}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -13.1, y: -2.54, z: 0}
+  m_LocalPosition: {x: -21.7, y: -2.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -6339,7 +6299,7 @@ GameObject:
   - component: {fileID: 922911134}
   - component: {fileID: 922911133}
   m_Layer: 5
-  m_Name: UI_TreeNode_MIrror shard
+  m_Name: UI_TreeNode_The chainsaw
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6393,16 +6353,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2edf301387e1448348112ef1159791cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  skillData: {fileID: 11400000, guid: 0c3a1478f61444bb7b6b952b5041e401, type: 2}
-  skillName: MIrror shard
+  skillData: {fileID: 11400000, guid: a13faebedaa1e4d59b3f98b9b5d963b0, type: 2}
+  skillName: The chainsaw
   skillIcon: {fileID: 1102711578}
   lockedColorHex: '#9F9797'
-  neededNodes: []
+  neededNodes:
+  - {fileID: 192424203}
   conflictNodes:
-  - {fileID: 1768454878}
+  - {fileID: 167556070}
+  - {fileID: 584190826}
   isUnlocked: 0
   isLocked: 0
-  skillCost: 3
+  skillCost: 0
 --- !u!1 &928793116
 GameObject:
   m_ObjectHideFlags: 0
@@ -6506,7 +6468,7 @@ Transform:
   m_GameObject: {fileID: 933109356}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.783557, y: -1.3717145, z: 24.38375}
+  m_LocalPosition: {x: -12.383557, y: -1.6317145, z: 24.38375}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7652,6 +7614,7 @@ MonoBehaviour:
   - {fileID: 1768454879}
   - {fileID: 378855246}
   - {fileID: 365576413}
+  - {fileID: 192424204}
 --- !u!1 &1092686113
 GameObject:
   m_ObjectHideFlags: 0
@@ -7859,7 +7822,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -947979763, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
+  m_Sprite: {fileID: -611442429, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8074,6 +8037,87 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1117601771}
   m_CullTransparentMesh: 1
+--- !u!1001 &1123619970
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6.44
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.56
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015449116175696988, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1580718764756556220, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: moveSpeed
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1580718764756556220, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: battleMoveSpeed
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3915091378091629021, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: resources.maxHealth.baseValue
+      value: 1000
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081135400063919920, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4081135400063919920, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6450176657009943252, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_Name
+      value: Enemy_Skeleton (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6450176657009943252, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0e299cf534c39440eae892afa4f81f12, type: 3}
 --- !u!1 &1126748312
 GameObject:
   m_ObjectHideFlags: 0
@@ -15152,7 +15196,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -195789106, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
+  m_Sprite: {fileID: -600305260, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -16014,7 +16058,7 @@ Transform:
   m_GameObject: {fileID: 1925118352}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.35, y: 2.54, z: 0}
+  m_LocalPosition: {x: -27.24, y: 6.43, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17221,4 +17265,4 @@ SceneRoots:
   - {fileID: 1993238416}
   - {fileID: 1006211682}
   - {fileID: 331789998}
-  - {fileID: 841704009}
+  - {fileID: 1123619970}

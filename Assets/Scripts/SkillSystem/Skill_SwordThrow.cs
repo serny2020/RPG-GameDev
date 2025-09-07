@@ -3,11 +3,7 @@ using UnityEngine;
 public class Skill_SwordThrow : Skill_Base
 {
     private SkillObject_Sword currentSword;
-
-    [Header("Regular Sword Upgrade")] [SerializeField]
-    private GameObject swordPrefab; // get sword properties 
-
-    [Range(0, 10)] [SerializeField] private float throwPower = 5; // used to calculate trajectory 
+    private float currentThrowPower; // scaler factor for different throw power
 
     [Header("Trajectory prediction")] [SerializeField]
     private GameObject predictionDot;
@@ -17,11 +13,18 @@ public class Skill_SwordThrow : Skill_Base
     private Vector2 confirmedDirection;
     private float swordGravity; // used to calculate trajectory, value from the sword prefab
     private Transform[] dots;
+    
+    [Header("Regular Sword Upgrade")] [SerializeField]
+    private GameObject swordPrefab; // get sword properties 
+
+    [Range(0, 10)] [SerializeField] private float regularThrowPower = 5; // used to calculate trajectory 
+
 
     [Header("Pierce Sword Upgrade")] [SerializeField]
     private GameObject pierceSwordPrefab;
 
     public int pierceAmount = 2; // number of enemy to pierce through
+    [Range(0, 10)] [SerializeField] private float pierceThrowPower = 5; // used to calculate trajectory 
 
     [Header("Spin Sword Upgrade")] [SerializeField]
     private GameObject spinSwordPrefab;
@@ -29,6 +32,14 @@ public class Skill_SwordThrow : Skill_Base
     public int maxDistance = 5; // max reaching distance 
     public float attackPerSecond = 6;
     public float maxSpinDuration = 3; // spin duration 
+    [Range(0, 10)] [SerializeField] private float spinThrowPower = 5; // used to calculate trajectory 
+
+    [Header("Bounce Sword Upgrade")] [SerializeField]
+    private GameObject bounceSwordPrefab;
+
+    public int bounceCount = 5;
+    public float bounceSpeed = 12;
+    [Range(0, 10)] [SerializeField] private float bounceThrowPower = 5; // used to calculate trajectory 
 
     protected override void Awake()
     {
@@ -47,7 +58,42 @@ public class Skill_SwordThrow : Skill_Base
             return pierceSwordPrefab;
         if (Unlocked(SkillUpgradeType.SwordThrow_Spin))
             return spinSwordPrefab;
+        if (Unlocked(SkillUpgradeType.SwordThrow_Bounce))
+            return bounceSwordPrefab;
         return null;
+    }
+    
+    // method to adjust throw power
+    private void UpdateThrowPower()
+    {
+        switch (upgradeType)
+        {
+            case SkillUpgradeType.SwordThrow:
+                currentThrowPower = regularThrowPower;
+                break;
+            case SkillUpgradeType.SwordThrow_Pierce:
+                currentThrowPower = pierceThrowPower;
+                break;
+            case SkillUpgradeType.SwordThrow_Spin:
+                currentThrowPower = spinThrowPower;
+                break;
+            case SkillUpgradeType.SwordThrow_Bounce:
+                currentThrowPower = bounceThrowPower;
+                break;
+        }
+    }
+    
+    // method to prevent fire multiple swords
+    public override bool CanUseSkill()
+    {
+        UpdateThrowPower(); // set throw power depending on upgrade type
+        if (currentSword != null)
+        {
+            currentSword.GetSwordBackToPlayer(); // allowed for fetching sword if sword is thrown
+            return false;
+        }
+
+        return base.CanUseSkill();
     }
 
     // method to put dots on trajectory 
@@ -64,7 +110,7 @@ public class Skill_SwordThrow : Skill_Base
     // s = v_0 t + \frac{1}{2} * g * t^2
     private Vector2 GetTrajectoryPoint(Vector2 direction, float t)
     {
-        var scaledThrowPower = throwPower * 10;
+        var scaledThrowPower = currentThrowPower * 10;
 
         // This gives us the initial velocity - the starting speed and direction of the throw
         var initialVelocity = direction * scaledThrowPower;
@@ -132,18 +178,8 @@ public class Skill_SwordThrow : Skill_Base
     // method set up initial throwing force 
     private Vector2 GetThrowPower()
     {
-        return confirmedDirection * (throwPower * 10);
+        return confirmedDirection * (currentThrowPower * 10);
     }
 
-    // method to prevent fire multiple swords
-    public override bool CanUseSkill()
-    {
-        if (currentSword != null)
-        {
-            currentSword.GetSwordBackToPlayer(); // allowed for fetching sword if sword is thrown
-            return false;
-        }
 
-        return base.CanUseSkill();
-    }
 }
