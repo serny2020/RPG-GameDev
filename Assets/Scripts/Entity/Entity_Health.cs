@@ -50,6 +50,13 @@ public class Entity_Health : MonoBehaviour, IDamageable
         entity = GetComponent<Entity>();
         entityStats = GetComponent<Entity_Stats>(); // get the stats system 
         healthBar = GetComponentInChildren<Slider>(); // get the unity UI slider for health bar
+
+        SetupHealth();
+    }
+
+    private void SetupHealth()
+    {
+        if (entityStats == null) return; // if no health is attached return, this is for shadow entity 
         currentHealth = entityStats.GetMaxHealth();
         // currentHp = maxHp;
         UpdateHealthBar(); // initialize the health bar
@@ -77,11 +84,11 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
         // armor resistance
         var mitigation =
-            entityStats.GetArmorMitigation(armorReduction); // armor protection, taking into reduction factor
+            entityStats != null? entityStats.GetArmorMitigation(armorReduction) : 0; // armor protection, taking into reduction factor
+        var resistance = entityStats != null? entityStats.GetElementalResistance(element) : 0;
         var physicalDamageTaken = damage * (1 - mitigation); // physical damage received, after armor protection
 
         // element damage resistance
-        var resistance = entityStats.GetElementalResistance(element);
         var elementalDamageTaken = elementalDamage * (1 - resistance); // elemental damage taken with resistance
 
         TakeKnockback(damageDealer, physicalDamageTaken);
@@ -103,7 +110,10 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     private bool AttackEvaded()
     {
-        return Random.Range(0, 100) < entityStats.GetEvasion();
+        if (entityStats == null)
+            return false; // if no entity health is attached, this is used for shadow health to avoid null reference 
+        else
+            return Random.Range(0, 100) < entityStats.GetEvasion();
     }
 
     // calculate the knockback effect, apply opposite speed to the damaged object facing direction
@@ -148,7 +158,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
         UpdateHealthBar();
     }
 
-    private void Die()
+    protected virtual void Die()
     {
         isDead = true;
         entity.EntityDeath();
@@ -164,7 +174,9 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     private bool IsHeavyDamage(float damage)
     {
-        return damage / entityStats.GetMaxHealth() > heavyDamageThreshold;
+        if (entityStats == null) return false; // avoid null ptr for shadow entity
+        else 
+            return damage / entityStats.GetMaxHealth() > heavyDamageThreshold;
         // return damage / maxHp > heavyDamageThreshold;
     }
 

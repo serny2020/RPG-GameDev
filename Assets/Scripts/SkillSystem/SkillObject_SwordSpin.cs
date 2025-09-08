@@ -20,8 +20,8 @@ public class SkillObject_SwordSpin : SkillObject_Sword
         var distanceToPlayer = Vector2.Distance(transform.position, playerTransform.position);
 
         if (distanceToPlayer > maxDistance &&
-            swordRigidbody.simulated == true)
-            swordRigidbody.simulated = false; // stop moving if it goes out of distance limit
+            rb.simulated == true)
+            rb.simulated = false; // stop moving if it goes out of distance limit
     }
 
     private void HandleAttack()
@@ -36,7 +36,7 @@ public class SkillObject_SwordSpin : SkillObject_Sword
 
     protected override void OnTriggerEnter2D(Collider2D collision)
     {
-        swordRigidbody.simulated = false; // simply stop sword if hit on object
+        rb.simulated = false; // simply stop sword if hit on object
     }
 
     // StopSword(collision);
@@ -44,7 +44,7 @@ public class SkillObject_SwordSpin : SkillObject_Sword
     {
         base.SetupSword(swordManager, direction);
 
-        animator?.SetTrigger("spin"); // go to spin state
+        anim?.SetTrigger("spin"); // go to spin state
 
         maxDistance = swordManager.maxDistance;
         attacksPerSecond = swordManager.attackPerSecond;

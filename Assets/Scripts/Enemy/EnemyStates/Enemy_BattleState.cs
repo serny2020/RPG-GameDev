@@ -3,6 +3,7 @@ using UnityEngine;
 public class Enemy_BattleState : EnemyState
 {
     private Transform player; // to get the player location by ray cast 
+    private Transform lastTarget; // used to record the last target for player shadow skill
 
     public Enemy_BattleState(Enemy enemy, StateMachine stateMachine, string animatorStateBoolName) : base(enemy,
         stateMachine, animatorStateBoolName)
@@ -35,7 +36,12 @@ public class Enemy_BattleState : EnemyState
     {
         base.Update();
         // set the time of meeting player last time
-        if (enemy.PlayerDetected() == true) UpdateBattleTimer();
+        if (enemy.PlayerDetected() == true)
+        {
+            UpdateTargetIfNeeded(); // for shadow skill, changing enemy's target to the shadow if detected 
+            UpdateBattleTimer();
+        }
+
         if (BattleTimeIsOver())
             // change to idle after forget time
             stateMachine.ChangeState(enemy.idleState);
@@ -85,5 +91,22 @@ public class Enemy_BattleState : EnemyState
     private bool ShouldRetreat()
     {
         return DistanceToPlayer() < enemy.minRetreatDistance;
+    }
+
+    // method to change current target
+    // used for player shadow skill
+    public void UpdateTargetIfNeeded()
+    {
+        if (enemy.PlayerDetected() == false) return;
+
+        // if there is a shadow created 
+        // swap the player and shadow as the enemy target 
+        var newTarget = enemy.PlayerDetected().transform;
+
+        if (newTarget != lastTarget)
+        {
+            lastTarget = newTarget;
+            player = newTarget;
+        }
     }
 }

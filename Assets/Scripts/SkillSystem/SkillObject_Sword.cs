@@ -9,12 +9,12 @@ public class SkillObject_Sword : SkillObject_Base
     protected Transform playerTransform; // used to get back sword
     protected bool shouldComeback;
     protected Skill_SwordThrow swordManager;
-    protected Rigidbody2D swordRigidbody;
+    
 
     // method to set the sword always oriented towards target
     protected virtual void Update()
     {
-        transform.right = swordRigidbody.linearVelocity; // pointing direction 
+        transform.right = rb.linearVelocity; // pointing direction 
         HandleComeback(); // sword coming back if bool value shouldComeback is true, otherwise do projectile above
     }
 
@@ -27,8 +27,7 @@ public class SkillObject_Sword : SkillObject_Base
 
     public virtual void SetupSword(Skill_SwordThrow swordManager, Vector2 direction)
     {
-        swordRigidbody = GetComponent<Rigidbody2D>();
-        swordRigidbody.linearVelocity = direction; // set sword moving direction
+        rb.linearVelocity = direction; // set sword moving direction
 
         this.swordManager = swordManager;
 
@@ -44,7 +43,7 @@ public class SkillObject_Sword : SkillObject_Base
 
     protected void StopSword(Collider2D collision)
     {
-        swordRigidbody.simulated = false; // freeze to simulate stick
+        rb.simulated = false; // freeze to simulate stick
         transform.parent = collision.transform; // if hit on enemy stick on it,
         // set up layer in unity to decide which object it can stick on 
     }

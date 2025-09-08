@@ -20,5 +20,16 @@ public enum SkillUpgradeType
     SwordThrow, // You can throw sword to damage enemies from range
     SwordThrow_Spin, // Your sword will spin at one point and damage enemies. Like a chainsaw
     SwordThrow_Pierce, // Pierce sword will pierce N targets
-    SwordThrow_Bounce // Bounce sword will bounce between enemies
+    SwordThrow_Bounce, // Bounce sword will bounce between enemies
+    
+    //------ Time Ecoh -----
+    TimeEcho, // Create a clone of a player. It can take damage from enemies.
+    TimeEcho_SingleAttack, // Time Echo can perform a single attack
+    TimeEcho_MultiAttack, // Time Echo can perform N attacks
+    TimeEcho_ChanceToMultiply, // Time Echo has a chance to create another time echo when attacks
+    
+    TimeEcho_Healwisp,      // When time echo dies it creates a wips that flies towards the player to heal it.
+                            // Heal is = to percantage of damage taken when died
+    TimeEcho_Cleansewisp, // Wisp will now remove negative effects from player
+    TimeEcho_CooldownWisp // Wisp will reduce cooldown of all skills by N second.
 }

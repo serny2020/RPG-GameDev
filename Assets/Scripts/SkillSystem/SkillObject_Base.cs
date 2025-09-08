@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class SkillObject_Base : MonoBehaviour
 {
+    protected Rigidbody2D rb;
     [SerializeField] private GameObject onHitVfx; // play damage vfx
     protected bool targetGotHit; // used to play damage vfx from throwing sword
     [Space] [SerializeField] protected LayerMask whatIsEnemy;
@@ -12,11 +13,12 @@ public class SkillObject_Base : MonoBehaviour
     protected Entity_Stats playerStats; // holding shards factor of doing damages 
     protected ElementType usedElement; // used to display different vfx based on element type
 
-    protected Animator animator; // used to transit to spin state
+    protected Animator anim; // used to transit to spin state
 
     protected virtual void Awake()
     {
-        animator = GetComponentInChildren<Animator>();
+        anim = GetComponentInChildren<Animator>();
+        rb = GetComponent<Rigidbody2D>();
     }
 
     protected virtual void OnDrawGizmos()

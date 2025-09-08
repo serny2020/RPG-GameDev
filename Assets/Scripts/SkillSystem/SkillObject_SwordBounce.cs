@@ -12,7 +12,7 @@ public class SkillObject_SwordBounce : SkillObject_Sword
 
     protected override void Update()
     {
-        animator.SetTrigger("spin"); // play animation when hit target
+        anim.SetTrigger("spin"); // play animation when hit target
         HandleComeback();
         HandleBounce();
     }
@@ -51,7 +51,7 @@ public class SkillObject_SwordBounce : SkillObject_Sword
         if (enemyTargets == null)
         {
             enemyTargets = GetEnemiesAround(transform, 10);
-            swordRigidbody.simulated =
+            rb.simulated =
                 false; // stop moving at the current hit target while still playing spin animation
         }
 

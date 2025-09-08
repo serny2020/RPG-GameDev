@@ -87,6 +87,8 @@ public class Player : Entity
         input.Player.Spell.performed += ctx => skillManager.shard.TryUseSkill();
         // detecting mouse position (2d vector on screen) 
         input.Player.Mouse.performed += ctx => mousePosition = ctx.ReadValue<Vector2>();
+        // invoke time echo of creating shadow of player
+        input.Player.Spell.performed += ctx => skillManager.timeEcho.TryUseSkill();
     }
 
     private void OnDisable()
