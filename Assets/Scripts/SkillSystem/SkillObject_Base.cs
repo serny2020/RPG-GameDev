@@ -5,6 +5,8 @@ public class SkillObject_Base : MonoBehaviour
     protected Rigidbody2D rb;
     [SerializeField] private GameObject onHitVfx; // play damage vfx
     protected bool targetGotHit; // used to play damage vfx from throwing sword
+    protected Transform lastTarget; // used by shadow entity to generate on the other side of enemy
+
     [Space] [SerializeField] protected LayerMask whatIsEnemy;
     [SerializeField] protected Transform targetCheck;
     [SerializeField] protected float checkRadius = 1;
@@ -74,7 +76,10 @@ public class SkillObject_Base : MonoBehaviour
 
             // play damage vfx if current skill is attacking target
             if (targetGotHit)
+            {
+                lastTarget = target.transform; // store the lastTarget, to generate shadow on the other side
                 Instantiate(onHitVfx, target.transform.position, Quaternion.identity);
+            }
 
             usedElement = element; // store the element type for vfx effect color
         }
