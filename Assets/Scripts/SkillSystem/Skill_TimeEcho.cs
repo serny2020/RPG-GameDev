@@ -9,6 +9,10 @@ public class Skill_TimeEcho : Skill_Base
     private int maxAttack = 3; // number of attack combo 
 
     [SerializeField] private float duplicateChance = 0.3f;
+    
+    [Header("Heal wisp Upgrades")]
+    [SerializeField] private float damagePercentHealed = 0.3f;
+    [SerializeField] private float cooldownReducedInSeconds;
 
     public float GetTimeEchoDuration()
     {
@@ -53,5 +57,34 @@ public class Skill_TimeEcho : Skill_Base
         if (upgradeType != SkillUpgradeType.TimeEcho_ChanceToMultiply)
             return 0;
         return duplicateChance;
+    }
+
+    // method to check if healing wisp is unlocked
+    public bool ShouldBeWisp()
+    {
+        return upgradeType == SkillUpgradeType.TimeEcho_Healwisp
+               || upgradeType == SkillUpgradeType.TimeEcho_Cleansewisp
+               || upgradeType == SkillUpgradeType.TimeEcho_CooldownWisp;
+    }
+
+    // method check if healing wisp is upgraded
+    public float GetPercentOfDamageHealed()
+    {
+        if (ShouldBeWisp() == false) return 0;
+        return damagePercentHealed;
+    }
+    
+    // method check if reduce cool down of wisp is upgraded
+    public float GetCooldownReduceInSeconds()
+    {
+        if (upgradeType != SkillUpgradeType.TimeEcho_CooldownWisp)
+            return 0;
+        return cooldownReducedInSeconds;
+    }
+
+    // method check if cleanse of wisp is upgraded
+    public bool CanRemoveNegativeEffects()
+    {
+        return upgradeType == SkillUpgradeType.TimeEcho_Cleansewisp;
     }
 }

@@ -60,6 +60,7 @@ public class Skill_Base : MonoBehaviour
     // method of checking cooldown time
     protected bool OnCooldown()
     {
+        // check if cooldown time is reached
         return Time.time < lastTimeUsed + cooldown;
     }
 
@@ -69,7 +70,8 @@ public class Skill_Base : MonoBehaviour
         lastTimeUsed = Time.time;
     }
 
-    public void ResetCooldownBy(float cooldownReduction)
+    // method to reduce skill cool down time
+    public void ReduceCooldownBy(float cooldownReduction)
     {
         lastTimeUsed = lastTimeUsed + cooldownReduction;
     }

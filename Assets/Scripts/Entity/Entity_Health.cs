@@ -26,6 +26,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
     private float regenInterval = 1;
 
     [SerializeField] private bool canRegenerateHealth = true;
+    public float lastDamageTaken { get; private set; } // used for healing wisp
 
     /*
      * damage effect
@@ -93,7 +94,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
         TakeKnockback(damageDealer, physicalDamageTaken);
         ReduceHealth(physicalDamageTaken + elementalDamageTaken);
-        Debug.Log("Elemental Damage taken: " + elementalDamageTaken + " - element: " + element);
+        // Debug.Log("Elemental Damage taken: " + elementalDamageTaken + " - element: " + element);
+        lastDamageTaken = physicalDamageTaken + elementalDamageTaken; // for healing wisp
 
         return true;
     }

@@ -26,6 +26,14 @@ public class Entity_StatusHandler : MonoBehaviour
         entityStats = GetComponent<Entity_Stats>(); // stats for resistance 
         entityHealth = GetComponent<Entity_Health>();
     }
+    
+    // method used by wisp heal to reset all elemental effects 
+    public void RemoveAllNegativeEffects()
+    {
+        StopAllCoroutines();
+        currentEffect = ElementType.None; // reset effect to none
+        entityVfx.StopAllVfx();
+    }
 
     // special effects based on attack type
     public void ApplyStatusEffect(ElementType element, ElementalEffectData effectData)
