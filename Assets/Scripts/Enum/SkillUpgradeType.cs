@@ -21,15 +21,22 @@ public enum SkillUpgradeType
     SwordThrow_Spin, // Your sword will spin at one point and damage enemies. Like a chainsaw
     SwordThrow_Pierce, // Pierce sword will pierce N targets
     SwordThrow_Bounce, // Bounce sword will bounce between enemies
-    
+
     //------ Time Ecoh -----
     TimeEcho, // Create a clone of a player. It can take damage from enemies.
     TimeEcho_SingleAttack, // Time Echo can perform a single attack
     TimeEcho_MultiAttack, // Time Echo can perform N attacks
     TimeEcho_ChanceToMultiply, // Time Echo has a chance to create another time echo when attacks
-    
-    TimeEcho_Healwisp,      // When time echo dies it creates a wips that flies towards the player to heal it.
-                            // Heal is = to percantage of damage taken when died
+
+    TimeEcho_Healwisp, // When time echo dies it creates a wips that flies towards the player to heal it.
+
+    // Heal is = to percantage of damage taken when died
     TimeEcho_Cleansewisp, // Wisp will now remove negative effects from player
-    TimeEcho_CooldownWisp // Wisp will reduce cooldown of all skills by N second.
+    TimeEcho_CooldownWisp, // Wisp will reduce cooldown of all skills by N second.
+
+
+    // -------- Domain Expansion -------
+    Domain_SlowingDown, // Create an area in which you slow down enemies by 90-100%. You can freely move and fight.
+    Domain_EchoSpam, // You can no longer move, but you spam enemy with Time Echo ability
+    Domain_ShardSpam // You can no longer move, but you spam enemy with Time Shard ability
 }

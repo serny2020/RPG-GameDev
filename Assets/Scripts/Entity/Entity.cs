@@ -7,8 +7,7 @@ public class Entity : MonoBehaviour
     public Rigidbody2D rb;
     [SerializeField] private bool facingRight = true;
 
-    [Header("Collision detection")] [SerializeField]
-    protected LayerMask whatIsGround;
+    [Header("Collision detection")] public LayerMask whatIsGround;
 
     [SerializeField] private float groundCheckDistance;
     [SerializeField] private Transform groundCheck; // separate field for checking if standing on ground
@@ -171,14 +170,32 @@ public class Entity : MonoBehaviour
     }
 
     // coroutine for slow down attacked target
-    public virtual void SlowDownEntity(float duration, float slowMultiplier)
+    // passing canOverrideSlowEffect with default value of false for setting the priority 
+    public virtual void SlowDownEntity(float duration, float slowMultiplier, bool canOverrideSlowEffect = false)
     {
-        if (slowDownCo != null) StopCoroutine(slowDownCo);
+        // when there is a conflicting slowdown effect
+        if (slowDownCo != null)
+        {
+            // setup priority  
+            if (canOverrideSlowEffect)
+                // current one is superior
+                StopCoroutine(slowDownCo);
+            else
+                // previous is superior
+                return;
+        }
+
         slowDownCo = StartCoroutine(SlowDownEntityCo(duration, slowMultiplier));
     }
 
     protected virtual IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
     {
         yield return null; // virtual function here just adhering to function return type,  nothing is performed here 
+    }
+
+    // method stop slowdown effect
+    public virtual void StopSlowDown()
+    {
+        slowDownCo = null;
     }
 }

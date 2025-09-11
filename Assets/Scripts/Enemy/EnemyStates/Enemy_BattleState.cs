@@ -27,7 +27,8 @@ public class Enemy_BattleState : EnemyState
         if (ShouldRetreat())
         {
             rb.linearVelocity =
-                new Vector2(enemy.retreatVelocity.x * -DirectionToPlayer(), enemy.retreatVelocity.y); // jump back
+                new Vector2(enemy.retreatVelocity.x * enemy.activeSlowMultiplier - DirectionToPlayer(),
+                    enemy.retreatVelocity.y); // jump back
             enemy.HandleFlip(DirectionToPlayer()); // change direction to player
         }
     }
@@ -52,7 +53,7 @@ public class Enemy_BattleState : EnemyState
 
         else
             // move towards player in the x direction
-            enemy.SetVelocity(enemy.battleMoveSpeed * DirectionToPlayer(), rb.linearVelocity.y);
+            enemy.SetVelocity(enemy.GetBattleMoveSpeed() * DirectionToPlayer(), rb.linearVelocity.y);
     }
 
     // set forget time when player disappear from range

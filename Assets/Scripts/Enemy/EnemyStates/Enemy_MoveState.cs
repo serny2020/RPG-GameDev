@@ -16,7 +16,8 @@ public class Enemy_MoveState : Enemy_GroundedState
     public override void Update()
     {
         base.Update();
-        enemy.SetVelocity(enemy.moveSpeed * enemy.facingDirection, rb.linearVelocity.y); // enemy moving
+        // GetMoveSpeed considered slowdown effect
+        enemy.SetVelocity(enemy.GetMoveSpeed() * enemy.facingDirection, rb.linearVelocity.y); // enemy moving
         if (enemy.isGrounded == false || enemy.wallDetected)
             // flip if on the edge of ground 
             stateMachine.ChangeState(enemy.idleState); // pause for second

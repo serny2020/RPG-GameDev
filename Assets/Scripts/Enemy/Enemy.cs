@@ -4,7 +4,7 @@ using UnityEngine;
 public class Enemy : Entity
 {
     [Header("Movement details")] public float idleTime = 2;
-    public float moveSpeed = 1.4f;
+    public float moveSpeed = 1.4f; // idle speed
     [Range(0, 2)] public float MoveAnimSpeedMultiplier = 1f; // set animation walking speed
 
     [Header("Player detection")] [SerializeField]
@@ -13,7 +13,7 @@ public class Enemy : Entity
     [SerializeField] private Transform playerCheck;
     [SerializeField] private float playerCheckDistance = 10;
 
-    [Header("Battle details")] public float battleMoveSpeed = 3;
+    [Header("Battle details")] public float battleMoveSpeed = 3; // speed in battle move (discover player)
 
     public float attackDistance = 2;
 
@@ -30,6 +30,74 @@ public class Enemy : Entity
     [Header("Stunned state details")] public float stunnedDuration = 1;
     public Vector2 stunnedVelocity = new(7, 7);
     [SerializeField] protected bool canBeStunned;
+
+
+    #region enemy speed controller
+
+    // refactor slowdown multiplier here
+    // when enemy in domain, it glitched, since activeSlowMultiplier and slowMultiplier is different
+    public float activeSlowMultiplier { get; private set; } = 1;
+
+    // method return the speed considering slowing effects 
+    // moveSpeed encapsulated in this method 
+    // so use of moveSpeed don't need to worry about slowdown effect
+    public float GetMoveSpeed()
+    {
+        return moveSpeed * activeSlowMultiplier;
+    }
+
+    public float GetBattleMoveSpeed()
+    {
+        return battleMoveSpeed * activeSlowMultiplier;
+    }
+
+    #endregion
+
+    // slowdown vfx effect
+    // improved method on the slow logic below, slowdown multiplier only control current animation speed 
+    // moveSpeed and BattleMoveSpeed is handled in separate method
+    // Here might be the reason of enemy glitching when entering the domain, slowMultiplier value is conflicted
+    protected override IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
+    {
+        activeSlowMultiplier = 1 - slowMultiplier;
+
+        animator.speed = animator.speed * activeSlowMultiplier; // reduce moving speed
+
+        yield return new WaitForSeconds(duration);
+    }
+
+    // implementation of slowdown effect
+    // protected override IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
+    // {
+    //     // 1. Store original speeds
+    //     var originalMoveSpeed = moveSpeed;
+    //     var originalBattleSpeed = battleMoveSpeed;
+    //     var originalAnimSpeed = animator.speed;
+    //
+    //     // 2. Calculate how much to slow down
+    //     var speedMultiplier = 1 - slowMultiplier;
+    //
+    //     // 3. Apply the slowdown
+    //     moveSpeed = moveSpeed * speedMultiplier;
+    //     battleMoveSpeed = battleMoveSpeed * speedMultiplier;
+    //     animator.speed = animator.speed * speedMultiplier;
+    //
+    //     // 4. Wait for the effect duration
+    //     yield return new WaitForSeconds(duration);
+    //
+    //     // 5. Restore original values
+    //     moveSpeed = originalMoveSpeed;
+    //     battleMoveSpeed = originalBattleSpeed;
+    //     animator.speed = originalAnimSpeed;
+    // }
+
+    public override void StopSlowDown()
+    {
+        // reset speed
+        activeSlowMultiplier = 1;
+        animator.speed = 1;
+        base.StopSlowDown(); // stop slow down when enemy outside of domain
+    }
 
     /*
      * define all the enemy states here
@@ -124,30 +192,5 @@ public class Enemy : Entity
     public void EnableCounterWindow(bool enable)
     {
         canBeStunned = enable;
-    }
-
-    // implementation of slowdown effect
-    protected override IEnumerator SlowDownEntityCo(float duration, float slowMultiplier)
-    {
-        // 1. Store original speeds
-        var originalMoveSpeed = moveSpeed;
-        var originalBattleSpeed = battleMoveSpeed;
-        var originalAnimSpeed = animator.speed;
-
-        // 2. Calculate how much to slow down
-        var speedMultiplier = 1 - slowMultiplier;
-
-        // 3. Apply the slowdown
-        moveSpeed = moveSpeed * speedMultiplier;
-        battleMoveSpeed = battleMoveSpeed * speedMultiplier;
-        animator.speed = animator.speed * speedMultiplier;
-
-        // 4. Wait for the effect duration
-        yield return new WaitForSeconds(duration);
-
-        // 5. Restore original values
-        moveSpeed = originalMoveSpeed;
-        battleMoveSpeed = originalBattleSpeed;
-        animator.speed = originalAnimSpeed;
     }
 }

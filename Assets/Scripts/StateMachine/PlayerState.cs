@@ -33,6 +33,19 @@ public abstract class PlayerState : EntityState
             skillManager.dash.SetSkillOnCooldown();
             stateMachine.ChangeState(player.dashState);
         }
+        
+        // player allowed transit to domain expansion state from any state
+        if (input.Player.UltimateSpell.WasPressedThisFrame() && skillManager.domainExpansion.CanUseSkill())
+        {
+            if (skillManager.domainExpansion.InstantDomain())
+                // do domain_slowing down, create domain at where the player is
+                skillManager.domainExpansion.CreateDomain();
+            else
+                // do the other two domain expansion upgrade, jump then expansion
+                stateMachine.ChangeState(player.domainExpansionState);
+
+            skillManager.domainExpansion.SetSkillOnCooldown(); // cool down for domain expansion
+        }
     }
 
     public override void UpdateAnimationParameters()

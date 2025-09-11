@@ -4539,6 +4539,7 @@ GameObject:
   - component: {fileID: 589834057}
   - component: {fileID: 589834058}
   - component: {fileID: 589834059}
+  - component: {fileID: 589834060}
   m_Layer: 8
   m_Name: Skills_Holder
   m_TagString: Untagged
@@ -4652,6 +4653,28 @@ MonoBehaviour:
   duplicateChance: 0.6
   damagePercentHealed: 0.3
   cooldownReducedInSeconds: 0
+--- !u!114 &589834060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589834054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e111a6565116d4a8f8b8a0cf4c3e845d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cooldown: 0
+  skillType: 4
+  upgradeType: 22
+  domainPrefab: {fileID: 6095531414450400580, guid: 0f6ca1fa41b9d407fb0676a9aaa46c70, type: 3}
+  slowDownPercent: 0.8
+  slowDownDomainDuration: 5
+  spellCastingDomainSlowDown: 1
+  spellCastingDomainDuration: 8
+  maxDomainSize: 10
+  expandSpeed: 3
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -4817,9 +4840,9 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 365576412}
+  - {fileID: 541258739}
   - {fileID: 872193933}
   - {fileID: 18066269}
-  - {fileID: 541258739}
   - {fileID: 1966639205}
   m_Father: {fileID: 1080144211}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -6453,6 +6476,8 @@ MonoBehaviour:
   jumpAttackVelocity: {x: 0, y: 0}
   attackVelocityDuration: 0.1
   comboResetTime: 1
+  riseSpeed: 25
+  riseMaxDistance: 3
 --- !u!70 &863680432
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -16844,12 +16869,12 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1768454877}
-  - {fileID: 1288543697}
-  - {fileID: 788235646}
   - {fileID: 1554612770}
   - {fileID: 1615785821}
   - {fileID: 1160432083}
   - {fileID: 448919277}
+  - {fileID: 1288543697}
+  - {fileID: 788235646}
   m_Father: {fileID: 1080144211}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}

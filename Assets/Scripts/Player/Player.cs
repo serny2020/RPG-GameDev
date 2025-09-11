@@ -4,6 +4,24 @@ using UnityEngine;
 
 public class Player : Entity
 {
+    private UI ui; // get the ui for skill tree
+    public Player_SkillManager skillManager { get; private set; } // component manage all skills 
+    public Player_VFX vfx { get; private set; } // vfx used displaying shadows 
+    public Entity_Health health { get; private set; }
+    public Entity_StatusHandler statusHandler { get; private set; }
+    public Vector2 mousePosition { get; private set; } // detect mouse position for flipping sword throw 
+
+    # region oldInput
+
+    private float xInput; // for old input system
+
+    // movement and attack event related variable
+    private bool canJump = true;
+
+    private bool canMove = true;
+
+    # endregion
+
     [Header("Movement details")] [SerializeField]
     public float moveSpeed = 8f;
 
@@ -27,19 +45,10 @@ public class Player : Entity
 
     public float comboResetTime = 1; // variable to track the time of combo attack
 
-    // movement and attack event related variable
-    private bool canJump = true;
-
-    private bool canMove = true;
     private Coroutine queuedAttackCo; // used for smooth transition within attack combo
-    private UI ui; // get the ui for skill tree
 
-    private float xInput; // for old input system
-    public Player_SkillManager skillManager { get; private set; } // component manage all skills 
-    public Player_VFX vfx { get; private set; } // vfx used displaying shadows 
-    public Entity_Health health { get; private set; }
-    public Entity_StatusHandler statusHandler { get; private set; }
-    public Vector2 mousePosition { get; private set; } // detect mouse position for flipping sword throw 
+    [Header("Ultimate ability details")] public float riseSpeed = 25;
+    public float riseMaxDistance = 3;
 
     protected override void Awake()
     {
@@ -63,6 +72,7 @@ public class Player : Entity
         deadState = new Player_DeadState(this, stateMachine, "dead");
         counterAttackState = new Player_CounterAttackState(this, stateMachine, "counterAttack");
         swordThrowState = new Player_SwordThrowState(this, stateMachine, "swordThrow");
+        domainExpansionState = new Player_DomainExpansionState(this, stateMachine, "jumpFall");
     }
 
     // initialize state machine 
@@ -233,6 +243,8 @@ public class Player : Entity
 
     public Player_CounterAttackState counterAttackState { get; private set; } // player counter attack state
     public Player_SwordThrowState swordThrowState { get; private set; } // player throwing sword 
+
+    public Player_DomainExpansionState domainExpansionState { get; private set; }
 
     #endregion
 
