@@ -56,12 +56,19 @@ public class Skill_Shard : Skill_Base
 
     // create shard for shard dashing
     // create different set up value shard 
-    public void CreateRawShard()
+    // param target is used by domain expansion, moving shard to the closest target within the domain
+    // param shardsCanMove is used by domain expansion, since this function is sharded with two skills, this param separate
+    // the two. Default is false if used by skill shard, not passing it as part of param
+    public void CreateRawShard(Transform target = null, bool shardsCanMove = false)
     {
         // check if corresponding skill upgrade tag in unlocked
-        var canMove = Unlocked(SkillUpgradeType.Shard_MoveToEnemy) || Unlocked(SkillUpgradeType.Shard_Multicast);
+        var canMove = shardsCanMove != false
+            ? shardsCanMove
+            : Unlocked(SkillUpgradeType.Shard_MoveToEnemy) || Unlocked(SkillUpgradeType.Shard_Multicast);
+
         var shard = Instantiate(shardPrefab, transform.position, Quaternion.identity); // create raw shard,
-        shard.GetComponent<SkillObject_Shard>().SetupShard(this, detonationTime, canMove, shardSpeed); // set up values 
+        shard.GetComponent<SkillObject_Shard>()
+            .SetupShard(this, detonationTime, canMove, shardSpeed, target); // set up values 
     }
 
     private void ForceCooldown()

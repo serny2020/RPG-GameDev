@@ -26,6 +26,7 @@ public class Player_DomainExpansionState : PlayerState
         maxDistanceToGoUp = GetAvailableRiseDistance();
 
         player.SetVelocity(0, player.riseSpeed); // jump
+        player.health.SetCanTakeDamage(false); // invincible when perform domain expansion 
     }
 
     public override void Update()
@@ -38,19 +39,23 @@ public class Player_DomainExpansionState : PlayerState
 
         // inside domain formation state
         if (isLevitating)
-            
-        
+        {
+            skillManager.domainExpansion.DoSpellCasting(); // spell casting on each enemy in domain
             // domain expansion finished
             if (stateTimer < 0)
+            {
+                isLevitating = false; // not in levitating state, set back to normal 
+                rb.gravityScale = originalGravity; // player back to ground 
                 stateMachine.ChangeState(player.idleState);
+            }
+        }
     }
 
     public override void Exit()
     {
         base.Exit();
-        rb.gravityScale = originalGravity;
-        isLevitating = false;
         createdDomain = false;
+        player.health.SetCanTakeDamage(true); 
     }
 
     // method to do the domain formation
@@ -60,7 +65,7 @@ public class Player_DomainExpansionState : PlayerState
         rb.linearVelocity = Vector2.zero;
         rb.gravityScale = 0;
 
-        stateTimer = 2;
+        stateTimer = skillManager.domainExpansion.GetDomainDuration(); // duration varies depending on upgrade
         // get levitation duration
 
         if (createdDomain == false)
@@ -70,8 +75,8 @@ public class Player_DomainExpansionState : PlayerState
             skillManager.domainExpansion.CreateDomain();
         }
     }
-    
-    
+
+
     // method returns the max jump height
     // used to trigger createDomain function, when player jump and reaches the hightest point
     private float GetAvailableRiseDistance()

@@ -6,6 +6,7 @@ public class Enemy_Health : Entity_Health
 
     public override bool TakeDamage(float damage, float elementalDamage, ElementType element, Transform damageDealer)
     {
+        if (canTakeDamage == false) return false; // invincible state
         var wasHit =
             base.TakeDamage(damage, elementalDamage, element,
                 damageDealer); // catch return value from parent to decide if evasion or if enemy is dead

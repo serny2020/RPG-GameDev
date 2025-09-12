@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class Enemy : Entity
 {
+    public Enemy_Health health {get; private set;}
     [Header("Movement details")] public float idleTime = 2;
     public float moveSpeed = 1.4f; // idle speed
     [Range(0, 2)] public float MoveAnimSpeedMultiplier = 1f; // set animation walking speed
@@ -52,6 +53,12 @@ public class Enemy : Entity
     }
 
     #endregion
+
+    protected override void Awake()
+    {
+        base.Awake();
+        health = GetComponent<Enemy_Health>(); // get enemy health used for domain expansion list to exclude dead one
+    }
 
     // slowdown vfx effect
     // improved method on the slow logic below, slowdown multiplier only control current animation speed 

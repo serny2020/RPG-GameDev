@@ -5,7 +5,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
 {
     // [SerializeField] protected float maxHp = 100;
     [SerializeField] protected float currentHealth; // used to calculate the threshold of heavy damage
-    [SerializeField] public bool isDead;
+    public bool isDead { get; private set; }
 
     [Header("On Damage Knockback")] [SerializeField]
     protected Vector2 knockbackPower = new(1.5f, 2.5f);
@@ -27,6 +27,9 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     [SerializeField] private bool canRegenerateHealth = true;
     public float lastDamageTaken { get; private set; } // used for healing wisp
+
+
+    protected bool canTakeDamage = true; // avoid damage while in skill mode
 
     /*
      * damage effect
@@ -69,7 +72,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
     // taking account of elemental factors
     public virtual bool TakeDamage(float damage, float elementalDamage, ElementType element, Transform damageDealer)
     {
-        if (isDead) return false;
+        // player invincible while in skill mode
+        if (isDead || canTakeDamage == false) return false;
         // evade the attack
         if (AttackEvaded())
         {
@@ -85,8 +89,10 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
         // armor resistance
         var mitigation =
-            entityStats != null? entityStats.GetArmorMitigation(armorReduction) : 0; // armor protection, taking into reduction factor
-        var resistance = entityStats != null? entityStats.GetElementalResistance(element) : 0;
+            entityStats != null
+                ? entityStats.GetArmorMitigation(armorReduction)
+                : 0; // armor protection, taking into reduction factor
+        var resistance = entityStats != null ? entityStats.GetElementalResistance(element) : 0;
         var physicalDamageTaken = damage * (1 - mitigation); // physical damage received, after armor protection
 
         // element damage resistance
@@ -177,7 +183,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
     private bool IsHeavyDamage(float damage)
     {
         if (entityStats == null) return false; // avoid null ptr for shadow entity
-        else 
+        else
             return damage / entityStats.GetMaxHealth() > heavyDamageThreshold;
         // return damage / maxHp > heavyDamageThreshold;
     }
@@ -204,5 +210,11 @@ public class Entity_Health : MonoBehaviour, IDamageable
     {
         currentHealth = entityStats.GetMaxHealth() * Mathf.Clamp01(percent); // set current health
         UpdateHealthBar();
+    }
+
+    // method to avoid damage while in skill mode
+    public void SetCanTakeDamage(bool canTakeDamage)
+    {
+        this.canTakeDamage = canTakeDamage;
     }
 }

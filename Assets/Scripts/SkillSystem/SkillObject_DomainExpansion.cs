@@ -44,8 +44,14 @@ public class SkillObject_DomainExpansion : SkillObject_Base
             transform.localScale = Vector3.Lerp(transform.localScale, targetScale, expandSpeed * Time.deltaTime);
 
         // shrinking
-        if (isShrinking && sizeDifference < .1f)
-            Destroy(gameObject);
+        if (isShrinking && sizeDifference < .1f) TerminateDomain();
+    }
+
+    // method clear the list of enemies in domain at the end of skills
+    private void TerminateDomain()
+    {
+        domainManager.ClearTargets(); // clear enemies inside domain 
+        Destroy(gameObject);
     }
 
     // method to toggle shrink
@@ -63,7 +69,7 @@ public class SkillObject_DomainExpansion : SkillObject_Base
 
         if (enemy == null)
             return;
-
+        domainManager.AddTarget(enemy); // add enemies inside domain to list
         enemy.SlowDownEntity(duration, slowDownPercent, true); // apply slowdown effect on enemy movement
     }
 

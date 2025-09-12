@@ -33,7 +33,7 @@ public abstract class PlayerState : EntityState
             skillManager.dash.SetSkillOnCooldown();
             stateMachine.ChangeState(player.dashState);
         }
-        
+
         // player allowed transit to domain expansion state from any state
         if (input.Player.UltimateSpell.WasPressedThisFrame() && skillManager.domainExpansion.CanUseSkill())
         {
@@ -63,7 +63,9 @@ public abstract class PlayerState : EntityState
     {
         if (skillManager.dash.CanUseSkill() == false) return false; // skill setting from centralized manager 
         if (player.wallDetected) return false;
-        if (stateMachine.currentState == player.dashState) return false;
+        // avoid dash while in domain expansion 
+        if (stateMachine.currentState == player.dashState ||
+            stateMachine.currentState == player.domainExpansionState) return false;
         return true;
     }
 }

@@ -7,6 +7,7 @@ public class SkillObject_Shard : SkillObject_Base
     private Skill_Shard shardManager; // class has player status and scale factor for calculating damages to enemy 
     private float speed;
 
+    public event Action OnExplode; // event used to set cooldown if any enemy trigger shard explosion 
     private Transform target; // var to hold the closet target
 
     private void Update()
@@ -24,15 +25,20 @@ public class SkillObject_Shard : SkillObject_Base
         Explode(); // do damage
     }
 
-    public event Action OnExplode; // event used to set cooldown if any enemy trigger shard explosion 
 
     // method initialize the closest target and moving speed
-    public void MoveTowardClosestTarget(float speed)
+    // second param used by domain expansion to move shard toward target
+    public void MoveTowardClosestTarget(float speed, Transform newTarget = null)
     {
-        target = FindClosestTarget();
+        target = newTarget == null
+            ? FindClosestTarget()
+            : newTarget; // if this param is set, then move toward this newTarget (used by domain expansion),
+        // otherwise, find the target 
+
         this.speed = speed;
     }
 
+    // regular shard
     public void SetupShard(Skill_Shard shardManager)
     {
         this.shardManager = shardManager; // get the information of attacker
@@ -47,7 +53,9 @@ public class SkillObject_Shard : SkillObject_Base
     }
 
     // method to set up shard for shard dashing
-    public void SetupShard(Skill_Shard shardManager, float detonationTime, bool canMove, float shardSpeed)
+    // target param used by domain expansion for moving shard toward enemies, default is null
+    public void SetupShard(Skill_Shard shardManager, float detonationTime, bool canMove, float shardSpeed,
+        Transform target = null)
     {
         this.shardManager = shardManager; // get the information of attacker
 
@@ -58,7 +66,7 @@ public class SkillObject_Shard : SkillObject_Base
 
         // if current skill can move shard after dashing
         if (canMove)
-            MoveTowardClosestTarget(detonationTime);
+            MoveTowardClosestTarget(detonationTime, target);
     }
 
     public void Explode()

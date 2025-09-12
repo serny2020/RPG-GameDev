@@ -27,9 +27,12 @@ public class SkillObject_SwordSpin : SkillObject_Sword
     private void HandleAttack()
     {
         attackTimer -= Time.deltaTime;
+
+        // perform damage if passed the cooldown time of current spin is ready
         if (attackTimer < 0)
         {
             DamageEnemiesInRadius(transform, 1);
+            // reset cooldown for next attack
             attackTimer = 1 / attacksPerSecond; // jump to next frame to balance out damage 
         }
     }

@@ -173,6 +173,8 @@ public class Skill_SwordThrow : Skill_Base
         // sword throw is determined by throwing force and gravity, which are set up via method below
         // first param used to get gravity, second one is for throwing force 
         currentSword.SetupSword(this, GetThrowPower()); // actual method throwing sword
+        // set cooldown
+        SetSkillOnCooldown();
     }
 
     // method set up initial throwing force 

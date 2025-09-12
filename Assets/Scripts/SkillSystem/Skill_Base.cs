@@ -35,6 +35,8 @@ public class Skill_Base : MonoBehaviour
         upgradeType = upgrade.upgradeType; // update sub-type
         cooldown = upgrade.cooldown; // update cooldown 
         damageScaleData = upgrade.damageScaleData; // get damage factors 
+        ResetCooldown(); // reset cooldown in the root here
+        // to avoid conflict since domain expansion shared cooldown variable with other skills (shard's cooldown) 
     }
 
     // used by base skill to help switch different upgrade
@@ -76,8 +78,10 @@ public class Skill_Base : MonoBehaviour
         lastTimeUsed = lastTimeUsed + cooldownReduction;
     }
 
+    // used to reset cooldown
+    // since domain expansion used shard and there might be a conflict 
     public void ResetCooldown()
     {
-        lastTimeUsed = Time.time;
+        lastTimeUsed = Time.time - cooldown;
     }
 }

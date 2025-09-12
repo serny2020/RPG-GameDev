@@ -15,8 +15,7 @@ public class SkillObject_TimeEcho : SkillObject_Base
     private Entity_StatusHandler statusHandler;
 
     public int maxAttacks { get; private set; } // number of combo attacks
-    
-    
+
 
     public void SetupEcho(Skill_TimeEcho echoManager)
     {
@@ -24,12 +23,13 @@ public class SkillObject_TimeEcho : SkillObject_Base
         // assign damage related properties 
         playerStats = echoManager.player.stats;
         damageScaleData = echoManager.damageScaleData;
-        maxAttacks = echoManager.GetMaxAttacks();
+        maxAttacks =
+            echoManager.GetMaxAttacks(); // decide single or multiple attacks, automated by SkillObject_AnimationTrigger events
         playerTransform = echoManager.transform.root; // get player location for healing wisp
         playerHealth = echoManager.player.health;
         skillManager = echoManager.skillManager;
         statusHandler = echoManager.player.statusHandler;
-        
+
 
         Invoke(nameof(HandleDeath), echoManager.GetTimeEchoDuration()); // end of shadow
         FlipToTarget(); // change shadow direction
@@ -46,62 +46,58 @@ public class SkillObject_TimeEcho : SkillObject_Base
     private void Update()
     {
         if (shouldMoveToPlayer)
+        {
             HandleWispMovement();
+        }
         else
         {
             anim.SetFloat("yVelocity", rb.linearVelocity.y);
             StopHorizontalMovement();
-            
         }
-        
     }
-    
+
     // method plays shadow cloud vfx and destroy the shadow
     public void HandleDeath()
     {
-        Instantiate(onDeathVfx, transform.position, Quaternion.identity); // display shadow cloud vfx
+        Instantiate(onDeathVfx, transform.position, Quaternion.identity); // display smoke cloud vfx
 
         // if any of the wisp skill is upgraded, turn shadow to wisp
         if (echoManager.ShouldBeWisp())
-        {
             TurnIntoWisp();
-        }
         else
-        {
             Destroy(gameObject); // destroy the shadow
-        }
     }
 
     // method moving wisp to player and restore the health
     private void HandleWispMovement()
     {
         // moving wisp toward player
-        transform.position = Vector2.MoveTowards(transform.position, playerTransform.position, wispMoveSpeed * Time.deltaTime);
+        transform.position =
+            Vector2.MoveTowards(transform.position, playerTransform.position, wispMoveSpeed * Time.deltaTime);
 
         if (Vector2.Distance(transform.position, playerTransform.position) < .5f)
         {
             HandlePlayerTouch(); // restore health, reduce skill cooldowns, reset elemental effects
             Destroy(gameObject); // distroy instance of wisp
         }
-
     }
-    
+
     // method to restore player health for healing wisp
     private void HandlePlayerTouch()
     {
         // restore health if corresponding skill is upgraded
-        float healAmount = echoHealth.lastDamageTaken * echoManager.GetPercentOfDamageHealed();
+        var healAmount = echoHealth.lastDamageTaken * echoManager.GetPercentOfDamageHealed();
         playerHealth.IncreaseHealth(healAmount);
-        
+
         // restore cooldown for all skills
-        float amountInSeconds = echoManager.GetCooldownReduceInSeconds();
+        var amountInSeconds = echoManager.GetCooldownReduceInSeconds();
         skillManager.ReduceAllSkillCooldownBy(amountInSeconds);
-        
+
         // remove all element effects
         if (echoManager.CanRemoveNegativeEffects())
             statusHandler.RemoveAllNegativeEffects();
     }
-    
+
 
     // method to turn shadow to wisp
     private void TurnIntoWisp()
@@ -112,6 +108,7 @@ public class SkillObject_TimeEcho : SkillObject_Base
         rb.simulated =
             false; // Turn off rigidbody simulation when the shadow turns into a wisp, allowing the wisp to move through objects.
     }
+
     // stop horizontal movement if object is standing on the ground to prevent sliding 
     private void StopHorizontalMovement()
     {
@@ -119,7 +116,7 @@ public class SkillObject_TimeEcho : SkillObject_Base
         if (hit.collider != null)
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
     }
-    
+
     // method of creating duplicate on the opposite side by chance 
     // if event of attackTrigger is invoked in the animation (enemy is attacked)
     public void PerformAttack()
@@ -146,6 +143,4 @@ public class SkillObject_TimeEcho : SkillObject_Base
         if (target.position.x < transform.position.x)
             transform.Rotate(0, 180, 0); // flip shadow direction when it changes to the other side of enemy
     }
-
-
 }

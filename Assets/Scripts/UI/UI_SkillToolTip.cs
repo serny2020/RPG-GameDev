@@ -8,6 +8,7 @@ public class UI_SkillToolTip : UI_ToolTip
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI skillDescription;
     [SerializeField] private TextMeshProUGUI skillRequirements;
+    [SerializeField] private TextMeshProUGUI skillCooldown;
 
 
     [Space] [SerializeField] private string metConditionHex; // hex code for color that meet requirement
@@ -43,6 +44,7 @@ public class UI_SkillToolTip : UI_ToolTip
         if (show == false) return;
         skillName.text = node.skillData.displayName;
         skillDescription.text = node.skillData.description;
+        skillCooldown.text = "Cooldown: " + node.skillData.upgradeData.cooldown + " s.";
 
         var skillLockedText = $"<color={importantInfoHex}>{lockedSkillText}</color>";
         var requirements = node.isLocked

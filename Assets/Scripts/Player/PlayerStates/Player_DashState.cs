@@ -22,6 +22,8 @@ public class Player_DashState : PlayerState
         stateTimer = player.dashDuration; // initial dash time
         originalGravityScale = rb.gravityScale; // store the gravity data before dashing
         rb.gravityScale = 0; // eliminate gravity effect on y velocity while dashing
+
+        player.health.SetCanTakeDamage(false); // can't be damage while in dash mode
     }
 
     public override void Update()
@@ -45,6 +47,7 @@ public class Player_DashState : PlayerState
         skillManager.dash.OnEndEffect(); // reset upgrade on current skill
         player.SetVelocity(0, 0);
         rb.gravityScale = originalGravityScale; // reset to the gravity before dashing
+        player.health.SetCanTakeDamage(true); // back to normal when dash ends
     }
 
     // if wall is detected while dashing
