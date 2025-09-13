@@ -1,0 +1,12 @@
+using UnityEngine;
+
+// centralized item data manager from ScriptableObject data container
+// ScriptableObject is asset file that holds data 
+// when working with OnValidate, it can help manage data in unity inspector 
+[CreateAssetMenu(menuName = "RPG Setup/Item Data/Material item", fileName = "Material data - ")]
+public class Item_DataSO : ScriptableObject
+{
+    public string itemName;
+    public Sprite itemIcon;
+    public ItemType itemType;
+}
