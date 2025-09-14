@@ -6,6 +6,15 @@ public class Object_ItemPickup : MonoBehaviour
 
     [SerializeField] private Item_DataSO itemData;
 
+    private Inventory_Item itemToAdd; // class holding data for each inventory item
+    private Inventory_Base inventory; // data structure to hold inventory items 
+
+    private void Awake()
+    {
+        itemToAdd = new Inventory_Item(
+            itemData); // store data in the class, later on can be passed to player when pick up
+    }
+
     // OnValidate is an editor-time helper method that keeps the GameObject state in sync with Inspector values.
     // It runs whenever any Inspector value changes in Editor mode (before Play mode).
     // Editor mode and Play mode are two operational modes inside the same Unity process.
@@ -26,7 +35,11 @@ public class Object_ItemPickup : MonoBehaviour
     // what to do when player collide with this item
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log("Player picked up item - " + itemData.itemName);
-        Destroy(gameObject);
+        inventory = collision.GetComponent<Inventory_Base>(); // get the object of inventory item for pick-up
+        if (inventory != null && inventory.CanAddItem())
+        {
+            inventory.AddItem(itemToAdd); // add inventory class with data to player's list
+            Destroy(gameObject);
+        }
     }
 }
