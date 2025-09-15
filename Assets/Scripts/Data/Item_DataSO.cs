@@ -9,4 +9,5 @@ public class Item_DataSO : ScriptableObject
     public string itemName;
     public Sprite itemIcon;
     public ItemType itemType;
+    public int maxStackSize = 1; // stack similar items 
 }
