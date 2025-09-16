@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class Entity_Stats : MonoBehaviour
 {
-    public Stat_SetupSO defaultStatSetup; // Scriptable object for easy game property value set up
-    public Stat_ResourceGroup resources; // health regen related 
     public Stat_OffenseGroup offense;
     public Stat_DefenseGroup defense;
+    public Stat_SetupSO defaultStatSetup; // Scriptable object for easy game property value set up
+    public Stat_ResourceGroup resources; // health regen related 
 
     public Stat_MajorGroup major;
     // public ElementType elementType; // element related stats

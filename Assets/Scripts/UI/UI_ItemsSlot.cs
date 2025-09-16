@@ -1,17 +1,36 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // place holder class inside ui inventory list 
 // logic of different rendering depending on the item picked up 
-public class UI_ItemsSlot : MonoBehaviour
+public class UI_ItemsSlot : MonoBehaviour, IPointerDownHandler
 {
     public Inventory_Item itemInSlot { get; private set; }
+    protected Inventory_Player inventory;
 
     [Header("UI Slot Setup")] [SerializeField]
     private Image itemIcon;
 
     [SerializeField] private TextMeshProUGUI itemStackSize;
+
+    protected virtual void Awake()
+    {
+        // find any object by type is a costly operator by searching the entire scene 
+        inventory = FindAnyObjectByType<Inventory_Player>(); // get player inventory used to apply modifier
+    }
+
+    // when icon is trigger by mouse from inventory ui
+    // transfer item from player list to equip list and
+    // application modification to player, remove it from inventory ui
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (itemInSlot == null)
+            return;
+
+        inventory.TryEquipItem(itemInSlot);
+    }
 
     public void UpdateSlot(Inventory_Item item)
     {
@@ -32,6 +51,7 @@ public class UI_ItemsSlot : MonoBehaviour
         itemIcon.color = color;
         itemIcon.sprite = itemInSlot.itemData.itemIcon; // rendering picked up item icon 
 
-        itemStackSize.text = item.stackSize > 1 ? item.stackSize.ToString(): ""; // indicate number of same items in this slot
+        itemStackSize.text =
+            item.stackSize > 1 ? item.stackSize.ToString() : ""; // indicate number of same items in this slot
     }
 }

@@ -11,7 +11,7 @@ public class UI_Inventory : MonoBehaviour
     {
         uiItemsSlots = GetComponentsInChildren<UI_ItemsSlot>();
         inventory = FindFirstObjectByType<Inventory_Base>();
-        inventory.OnInventoryChanged += UpdateInventorySlots; // resigter evnets on listener 
+        inventory.OnInventoryChange += UpdateInventorySlots; // resigter evnets on listener 
 
         UpdateInventorySlots(); // initial inventory list, all place holder image icons are set to transparent  
     }

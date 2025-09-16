@@ -6,13 +6,11 @@ public class Stat_OffenseGroup
     public Stat attackSpeed;
 
     // physical defense
+    public Stat damage;
+    public Stat critPower;
     public Stat armorReduction;
     public Stat critChance;
 
-    public Stat critPower;
-
-
-    public Stat damage;
 
     // Elemental resistance
     public Stat fireDamage;

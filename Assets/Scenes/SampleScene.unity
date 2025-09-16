@@ -3396,7 +3396,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -5.8, y: 4.1}
+  m_AnchoredPosition: {x: -5.8, y: 4.100006}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 1, y: 0}
 --- !u!114 &306710770
@@ -8673,7 +8673,7 @@ GameObject:
   - component: {fileID: 833162740}
   - component: {fileID: 833162739}
   m_Layer: 9
-  m_Name: Object_ItemPickup - Animal leather
+  m_Name: Object_ItemPickup - Wooden sword
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8737,7 +8737,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 411c9ce2518b2442bad33baa558f0ce3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemData: {fileID: 11400000, guid: 53d4d2804d52e4a78ae31870ff2be1c2, type: 2}
+  itemData: {fileID: 11400000, guid: 7e471988b8aad4c4c8f07634a1dc0898, type: 2}
 --- !u!212 &833162741
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -8782,7 +8782,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -676011521, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
+  m_Sprite: {fileID: -2048434906, guid: 7ae0115109b4a6f42a4f7ad59397d09b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -8802,7 +8802,7 @@ Transform:
   m_GameObject: {fileID: 833162738}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.46603, y: -2.3899424, z: -0.028218817}
+  m_LocalPosition: {x: -20.22, y: -2.65, z: -0.028218817}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9102,9 +9102,9 @@ GameObject:
   - component: {fileID: 863680436}
   - component: {fileID: 863680437}
   - component: {fileID: 863680439}
-  - component: {fileID: 863680438}
   - component: {fileID: 863680440}
   - component: {fileID: 863680442}
+  - component: {fileID: 863680438}
   m_Layer: 8
   m_Name: Player
   m_TagString: Untagged
@@ -9302,29 +9302,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 203f9f4ea6c87413f9a9bed07e3a1697, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  defaultStatSetup: {fileID: 11400000, guid: b8ae36d0d76014184a2816089d5c5d71, type: 2}
-  resources:
-    maxHealth:
-      baseValue: 1000
-      modifiers: []
-    healthRegen:
-      baseValue: 0
-      modifiers: []
   offense:
     attackSpeed:
       baseValue: 1
+      modifiers: []
+    damage:
+      baseValue: 10
+      modifiers: []
+    critPower:
+      baseValue: 0
       modifiers: []
     armorReduction:
       baseValue: 0
       modifiers: []
     critChance:
       baseValue: 0
-      modifiers: []
-    critPower:
-      baseValue: 0
-      modifiers: []
-    damage:
-      baseValue: 10
       modifiers: []
     fireDamage:
       baseValue: 0
@@ -9349,6 +9341,14 @@ MonoBehaviour:
       baseValue: 0
       modifiers: []
     lightningRes:
+      baseValue: 0
+      modifiers: []
+  defaultStatSetup: {fileID: 11400000, guid: b8ae36d0d76014184a2816089d5c5d71, type: 2}
+  resources:
+    maxHealth:
+      baseValue: 1000
+      modifiers: []
+    healthRegen:
       baseValue: 0
       modifiers: []
   major:
@@ -9422,11 +9422,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 863680426}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93e04de9eec9141e0915f97d34b49811, type: 3}
+  m_Script: {fileID: 11500000, guid: b90d18ad4d48f4241b198b44cb4c2606, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   maxInventorySize: 10
   itemList: []
+  equipList:
+  - slotType: 1
+    equipedItem:
+      itemData: {fileID: 0}
+      stackSize: 0
 --- !u!1 &866050572
 GameObject:
   m_ObjectHideFlags: 0
@@ -22302,10 +22307,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1768454877}
-  - {fileID: 1160432083}
-  - {fileID: 448919277}
   - {fileID: 1288543697}
   - {fileID: 788235646}
+  - {fileID: 1160432083}
+  - {fileID: 448919277}
   - {fileID: 1554612770}
   - {fileID: 1615785821}
   m_Father: {fileID: 1080144211}
