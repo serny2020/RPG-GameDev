@@ -21,23 +21,54 @@ public class Inventory_Base : MonoBehaviour
         return itemList.Count < maxInventorySize;
     }
 
-    // method add to list
+    // method return the category for stacking 
+    public Inventory_Item FindStackable(Inventory_Item itemToAdd)
+    {
+        // find all matching categories
+        var stackableItems = itemList.FindAll(item => item.itemData == itemToAdd.itemData);
+
+        // return the first qualified category for stacking
+        foreach (var stackableItem in stackableItems)
+            if (stackableItem.CanAddStack())
+                return stackableItem;
+
+        return null;
+    }
+
+    // method improve on AddItem below, for repeatable stack items 
+    // by finding all stackable items and pick the first available one to stack
     public void AddItem(Inventory_Item itemToAdd)
     {
-        var itemInInventory = FindItem(itemToAdd.itemData); //find category 
+        var itemInInventory = FindStackable(itemToAdd); // find all the matching category and get the first valid one
 
-        if (itemInInventory != null && itemInInventory.CanAddStack())
-            itemInInventory.AddStack(); // add to same category stack
+        // stack items
+        if (itemInInventory != null)
+            itemInInventory.AddStack();
         else
-            itemList.Add(itemToAdd); // add to player inventory list
-        OnInventoryChange?.Invoke(); // notify and update ui inventory list
+            // create new category if no matching found
+            itemList.Add(itemToAdd);
+
+        // update ui
+        OnInventoryChange?.Invoke();
     }
+
+    // method add to list
+    // public void AddItem(Inventory_Item itemToAdd)
+    // {
+    //     var itemInInventory = FindItem(itemToAdd.itemData); //find category 
+    //
+    //     if (itemInInventory != null && itemInInventory.CanAddStack())
+    //         itemInInventory.AddStack(); // add to same category stack
+    //     else
+    //         itemList.Add(itemToAdd); // add to player inventory list
+    //     OnInventoryChange?.Invoke(); // notify and update ui inventory list
+    // }
 
     // method to find similar items to stack
     // brute force list of inventory_item object, tried to find if the object referring is the same object 
     public Inventory_Item FindItem(Item_DataSO itemData)
     {
-        // equality comparision if checking they are the same object (exactly same object)
+        // equality comparision checking if they are the same object (exactly same object)
         return itemList.Find(item => item.itemData == itemData);
     }
 

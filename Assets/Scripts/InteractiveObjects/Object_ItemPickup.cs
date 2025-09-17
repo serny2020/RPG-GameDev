@@ -33,10 +33,26 @@ public class Object_ItemPickup : MonoBehaviour
     }
 
     // what to do when player collide with this item
+    // private void OnTriggerEnter2D(Collider2D collision)
+    // {
+    //     inventory = collision.GetComponent<Inventory_Base>(); // get the object of inventory item for pick-up
+    //     if (inventory != null && inventory.CanAddItem())
+    //     {
+    //         inventory.AddItem(itemToAdd); // add inventory class with data to player's list
+    //         Destroy(gameObject);
+    //     }
+    // }
+
+    // method improve on the one above to stack objects 
     private void OnTriggerEnter2D(Collider2D collision)
     {
         inventory = collision.GetComponent<Inventory_Base>(); // get the object of inventory item for pick-up
-        if (inventory != null && inventory.CanAddItem())
+
+        // if space not reaching limit, or it can stack on same category 
+        var canAddItem = inventory.CanAddItem() || inventory.FindStackable(itemToAdd) != null;
+
+        // if (inventory != null && inventory.CanAddItem())
+        if (canAddItem)
         {
             inventory.AddItem(itemToAdd); // add inventory class with data to player's list
             Destroy(gameObject);
