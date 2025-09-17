@@ -4,6 +4,7 @@ using UnityEngine;
 [Serializable]
 public class Inventory_Item
 {
+    private string itemId;
     public Item_DataSO itemData;
     public int stackSize = 1;
 
@@ -13,6 +14,11 @@ public class Inventory_Item
     {
         this.itemData = itemData; // class constructor holds the data
         modifiers = EquipmentData()?.modifiers; // get modifier, ready to get equipped by player
+
+        itemId = itemData.itemName + " - " +
+                 Guid.NewGuid(); // assign item append with unique item id to distinguish if name is same
+        // for trinket modifier, since there are two, if name collide, code without id will remove twice the modifier value for single click in ui
+        // since RemoveModifier calls RemoveAll
     }
 
     // method to add modifiers to corresponding player properties 
@@ -21,7 +27,7 @@ public class Inventory_Item
         foreach (var mod in modifiers)
         {
             var statToModify = playerStats.GetStatByType(mod.statType);
-            statToModify.AddModifier(mod.value, itemData.itemName);
+            statToModify.AddModifier(mod.value, itemId);
         }
     }
 
@@ -31,7 +37,7 @@ public class Inventory_Item
         foreach (var mod in modifiers)
         {
             var statToModify = playerStats.GetStatByType(mod.statType);
-            statToModify.RemoveModifier(itemData.itemName); // add to player's modifier list
+            statToModify.RemoveModifier(itemId); // add to player's modifier list
         }
     }
 

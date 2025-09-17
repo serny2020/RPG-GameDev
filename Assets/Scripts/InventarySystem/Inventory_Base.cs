@@ -7,7 +7,9 @@ public class Inventory_Base : MonoBehaviour
 {
     public event Action OnInventoryChange; // listener for any pick up events (UpdateInventorySlots)
     public int maxInventorySize = 10; // max capacity
-    public List<Inventory_Item> itemList = new(); // cach inventory item in memory, this can be rendered in either player inventory or equipment
+
+    public List<Inventory_Item>
+        itemList = new(); // cached inventory item in memory, this can be rendered in either player inventory or equipment
 
     protected virtual void Awake()
     {

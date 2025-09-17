@@ -16,12 +16,12 @@ public class Inventory_Player : Inventory_Base
     // method to apply modifier and transfer item from inventory list (player list) to equip list 
     public void TryEquipItem(Inventory_Item item)
     {
-        var inventoryItem = FindItem(item.itemData); // find item from player list of inventory 
+        var inventoryItem = FindItem(item.itemData); // find item from cached player list in memory
         var matchingSlots =
             equipList.FindAll(slot =>
                 slot.slotType == item.itemData.itemType); // find corresponding item from equip list
 
-        // if there is a matching category from player list to equip list, 
+        // if there is a matching category from player list to equip list, and empty spot
         // move it from player list to equip list and apply modifer
         foreach (var slot in matchingSlots)
             if (slot.HasItem() == false)
@@ -30,12 +30,13 @@ public class Inventory_Player : Inventory_Base
                 return;
             }
 
-        // STEP 2: No empty slots ? Replace first one
-        // var slotToReplace = matchingSlots[0];
-        // var itemToUneqip = slotToReplace.equipedItem;
+        // If no empty spot, Replace first one in equip list
+        var slotToReplace = matchingSlots[0]; // replace first one in equipped list 
+        var itemToUneqip = slotToReplace.equippedItem;
 
-        // UnequipItem(itemToUneqip,slotToReplace != null);
-        // EquipItem(inventoryItem, slotToReplace);
+        // swap the first one currently equipped with the one clicked in inventory
+        EquipItem(inventoryItem, slotToReplace);
+        UnequipItem(itemToUneqip);
     }
 
     // method to add modifier and remove it from inventory 
@@ -45,11 +46,34 @@ public class Inventory_Player : Inventory_Base
     {
         // float savaedHealthPercent = player.health.GetHealthPercent();
 
-        slot.equipedItem = itemToEquip; // assign equip item with data from player list
-        slot.equipedItem.AddModifiers(playerStats); // apply modifier to player stats
+        slot.equippedItem = itemToEquip; // assign equip item with data from player list
+        slot.equippedItem.AddModifiers(playerStats); // apply modifier to player stats
         // slot.equipedItem.AddItemEffect(player);
 
         // player.health.SetHealthToPercent(savaedHealthPercent);
         RemoveItem(itemToEquip);
+    }
+
+    // method to unequip by removing item from equip list and add back to inventory list
+    public void UnequipItem(Inventory_Item itemToUnequip)
+    {
+        if (CanAddItem() == false)
+        {
+            Debug.Log("No space!");
+            return;
+        }
+
+        // try to find item to remove in cached equip list 
+        foreach (var slot in equipList)
+            if (slot.equippedItem == itemToUnequip)
+            {
+                slot.equippedItem =
+                    null; // remove current equipped item from equip list, object reference is set to null but still exist in list
+                break; // item is found, exit for loop
+            }
+
+        itemToUnequip
+            .RemoveModifiers(playerStats); // reset player properties to the state before adding item modifier 
+        AddItem(itemToUnequip); // add back to item list
     }
 }

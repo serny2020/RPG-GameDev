@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 // place holder class inside ui inventory list 
 // logic of different rendering depending on the item picked up 
-public class UI_ItemsSlot : MonoBehaviour, IPointerDownHandler
+public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
 {
     public Inventory_Item itemInSlot { get; private set; }
     protected Inventory_Player inventory;
@@ -24,12 +24,12 @@ public class UI_ItemsSlot : MonoBehaviour, IPointerDownHandler
     // when icon is trigger by mouse from inventory ui
     // transfer item from player list to equip list and
     // application modification to player, remove it from inventory ui
-    public void OnPointerDown(PointerEventData eventData)
+    public virtual void OnPointerDown(PointerEventData eventData)
     {
         if (itemInSlot == null)
             return;
 
-        inventory.TryEquipItem(itemInSlot);
+        inventory.TryEquipItem(itemInSlot); // find matching type in equip list and move from inventory list 
     }
 
     public void UpdateSlot(Inventory_Item item)
@@ -37,7 +37,7 @@ public class UI_ItemsSlot : MonoBehaviour, IPointerDownHandler
         itemInSlot = item;
 
         // when noting is picked up
-        // set place holder transparent
+        // set place-holder transparent
         if (itemInSlot == null)
         {
             itemStackSize.text = ""; // number count is 0

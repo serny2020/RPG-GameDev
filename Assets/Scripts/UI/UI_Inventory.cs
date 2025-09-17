@@ -2,33 +2,70 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // class with logic of rendering ui inventory list
+// this is the root class of ui inventory slot and ui equipment slot
 public class UI_Inventory : MonoBehaviour
 {
-    private UI_ItemsSlot[] uiItemsSlots;
-    private Inventory_Base inventory;
+    private UI_ItemSlot[] uiItemSlots;
+    private UI_EquipSlot[] uiEquipSlots;
+    private Inventory_Player inventory; // used for equip list 
+
+    // set reference to inventory list and equipment list from children component
+    [SerializeField] private Transform uiItemSlotParent;
+    [SerializeField] private Transform uiEquipSlotParent;
 
     private void Awake()
     {
-        uiItemsSlots = GetComponentsInChildren<UI_ItemsSlot>();
-        inventory = FindFirstObjectByType<Inventory_Base>();
-        inventory.OnInventoryChange += UpdateInventorySlots; // resigter evnets on listener 
+        uiItemSlots = uiItemSlotParent.GetComponentsInChildren<UI_ItemSlot>();
+        uiEquipSlots = uiEquipSlotParent.GetComponentsInChildren<UI_EquipSlot>();
 
-        UpdateInventorySlots(); // initial inventory list, all place holder image icons are set to transparent  
+        uiItemSlots = GetComponentsInChildren<UI_ItemSlot>();
+        inventory =
+            FindFirstObjectByType<Inventory_Player>(); // used to get cached list from player, to keep it consistent
+                                                       // used FindFirstObjectByType instead of FindAnyObjectByType to
+                                                       // ensure unity returns the same one on current run
+        // inventory.OnInventoryChange += UpdateInventorySlots; // register events on listener 
+        // UpdateInventorySlots(); // initial inventory list, all place-holder image icons are set to transparent  
+        inventory.OnInventoryChange += UpdateUI; // update both inventory and equipment ui
+        UpdateUI();
     }
 
-    // method with logic of rendering when player pick up something 
+    // method to update inventory and equip ui
+    private void UpdateUI()
+    {
+        UpdateInventorySlots();
+        UpdateEquipmentSlots();
+    }
+
+    // method with render inventory ui from itemList in memory
     private void UpdateInventorySlots()
     {
-        var itemList = inventory.itemList; // get player inventory list
+        var itemList = inventory.itemList; // get player inventory list (from inventory base class)
 
         // render items from player list to ui inventory list 
-        for (var i = 0; i < uiItemsSlots.Length; i++)
+        for (var i = 0; i < uiItemSlots.Length; i++)
             if (i < itemList.Count)
                 // new thing picked up, rendering data from player inventory to ui inventory list
-                uiItemsSlots[i].UpdateSlot(itemList[i]);
+                uiItemSlots[i].UpdateSlot(itemList[i]);
             else
                 // inventory list reaches its capacity
                 // nothing is added 
-                uiItemsSlots[i].UpdateSlot(null);
+                uiItemSlots[i].UpdateSlot(null);
+    }
+
+    // method to render equipment ui from equipList in memory
+    private void UpdateEquipmentSlots()
+    {
+        var playerEquipList = inventory.equipList; // get equip list (from inventory player derived from inventory base)
+
+        for (var i = 0; i < uiEquipSlots.Length; i++)
+        {
+            var playerEquipSlot = playerEquipList[i];
+
+            // check if there is a spot 
+            if (playerEquipSlot.HasItem() == false)
+                uiEquipSlots[i].UpdateSlot(null);
+            else
+                uiEquipSlots[i].UpdateSlot(playerEquipSlot.equippedItem);
+        }
     }
 }
