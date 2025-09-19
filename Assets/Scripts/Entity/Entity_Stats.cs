@@ -40,32 +40,55 @@ public class Entity_Stats : MonoBehaviour
     // scale factor used to indicate the percentage of current physical damage compared to other damages, default is 1
     public float GetPhysicalDamage(out bool isCrit, float scaleFactor = 1)
     {
-        var baseDamage = offense.damage.GetValue();
-        var bonusDamage = major.strength.GetValue();
-        var totalBaseDamage = baseDamage + bonusDamage;
+        // var baseDamage = offense.damage.GetValue();
+        // var bonusDamage = major.strength.GetValue();
+        // var totalBaseDamage = baseDamage + bonusDamage;
+        var baseDamage = GetBaseDamage(); // factor out the calculation of multiplier to the method below
 
-        var baseCritChance = offense.critChance.GetValue();
-        var bonusCritChance = major.agility.GetValue() * .3f; // Bonus crit chance from Agility: +0.3% per AGI
-        var critChance = baseCritChance + bonusCritChance;
+        // var baseCritChance = offense.critChance.GetValue();
+        // var bonusCritChance = major.agility.GetValue() * .3f; // Bonus crit chance from Agility: +0.3% per AGI
+        // var critChance = baseCritChance + bonusCritChance;
+        var critChance = GetCritChance();
 
-        var baseCritPower = offense.critPower.GetValue();
-        var bonusCritPower = major.strength.GetValue() * .5f; // Bonus crit power from Strength: +0.5% per STR
-        var critPower =
-            (baseCritPower + bonusCritPower) /
-            100; // Total crit power as multiplier (e.g. 150 / 100 = 1.5f - multiplier)
+        // var baseCritPower = offense.critPower.GetValue();
+        // var bonusCritPower = major.strength.GetValue() * .5f; // Bonus crit power from Strength: +0.5% per STR
+        // var critPower =
+        //     (baseCritPower + bonusCritPower) /
+        //     100; // Total crit power as multiplier (e.g. 150 / 100 = 1.5f - multiplier)
+        var critPower = GetCritPower();
 
         isCrit = Random.Range(0, 100) < critChance; // one of the returning value showing if is critical hit
-        var finalDamage = isCrit ? totalBaseDamage * critPower : totalBaseDamage;
+        // var finalDamage = isCrit ? totalBaseDamage * critPower : totalBaseDamage;
+        var finalDamage = isCrit ? baseDamage * critPower : baseDamage;
 
         return finalDamage * scaleFactor;
+    }
+
+    // Bonus damage from Strength: +1 per STR
+    public float GetBaseDamage()
+    {
+        return offense.damage.GetValue() + major.strength.GetValue();
+    }
+
+    //  Bonus crit chance from Agility: +0.3% per AGI 
+    public float GetCritChance()
+    {
+        return offense.critChance.GetValue() + major.agility.GetValue() * .3f;
+    }
+
+    // Bonus crit chance from Strength: +0.5% per STR 
+    public float GetCritPower()
+    {
+        return offense.critPower.GetValue() + major.strength.GetValue() * .5f;
     }
 
     // return the armor protection and considering the all protection factors 
     public float GetArmorMitigation(float armorReduction)
     {
-        var baseArmor = defense.armor.GetValue();
-        var bonusArmor = major.vitality.GetValue(); // Bonus armor from Vitality: +1 per VIT
-        var totalArmor = baseArmor + bonusArmor;
+        // var baseArmor = defense.armor.GetValue();
+        // var bonusArmor = major.vitality.GetValue(); // Bonus armor from Vitality: +1 per VIT
+        // var totalArmor = baseArmor + bonusArmor;
+        var totalArmor = GetBaseArmor(); // refactor all calculation above to a method, easier for accessing outside
 
         var reductionMultiplier = Mathf.Clamp01(1 - armorReduction); // clamp the reduction value to 0 and 1
 
@@ -77,6 +100,12 @@ public class Entity_Stats : MonoBehaviour
         var finalMitigation = Mathf.Clamp(mitigation, 0, mitigationCap);
 
         return finalMitigation;
+    }
+
+    // Bonus armor from Vitality: +1 per VIT 
+    public float GetBaseArmor()
+    {
+        return defense.armor.GetValue() + major.vitality.GetValue();
     }
 
     // armor reduction from particular type of attacks 
