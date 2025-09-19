@@ -4,6 +4,7 @@ using UnityEngine;
 public class UI : MonoBehaviour
 {
     public UI_SkillToolTip skillToolTip;
+    public UI_ItemToolTip itemToolTip;
 
     // variable used to toggle skill tree
     public UI_SkillTree skillTree;
@@ -11,6 +12,7 @@ public class UI : MonoBehaviour
 
     private void Awake()
     {
+        itemToolTip = GetComponentInChildren<UI_ItemToolTip>(); // for displaying item tool tip
         skillToolTip =
             GetComponentInChildren<UI_SkillToolTip>(); // used in tree node for calling corresponding location related methods
         skillTree = GetComponentInChildren<UI_SkillTree>(true); // getComponent works even skill tree is disabled 

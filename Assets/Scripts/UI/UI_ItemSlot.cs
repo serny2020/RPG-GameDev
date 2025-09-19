@@ -5,10 +5,12 @@ using UnityEngine.UI;
 
 // place holder class inside ui inventory list 
 // logic of different rendering depending on the item picked up 
-public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
+public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public Inventory_Item itemInSlot { get; private set; }
     protected Inventory_Player inventory;
+    protected UI ui; // for calling show item tool tip method
+    protected RectTransform rect; // get the relative position of icon in inventory ui to show tool tip
 
     [Header("UI Slot Setup")] [SerializeField]
     private Image itemIcon;
@@ -17,6 +19,8 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
 
     protected virtual void Awake()
     {
+        ui = GetComponentInParent<UI>(); // used to call method to show item tooltip 
+        rect = GetComponent<RectTransform>(); // rendering item tool tips beside icon
         // find any object by type is a costly operator by searching the entire scene 
         inventory = FindAnyObjectByType<Inventory_Player>(); // get player inventory used to apply modifier
     }
@@ -26,10 +30,15 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
     // application modification to player, remove it from inventory ui
     public virtual void OnPointerDown(PointerEventData eventData)
     {
-        if (itemInSlot == null)
+        // return if current slot is empty or is of type material 
+        if (itemInSlot == null || itemInSlot.itemData.itemType == ItemType.Material)
             return;
 
         inventory.TryEquipItem(itemInSlot); // find matching type in equip list and move from inventory list 
+
+        // disable displaying item tool tip when item added to equip list (mouse click)
+        if (itemInSlot == null)
+            ui.itemToolTip.ShowToolTip(false, null);
     }
 
     public void UpdateSlot(Inventory_Item item)
@@ -53,5 +62,20 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler
 
         itemStackSize.text =
             item.stackSize > 1 ? item.stackSize.ToString() : ""; // indicate number of same items in this slot
+    }
+
+    // show tool tips when hover over item in inventory 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        // if nothing in inventory list, return 
+        if (itemInSlot == null)
+            return;
+        ui.itemToolTip.ShowToolTip(true, rect, itemInSlot);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        // move tool tips away when mouse exit border of icon
+        ui.itemToolTip.ShowToolTip(false, null);
     }
 }
