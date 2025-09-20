@@ -1,11 +1,12 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 // class for displaying player stats in character ui
 // able to update any value if modifier is equipped, value display is the final total after modifiers 
-public class UI_StatSlot : MonoBehaviour
+public class UI_StatSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private Entity_Stats playerStats;
+    private Player_Stats playerStats;
     private RectTransform rect;
     private UI ui; // for displaying tool tips 
 
@@ -26,7 +27,18 @@ public class UI_StatSlot : MonoBehaviour
     {
         ui = GetComponentInParent<UI>();
         rect = GetComponent<RectTransform>(); // for displaying tool tips 
-        playerStats = FindFirstObjectByType<Entity_Stats>(); // get player stats to show any update from modifiers
+        playerStats = FindFirstObjectByType<Player_Stats >(); // get player stats to show any update from modifiers
+    }
+    
+    // show stats tool tip if mouse enter detected 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        ui.statToolTip.ShowToolTip(true, rect, statSlotType);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        ui.statToolTip.ShowToolTip(false, null);
     }
 
     // method to fill in values for player character ui according to the types from player stats
@@ -167,4 +179,6 @@ public class UI_StatSlot : MonoBehaviour
             default: return "Unknown Stat";
         }
     }
+
+
 }

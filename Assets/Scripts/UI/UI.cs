@@ -8,6 +8,9 @@ public class UI : MonoBehaviour
 
     // variable used to toggle skill tree
     public UI_SkillTree skillTree;
+    
+    // used to display stat tooltip
+    public UI_StatToolTip statToolTip;
     private bool skillTreeEnable;
 
     private void Awake()
@@ -16,6 +19,7 @@ public class UI : MonoBehaviour
         skillToolTip =
             GetComponentInChildren<UI_SkillToolTip>(); // used in tree node for calling corresponding location related methods
         skillTree = GetComponentInChildren<UI_SkillTree>(true); // getComponent works even skill tree is disabled 
+        statToolTip = GetComponentInChildren<UI_StatToolTip>();
     }
 
     public void ToggleSkillTreeUI()
