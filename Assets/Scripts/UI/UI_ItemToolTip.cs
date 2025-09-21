@@ -26,9 +26,9 @@ public class UI_ItemToolTip : UI_ToolTip
         if (item.itemData.itemType == ItemType.Material)
             return "Used for crafting.";
 
-
-        // if (item.itemData.itemType == ItemType.Consumable)
-        //     return item.itemData.itemEffect.effectDescription;
+        // for showing consumable type item
+        if (item.itemData.itemType == ItemType.Consumable)
+            return item.itemData.itemEffect.effectDescription;
 
 
         var sb = new StringBuilder();
@@ -40,7 +40,8 @@ public class UI_ItemToolTip : UI_ToolTip
             // var modType = mod.statType.ToString();
             // var modValue = mod.value.ToString();
             var modType = GetStatNameByType(mod.statType); // stat name
-            var modValue = IsPercentageStat(mod.statType) ? mod.value.ToString() + "%" : mod.value.ToString(); // stat value 
+            var modValue =
+                IsPercentageStat(mod.statType) ? mod.value.ToString() + "%" : mod.value.ToString(); // stat value 
             sb.AppendLine("+ " + modValue + " " + modType);
         }
 

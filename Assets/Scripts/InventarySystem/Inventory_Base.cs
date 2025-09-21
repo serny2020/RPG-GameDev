@@ -75,7 +75,29 @@ public class Inventory_Base : MonoBehaviour
     // remove item when applied modifier to player
     public void RemoveItem(Inventory_Item itemToRemove)
     {
-        itemList.Remove(itemToRemove); // remove from player list
+        // itemList.Remove(FindItem(itemToRemove
+        // .itemData)); // FindItem gives the first item in the list, not the item clicked, use method to remove item instead 
+        itemList.Remove(itemToRemove); // remove from player list, directly on the clicked one
         OnInventoryChange?.Invoke(); // remove from inventory ui, notify listener to update rendering 
+    }
+
+    // method to apply effect to player from consumable item
+    public void TryUseItem(Inventory_Item itemToUse)
+    {
+        var consumable = itemList.Find(item => item == itemToUse);
+
+        if (consumable == null)
+            return;
+
+        consumable.itemEffect.ExecuteEffect(); // apply effect to player
+
+        // reduce amount of consumable item
+        if (consumable.stackSize > 1)
+            consumable.RemoveStack();
+        else
+            RemoveItem(consumable);
+
+        // update inventory ui
+        OnInventoryChange?.Invoke();
     }
 }

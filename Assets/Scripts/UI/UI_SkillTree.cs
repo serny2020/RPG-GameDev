@@ -4,10 +4,7 @@ public class UI_SkillTree : MonoBehaviour
 {
     [SerializeField] private int skillPoints;
     [SerializeField] private UI_TreeConnectHandler[] parentNodes;
-    public Player_SkillManager skillManager {
-        get;
-        private set;
-    }
+    public Player_SkillManager skillManager { get; private set; }
 
     private void Awake()
     {
@@ -51,7 +48,7 @@ public class UI_SkillTree : MonoBehaviour
     }
 
     [ContextMenu("Reset Skill Tree")]
-    public void ResetSkills()
+    public void RefundAllSkills()
     {
         // iterate all children under the current root (flattened list of children nodes)
         // and call refound to add back points

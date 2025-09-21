@@ -1,5 +1,6 @@
 using UnityEngine;
 
+// class acts like a container for all the data 
 // centralized item data manager from ScriptableObject data container
 // ScriptableObject is asset file that holds data 
 // when working with OnValidate, it can help manage data in unity inspector 
@@ -10,4 +11,5 @@ public class Item_DataSO : ScriptableObject
     public Sprite itemIcon;
     public ItemType itemType;
     public int maxStackSize = 1; // stack similar items 
+    [Header("Item effect")] public ItemEffect_DataSO itemEffect; // object defining item behavior
 }

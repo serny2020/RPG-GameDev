@@ -34,7 +34,18 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
         if (itemInSlot == null || itemInSlot.itemData.itemType == ItemType.Material)
             return;
 
-        inventory.TryEquipItem(itemInSlot); // find matching type in equip list and move from inventory list 
+        // apply changes based of item type
+        if (itemInSlot.itemData.itemType == ItemType.Consumable)
+        {
+            if (itemInSlot.itemEffect.CanBeUsed() == false)
+                return;
+
+            inventory.TryUseItem(itemInSlot); // apply changes to player if is consumable item
+        }
+        else
+        {
+            inventory.TryEquipItem(itemInSlot); // find matching type in equip list and move from inventory list 
+        }
 
         // disable displaying item tool tip when item added to equip list (mouse click)
         if (itemInSlot == null)

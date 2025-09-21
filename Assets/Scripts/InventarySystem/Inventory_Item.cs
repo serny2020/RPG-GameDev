@@ -9,9 +9,11 @@ public class Inventory_Item
     public int stackSize = 1;
 
     public ItemModifier[] modifiers { get; private set; }
+    public ItemEffect_DataSO itemEffect;
 
     public Inventory_Item(Item_DataSO itemData)
     {
+        itemEffect = itemData.itemEffect; // used for consumable item effect
         this.itemData = itemData; // class constructor holds the data
         modifiers = EquipmentData()?.modifiers; // get modifier, ready to get equipped by player
 

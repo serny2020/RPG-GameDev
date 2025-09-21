@@ -174,6 +174,10 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     // reset node color and add back skillpoints
     public void Refound()
     {
+        // refund points only if the item is locked 
+        // used for consumable item reset points 
+        if (isUnlocked == false || skillData.unlockedByDefault)
+            return;
         // reset node as unvisited 
         isUnlocked = false;
         isLocked = false;
