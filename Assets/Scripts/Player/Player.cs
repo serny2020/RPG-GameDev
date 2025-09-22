@@ -99,6 +99,8 @@ public class Player : Entity
         input.Player.Mouse.performed += ctx => mousePosition = ctx.ReadValue<Vector2>();
         // invoke time echo of creating shadow of player
         input.Player.Spell.performed += ctx => skillManager.timeEcho.TryUseSkill();
+        // toggle inventory ui
+        input.Player.ToggleInventoryUI.performed += ctx => ui.ToggleInventoryUI();
     }
 
     private void OnDisable()

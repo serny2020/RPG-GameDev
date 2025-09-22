@@ -12,6 +12,6 @@ public class ItemEffectRefundAllSkills : ItemEffect_DataSO
         var ui = FindFirstObjectByType<UI>(); // since skill tree might be inactive, use ui instead (always active)
         // alternative use FindObjectsInactive.Include
         // UI_SkillTree skillTree = FindFirstObjectByType<UI_SkillTree>(FindObjectsInactive.Include);
-        ui.skillTree.RefundAllSkills();
+        ui.skillTreeUI.RefundAllSkills();
     }
 }

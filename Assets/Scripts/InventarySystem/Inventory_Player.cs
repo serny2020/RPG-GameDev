@@ -4,13 +4,15 @@ using UnityEngine;
 // class represent the equipped state of inventory for player
 public class Inventory_Player : Inventory_Base
 {
-    private Entity_Stats playerStats;
+    // private Entity_Stats playerStats;
+    private Player player; // used to get stats and health
     public List<Inventory_EquipmentSlot> equipList;
 
     protected override void Awake()
     {
         base.Awake();
-        playerStats = GetComponent<Entity_Stats>(); // get player stats for modifier
+        // playerStats = GetComponent<Entity_Stats>(); // get player stats for modifier
+        player = GetComponent<Player>(); // get player stats for modifier
     }
 
     // method to apply modifier and transfer item from inventory list (player list) to equip list 
@@ -44,13 +46,14 @@ public class Inventory_Player : Inventory_Base
     // this method assume item from player list and equip list have matching categories 
     private void EquipItem(Inventory_Item itemToEquip, Inventory_EquipmentSlot slot)
     {
-        // float savaedHealthPercent = player.health.GetHealthPercent();
+        var savaedHealthPercent = player.health.GetHealthPercent(); // used to preserve previous health percent
 
         slot.equippedItem = itemToEquip; // assign equip item with data from player list
-        slot.equippedItem.AddModifiers(playerStats); // apply modifier to player stats
+        // slot.equippedItem.AddModifiers(playerStats); // apply modifier to player stats
+        slot.equippedItem.AddModifiers(player.stats); // apply modifier to player stats
         // slot.equipedItem.AddItemEffect(player);
 
-        // player.health.SetHealthToPercent(savaedHealthPercent);
+        player.health.SetHealthToPercent(savaedHealthPercent); // keeps same percent even equip item increasing health
         RemoveItem(itemToEquip);
     }
 
@@ -63,6 +66,8 @@ public class Inventory_Player : Inventory_Base
             return;
         }
 
+        var savedHealthPercent = player.health.GetHealthPercent();
+
         // try to find item to remove in cached equip list 
         foreach (var slot in equipList)
             if (slot.equippedItem == itemToUnequip)
@@ -73,7 +78,10 @@ public class Inventory_Player : Inventory_Base
             }
 
         itemToUnequip
-            .RemoveModifiers(playerStats); // reset player properties to the state before adding item modifier 
+            // .RemoveModifiers(playerStats); // reset player properties to the state before adding item modifier 
+            .RemoveModifiers(player.stats); // reset player properties to the state before adding item modifier 
+
+        player.health.SetHealthToPercent(savedHealthPercent); // preserve health percent even if item reduce max health
         AddItem(itemToUnequip); // add back to item list
     }
 }

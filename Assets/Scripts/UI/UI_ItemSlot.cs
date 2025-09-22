@@ -15,7 +15,7 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
     [Header("UI Slot Setup")] [SerializeField]
     private Image itemIcon;
 
-    [SerializeField] private TextMeshProUGUI itemStackSize;
+    [SerializeField] private TextMeshProUGUI itemStackSize; // subscript shows number of items in the same slot
 
     protected virtual void Awake()
     {
@@ -38,6 +38,8 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
         if (itemInSlot.itemData.itemType == ItemType.Consumable)
         {
             if (itemInSlot.itemEffect.CanBeUsed() == false)
+                // for buff to avoid use more than once in a row
+                // other consumable items' CanBeUsed default to be true
                 return;
 
             inventory.TryUseItem(itemInSlot); // apply changes to player if is consumable item

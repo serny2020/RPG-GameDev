@@ -100,4 +100,10 @@ public class Inventory_Base : MonoBehaviour
         // update inventory ui
         OnInventoryChange?.Invoke();
     }
+
+    // method to update all ui subscribed (inventory, equip, character stat) 
+    public void TriggerUpdateUI()
+    {
+        OnInventoryChange?.Invoke();
+    }
 }

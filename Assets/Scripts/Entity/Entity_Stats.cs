@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class Entity_Stats : MonoBehaviour
 {
@@ -9,6 +11,10 @@ public class Entity_Stats : MonoBehaviour
 
     public Stat_MajorGroup major;
     // public ElementType elementType; // element related stats
+
+    protected virtual void Awake()
+    {
+    }
 
     public AttackData GetAttackData(DamageScaleData scaleData)
     {

@@ -3,31 +3,52 @@ using UnityEngine;
 // attached to parent of all UIs for sharing tool tip info and tree node location
 public class UI : MonoBehaviour
 {
-    public UI_SkillToolTip skillToolTip;
-    public UI_ItemToolTip itemToolTip;
+    public UI_SkillToolTip skillToolTip { get; private set; }
+    public UI_ItemToolTip itemToolTip { get; private set; }
 
     // variable used to toggle skill tree
-    public UI_SkillTree skillTree;
-    
+    public UI_SkillTree skillTreeUI { get; private set; }
+    public UI_Inventory inventoryUI { get; private set; }
+
     // used to display stat tooltip
-    public UI_StatToolTip statToolTip;
-    private bool skillTreeEnable;
+    public UI_StatToolTip statToolTip { get; private set; }
+    private bool skillTreeEnabled;
+    private bool inventoryEnabled;
 
     private void Awake()
     {
         itemToolTip = GetComponentInChildren<UI_ItemToolTip>(); // for displaying item tool tip
         skillToolTip =
             GetComponentInChildren<UI_SkillToolTip>(); // used in tree node for calling corresponding location related methods
-        skillTree = GetComponentInChildren<UI_SkillTree>(true); // getComponent works even skill tree is disabled 
+        skillTreeUI = GetComponentInChildren<UI_SkillTree>(true); // getComponent works even skill tree is disabled 
         statToolTip = GetComponentInChildren<UI_StatToolTip>();
+
+        skillTreeUI = GetComponentInChildren<UI_SkillTree>(true);
+        inventoryUI = GetComponentInChildren<UI_Inventory>(true);
+
+
+        skillTreeEnabled =
+            skillTreeUI.gameObject
+                .activeSelf; // store condition of whether ui is enabled/disabled in the scene when starts,
+        // avoiding double click to disable if ui is enabled already
+
+        inventoryEnabled = inventoryUI.gameObject.activeSelf;
     }
 
     public void ToggleSkillTreeUI()
     {
         // toggle skill tree
-        skillTreeEnable = !skillTreeEnable;
-        skillTree.gameObject.SetActive(skillTreeEnable);
+        skillTreeEnabled = !skillTreeEnabled;
+        skillTreeUI.gameObject.SetActive(skillTreeEnabled);
         // disable tool tip, when skill tree is toggle off and mouse is still stay on the tool tip
         skillToolTip.ShowToolTip(false, null);
+    }
+
+    public void ToggleInventoryUI()
+    {
+        inventoryEnabled = !inventoryEnabled;
+        inventoryUI.gameObject.SetActive(inventoryEnabled);
+        statToolTip.ShowToolTip(false, null);
+        itemToolTip.ShowToolTip(false, null);
     }
 }
