@@ -67,4 +67,16 @@ public class Inventory_Item
     {
         stackSize--;
     }
+
+    // method to subscribe player to trigger event on player for special item effect
+    public void AddItemEffect(Player player)
+    {
+        itemEffect?.Subscribe(player);
+    }
+
+    // method to unsubscribe item for free up memory (scriptable object stores reference, so clean up is safe)
+    public void RemoveItemEffect()
+    {
+        itemEffect?.Unsubscribe();
+    }
 }

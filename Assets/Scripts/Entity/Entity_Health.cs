@@ -1,8 +1,12 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 public class Entity_Health : MonoBehaviour, IDamageable
 {
+    public event Action OnTakingDamage; // for special item creating effect on attacker 
+
     // [SerializeField] protected float maxHp = 100;
     [SerializeField] protected float currentHealth; // used to calculate the threshold of heavy damage
     public bool isDead { get; private set; }
@@ -102,6 +106,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
         ReduceHealth(physicalDamageTaken + elementalDamageTaken);
         // Debug.Log("Elemental Damage taken: " + elementalDamageTaken + " - element: " + element);
         lastDamageTaken = physicalDamageTaken + elementalDamageTaken; // for healing wisp
+
+        OnTakingDamage?.Invoke(); // effect on attackers (trigger event)
 
         return true;
     }

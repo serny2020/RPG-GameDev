@@ -51,7 +51,7 @@ public class Inventory_Player : Inventory_Base
         slot.equippedItem = itemToEquip; // assign equip item with data from player list
         // slot.equippedItem.AddModifiers(playerStats); // apply modifier to player stats
         slot.equippedItem.AddModifiers(player.stats); // apply modifier to player stats
-        // slot.equipedItem.AddItemEffect(player);
+        slot.equippedItem.AddItemEffect(player); // apply special effect item (event object represent the trigger)
 
         player.health.SetHealthToPercent(savaedHealthPercent); // keeps same percent even equip item increasing health
         RemoveItem(itemToEquip);
@@ -80,6 +80,7 @@ public class Inventory_Player : Inventory_Base
         itemToUnequip
             // .RemoveModifiers(playerStats); // reset player properties to the state before adding item modifier 
             .RemoveModifiers(player.stats); // reset player properties to the state before adding item modifier 
+        itemToUnequip.RemoveItemEffect(); // unsubscribe special effect item
 
         player.health.SetHealthToPercent(savedHealthPercent); // preserve health percent even if item reduce max health
         AddItem(itemToUnequip); // add back to item list

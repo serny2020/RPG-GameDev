@@ -1,7 +1,9 @@
+using System;
 using UnityEngine;
 
 public class Entity_Combat : MonoBehaviour
 {
+    public event Action<float> OnDoingPhysicalDamage; // float for accessing value from event
     public Collider2D[] targetColliders; // dynamic list to store attacked targets
 
     [Header("Target detection")] [SerializeField]
@@ -76,11 +78,14 @@ public class Entity_Combat : MonoBehaviour
                 statusHandler?.ApplyStatusEffect(element, attackData.effectData);
 
             if (targetGotHit)
+            {
+                OnDoingPhysicalDamage?.Invoke(physDamage); // invoke events
                 // vfx.UpdateOnHitColor(element);
                 // play vfx only when target got hit, added chance of evasion
                 // vfx.CreateOnHitVFX(target.transform, isCrit, element); // display on hit vfx effect
                 vfx.CreateOnHitVFX(target.transform, attackData.isCrit,
                     element); // display on hit vfx effect, show different color on element type
+            }
 
             // Debug.Log("Attacking " + target.name);
             // var targetHealth = target.GetComponent<Entity_Health>();

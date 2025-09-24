@@ -4,7 +4,9 @@ using UnityEngine;
 public class ItemEffect_DataSO : ScriptableObject
 {
     [TextArea] public string effectDescription;
-    protected Player player;
+
+    protected Player
+        player; // get player stat for special item (used by ice blast checking player health and health on damage to regen
 
     public virtual bool CanBeUsed()
     {

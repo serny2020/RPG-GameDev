@@ -9,6 +9,12 @@ public class Player_VFX : Entity_VFX
     [SerializeField] private GameObject imageEchoPrefab;
     private Coroutine imageEchoCo;
 
+    // used for ice blast vfx effect
+    public void CreateEffectOf(GameObject effect, Transform target)
+    {
+        Instantiate(effect, target.position, Quaternion.identity);
+    }
+
     private IEnumerator imageEchoEffectCo(float duration)
     {
         float timeTracker = 0;

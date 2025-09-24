@@ -1,3 +1,7 @@
+using System;
+
+// class with value set up for elemental effects 
+[Serializable]
 public class ElementalEffectData
 {
     public float burnDamage;
