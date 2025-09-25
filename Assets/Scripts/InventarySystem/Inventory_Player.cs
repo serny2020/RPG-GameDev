@@ -37,8 +37,14 @@ public class Inventory_Player : Inventory_Base
         var itemToUneqip = slotToReplace.equippedItem;
 
         // swap the first one currently equipped with the one clicked in inventory
-        EquipItem(inventoryItem, slotToReplace);
-        UnequipItem(itemToUneqip);
+        // unequip operation must before equip to avoid null ptr for swapping two unique effect item
+        // since two unique effect item refer to same scriptable object which set same player reference to null twice
+        // inside each unequip operation 
+        // consecutive reference assignment of same player object won't cause error but consecutive set to null without
+        // any reassignment in between can cause problem
+        // slotToReplace != null means current operation is trying to swap
+        UnequipItem(itemToUneqip, slotToReplace != null); // unequip the currently equipped of same type
+        EquipItem(inventoryItem, slotToReplace); // add new one of same type 
     }
 
     // method to add modifier and remove it from inventory 
@@ -58,9 +64,13 @@ public class Inventory_Player : Inventory_Base
     }
 
     // method to unequip by removing item from equip list and add back to inventory list
-    public void UnequipItem(Inventory_Item itemToUnequip)
+    // replacingItem is for preventing null ptr error if same unique effect item swap causing null ptr error
+    // since unique effect item refer to same scriptable object, and we set player to null for each unequip operation 
+    public void UnequipItem(Inventory_Item itemToUnequip, bool replacingItem = false)
     {
-        if (CanAddItem() == false)
+        // bypass this if swapping
+        // otherwise, inventory is full, can't add it
+        if (CanAddItem() == false && replacingItem == false)
         {
             Debug.Log("No space!");
             return;
