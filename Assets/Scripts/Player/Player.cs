@@ -103,6 +103,8 @@ public class Player : Entity
         input.Player.Spell.performed += ctx => skillManager.timeEcho.TryUseSkill();
         // toggle inventory ui
         input.Player.ToggleInventoryUI.performed += ctx => ui.ToggleInventoryUI();
+        // toggle merchant ui
+        input.Player.Interact.performed += ctx => TryInteract();
     }
 
     private void OnDisable()
@@ -119,9 +121,35 @@ public class Player : Entity
         transform.position = position;
     }
 
-    /*
-     * End of new input system setup
-     */
+    // method find the closed merchant and toggle ui
+    private void TryInteract()
+    {
+        Transform closest = null;
+        var closestDistance = Mathf.Infinity;
+
+        // collect all merchants within the range
+        var objectsAround = Physics2D.OverlapCircleAll(transform.position, 1f);
+
+        // find the closest interactive object to player 
+        foreach (var target in objectsAround)
+        {
+            var interactable = target.GetComponent<IInteractable>();
+            if (interactable == null) continue;
+
+            var distance = Vector2.Distance(transform.position, target.transform.position);
+
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closest = target.transform;
+            }
+        }
+
+        if (closest == null)
+            return;
+
+        closest.GetComponent<IInteractable>().Interact(); // interact with the closest object 
+    }
 
 
     // code handling combo attacks
