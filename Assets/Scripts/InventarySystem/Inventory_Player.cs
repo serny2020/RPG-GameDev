@@ -70,7 +70,7 @@ public class Inventory_Player : Inventory_Base
     {
         // bypass this if swapping
         // otherwise, inventory is full, can't add it
-        if (CanAddItem() == false && replacingItem == false)
+        if (CanAddItem(itemToUnequip) == false && replacingItem == false)
         {
             Debug.Log("No space!");
             return;

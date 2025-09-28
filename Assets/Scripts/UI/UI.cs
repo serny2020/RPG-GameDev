@@ -14,6 +14,9 @@ public class UI : MonoBehaviour
     public UI_StatToolTip statToolTip { get; private set; }
     private bool skillTreeEnabled;
     private bool inventoryEnabled;
+    
+    // for updating storage ui 
+    public UI_Storage storageUI { get; private set; }
 
     private void Awake()
     {
@@ -25,6 +28,7 @@ public class UI : MonoBehaviour
 
         skillTreeUI = GetComponentInChildren<UI_SkillTree>(true);
         inventoryUI = GetComponentInChildren<UI_Inventory>(true);
+        storageUI = GetComponentInChildren<UI_Storage>(true);
 
 
         skillTreeEnabled =

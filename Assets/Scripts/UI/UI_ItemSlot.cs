@@ -54,6 +54,7 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
             ui.itemToolTip.ShowToolTip(false, null);
     }
 
+    // method to update the slot ui
     public void UpdateSlot(Inventory_Item item)
     {
         itemInSlot = item;

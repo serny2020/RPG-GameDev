@@ -49,10 +49,11 @@ public class Object_ItemPickup : MonoBehaviour
         inventory = collision.GetComponent<Inventory_Base>(); // get the object of inventory item for pick-up
 
         // if space not reaching limit, or it can stack on same category 
-        var canAddItem = inventory.CanAddItem() || inventory.FindStackable(itemToAdd) != null;
+        // var canAddItem = inventory.CanAddItem() || inventory.FindStackable(itemToAdd) != null;
 
         // if (inventory != null && inventory.CanAddItem())
-        if (canAddItem)
+        // if (canAddItem)
+        if (inventory.CanAddItem(itemToAdd))
         {
             inventory.AddItem(itemToAdd); // add inventory class with data to player's list
             Destroy(gameObject);

@@ -16,9 +16,17 @@ public class Inventory_Base : MonoBehaviour
     }
 
     // check if reach the capacity
-    public bool CanAddItem()
+    // public bool CanAddItem()
+    // {
+    //     return itemList.Count < maxInventorySize;
+    // }
+    
+    // combining condition check from Object_itemPickup with the stackable check of current class
+    // now this check can be used in both player and storage (on collision or mouse click)
+    public bool CanAddItem(Inventory_Item itemToAdd)
     {
-        return itemList.Count < maxInventorySize;
+        bool hasStackable = FindStackable(itemToAdd) != null; // condition check from object_itemPickup
+        return hasStackable || itemList.Count < maxInventorySize;
     }
 
     // method return the category for stacking 
