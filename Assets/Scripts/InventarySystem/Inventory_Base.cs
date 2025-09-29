@@ -20,12 +20,12 @@ public class Inventory_Base : MonoBehaviour
     // {
     //     return itemList.Count < maxInventorySize;
     // }
-    
+
     // combining condition check from Object_itemPickup with the stackable check of current class
     // now this check can be used in both player and storage (on collision or mouse click)
     public bool CanAddItem(Inventory_Item itemToAdd)
     {
-        bool hasStackable = FindStackable(itemToAdd) != null; // condition check from object_itemPickup
+        var hasStackable = FindStackable(itemToAdd) != null; // condition check from object_itemPickup
         return hasStackable || itemList.Count < maxInventorySize;
     }
 
@@ -81,12 +81,27 @@ public class Inventory_Base : MonoBehaviour
     }
 
     // remove item when applied modifier to player
-    public void RemoveItem(Inventory_Item itemToRemove)
+    // public void RemoveItem(Inventory_Item itemToRemove)
+    // {
+    //     // itemList.Remove(FindItem(itemToRemove
+    //     // .itemData)); // FindItem gives the first item in the list, not the item clicked, use method to remove item instead 
+    //     itemList.Remove(itemToRemove); // remove from player list, directly on the clicked one
+    //     OnInventoryChange?.Invoke(); // remove from inventory ui, notify listener to update rendering 
+    // }
+
+    // improvement on previous method to remove individual item from stack
+    public void RemoveOneItem(Inventory_Item itemToRemove)
     {
-        // itemList.Remove(FindItem(itemToRemove
-        // .itemData)); // FindItem gives the first item in the list, not the item clicked, use method to remove item instead 
-        itemList.Remove(itemToRemove); // remove from player list, directly on the clicked one
-        OnInventoryChange?.Invoke(); // remove from inventory ui, notify listener to update rendering 
+        var itemInInventory = itemList.Find(item => item == itemToRemove);
+
+        // remove one item from stack if stack size is greater than 1
+        if (itemInInventory.stackSize > 1)
+            itemInInventory.RemoveStack();
+        else
+            itemList.Remove(itemToRemove);
+
+
+        OnInventoryChange?.Invoke();
     }
 
     // method to apply effect to player from consumable item
@@ -103,7 +118,8 @@ public class Inventory_Base : MonoBehaviour
         if (consumable.stackSize > 1)
             consumable.RemoveStack();
         else
-            RemoveItem(consumable);
+            // RemoveItem(consumable);
+            RemoveOneItem(consumable);
 
         // update inventory ui
         OnInventoryChange?.Invoke();

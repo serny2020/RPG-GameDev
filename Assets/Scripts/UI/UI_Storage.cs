@@ -8,8 +8,8 @@ public class UI_Storage : MonoBehaviour
     private Inventory_Storage storage; // reference to storage 
 
     [SerializeField] private UI_ItemSlotParent inventoryParent;
-    [SerializeField] private UI_ItemSlotParent storageParent;
-    // [SerializeField] private UI_ItemSlotParent materialStashParent;
+    [SerializeField] private UI_ItemSlotParent storageParent; // stashable storage ui
+    [SerializeField] private UI_ItemSlotParent materialStashParent; // stashable material ui
 
     // method to set up the storage data for each storage slot ui
     // and update the slot ui
@@ -44,7 +44,7 @@ public class UI_Storage : MonoBehaviour
 
         inventoryParent.UpdateSlots(inventory.itemList);
         storageParent.UpdateSlots(storage.itemList);
-        // materialStashParent.UpdateSlots(storage.materialStash);
+        materialStashParent.UpdateSlots(storage.materialStash); // update material stashable ui based on data in memory
     }
 
 }

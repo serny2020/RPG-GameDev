@@ -7,12 +7,14 @@ public class Inventory_Player : Inventory_Base
     // private Entity_Stats playerStats;
     private Player player; // used to get stats and health
     public List<Inventory_EquipmentSlot> equipList;
+    public Inventory_Storage storage { get; private set; } // used to access material list 
 
     protected override void Awake()
     {
         base.Awake();
         // playerStats = GetComponent<Entity_Stats>(); // get player stats for modifier
         player = GetComponent<Player>(); // get player stats for modifier
+        storage = FindFirstObjectByType<Inventory_Storage>();
     }
 
     // method to apply modifier and transfer item from inventory list (player list) to equip list 
@@ -60,7 +62,8 @@ public class Inventory_Player : Inventory_Base
         slot.equippedItem.AddItemEffect(player); // apply special effect item (event object represent the trigger)
 
         player.health.SetHealthToPercent(savaedHealthPercent); // keeps same percent even equip item increasing health
-        RemoveItem(itemToEquip);
+        // RemoveItem(itemToEquip);
+        RemoveOneItem(itemToEquip);
     }
 
     // method to unequip by removing item from equip list and add back to inventory list

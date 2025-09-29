@@ -14,7 +14,7 @@ public class UI : MonoBehaviour
     public UI_StatToolTip statToolTip { get; private set; }
     private bool skillTreeEnabled;
     private bool inventoryEnabled;
-    
+
     // for updating storage ui 
     public UI_Storage storageUI { get; private set; }
 
@@ -37,6 +37,14 @@ public class UI : MonoBehaviour
         // avoiding double click to disable if ui is enabled already
 
         inventoryEnabled = inventoryUI.gameObject.activeSelf;
+    }
+
+    // method to turn off all tooltips when player exit collider of blacksmith
+    public void SwitchOffAllTooltips()
+    {
+        itemToolTip.ShowToolTip(false, null);
+        skillToolTip.ShowToolTip(false, null);
+        statToolTip.ShowToolTip(false, null);
     }
 
     public void ToggleSkillTreeUI()
