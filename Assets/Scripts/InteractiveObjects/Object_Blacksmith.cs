@@ -1,5 +1,7 @@
 using UnityEngine;
 
+// class represent the blacksmith object
+// access to both storage and craft ui
 public class Object_Blacksmith : Object_NPC, IInteractable
 {
     private Animator anim;
@@ -19,7 +21,10 @@ public class Object_Blacksmith : Object_NPC, IInteractable
     {
         // update storage ui and its data in memory
         ui.storageUI.SetupStorageUI(storage);
-        ui.storageUI.gameObject.SetActive(true); // turn on and display the storage ui
+        ui.craftUI.SetupCraftUI(storage); // set up craft preview slot
+        ui.storageUI.gameObject
+            .SetActive(true); // turn on and display the storage ui, display storage when approach blacksmith
+        // ui.craftUI.gameObject.SetActive(true); // turn on craft ui, craft ui toggle on only when ui button pressed
     }
 
     protected override void OnTriggerEnter2D(Collider2D collision)
@@ -36,6 +41,6 @@ public class Object_Blacksmith : Object_NPC, IInteractable
         base.OnTriggerExit2D(collision);
         ui.SwitchOffAllTooltips(); // turn off tooltips
         ui.storageUI.gameObject.SetActive(false); // turn off and hide the storage inventory object
-        // ui.craftUI.gameObject.SetActive(false);
+        ui.craftUI.gameObject.SetActive(false); // turn off craft ui
     }
 }

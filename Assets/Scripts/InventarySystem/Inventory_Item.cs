@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using UnityEngine;
 
 [Serializable]
@@ -78,5 +79,96 @@ public class Inventory_Item
     public void RemoveItemEffect()
     {
         itemEffect?.Unsubscribe();
+    }
+
+
+    // refactored from UI_ItemTooTip
+    public string GetItemInfo()
+    {
+        if (itemData.itemType == ItemType.Material)
+            return "Used for crafting.";
+
+        // for showing consumable type item
+        if (itemData.itemType == ItemType.Consumable)
+            return itemData.itemEffect.effectDescription;
+
+
+        var sb = new StringBuilder();
+
+        sb.AppendLine("");
+
+        foreach (var mod in modifiers)
+        {
+            // var modType = mod.statType.ToString();
+            // var modValue = mod.value.ToString();
+            var modType = GetStatNameByType(mod.statType); // stat name
+            var modValue =
+                IsPercentageStat(mod.statType) ? mod.value.ToString() + "%" : mod.value.ToString(); // stat value 
+            sb.AppendLine("+ " + modValue + " " + modType);
+        }
+
+        // show tooltip for unique buff item
+        if (itemEffect != null)
+        {
+            sb.AppendLine("");
+            sb.AppendLine("Unique effect:");
+            sb.AppendLine(itemEffect.effectDescription);
+        }
+
+        sb.AppendLine("");
+        sb.AppendLine("");
+
+        return sb.ToString();
+    }
+
+    // convert type to stat name for ui tool tip displaying  
+    private string GetStatNameByType(StatType type)
+    {
+        switch (type)
+        {
+            case StatType.MaxHealth: return "Max Health";
+            case StatType.HealthRegen: return "Health Regeneration";
+            case StatType.Armor: return "Armor";
+            case StatType.Evasion: return "Evasion";
+
+            case StatType.Strength: return "Strength";
+            case StatType.Agility: return "Agility";
+            case StatType.Intelligence: return "Intelligence";
+            case StatType.Vitality: return "Vitality";
+
+            case StatType.AttackSpeed: return "Attack Speed";
+            case StatType.Damage: return "Damage";
+            case StatType.CritChance: return "Critical Chance";
+            case StatType.CritPower: return "Critical Power";
+            case StatType.ArmorReduction: return "Armor Reduction";
+
+            case StatType.FireDamage: return "Fire Damage";
+            case StatType.IceDamage: return "Ice Damage";
+            case StatType.LightningDamage: return "Lightning Damage";
+
+            case StatType.IceResistance: return "Ice Resistance";
+            case StatType.FireResistance: return "Fire Resistance";
+            case StatType.LightningResistance: return "Lightning Resistance";
+            default: return "Unknown Stat";
+        }
+    }
+
+    // method used for showing percentage for particular type
+    private bool IsPercentageStat(StatType type)
+    {
+        switch (type)
+        {
+            case StatType.CritChance:
+            case StatType.CritPower:
+            case StatType.ArmorReduction:
+            case StatType.IceResistance:
+            case StatType.FireResistance:
+            case StatType.LightningResistance:
+            case StatType.AttackSpeed:
+            case StatType.Evasion:
+                return true;
+            default:
+                return false;
+        }
     }
 }

@@ -18,6 +18,9 @@ public class UI : MonoBehaviour
     // for updating storage ui 
     public UI_Storage storageUI { get; private set; }
 
+    // for ui craft
+    public UI_Craft craftUI { get; private set; }
+
     private void Awake()
     {
         itemToolTip = GetComponentInChildren<UI_ItemToolTip>(); // for displaying item tool tip
@@ -26,9 +29,9 @@ public class UI : MonoBehaviour
         skillTreeUI = GetComponentInChildren<UI_SkillTree>(true); // getComponent works even skill tree is disabled 
         statToolTip = GetComponentInChildren<UI_StatToolTip>();
 
-        skillTreeUI = GetComponentInChildren<UI_SkillTree>(true);
-        inventoryUI = GetComponentInChildren<UI_Inventory>(true);
+        inventoryUI = GetComponentInChildren<UI_Inventory>(true); // for player equip and inventory 
         storageUI = GetComponentInChildren<UI_Storage>(true);
+        craftUI = GetComponentInChildren<UI_Craft>(true); // for craft ui 
 
 
         skillTreeEnabled =

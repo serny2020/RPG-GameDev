@@ -5,7 +5,9 @@ using UnityEngine;
 // responsible for moving item between player's inventory and storage 
 public class Inventory_Storage : Inventory_Base
 {
-    public List<Inventory_Item> materialStash; // used for storing material items in memory
+    public List<Inventory_Item>
+        materialStash; // used for storing material items in memory (each element in list means its stash stack of that item)
+
     public Inventory_Player playerInventory { get; private set; }
 
     // method to get the reference to player inventory 
@@ -93,5 +95,96 @@ public class Inventory_Storage : Inventory_Base
 
 
         TriggerUpdateUI();
+    }
+
+    // method to gather all items player currently have
+    // according to the recipe of crafting item
+    public int GetAvailableAmountOf(Item_DataSO requiredItem)
+    {
+        var amount = 0;
+
+        foreach (var item in playerInventory.itemList)
+            if (item.itemData == requiredItem)
+                amount = amount + item.stackSize;
+
+        foreach (var item in itemList)
+            if (item.itemData == requiredItem)
+                amount = amount + item.stackSize;
+
+        foreach (var item in materialStash)
+            if (item.itemData == requiredItem)
+                amount = amount + item.stackSize;
+
+        return amount;
+    }
+
+    private void ConsumeMaterials(Inventory_Item itemToCraft)
+    {
+        foreach (var requiredItem in itemToCraft.itemData.craftRecipe)
+        {
+            var amountToConsume = requiredItem.stackSize;
+
+            // try to consume current stash 
+            amountToConsume = amountToConsume - ConsumedMaterialsAmount(playerInventory.itemList, requiredItem);
+
+            if (amountToConsume > 0)
+                // move to next stash 
+                amountToConsume = amountToConsume - ConsumedMaterialsAmount(itemList, requiredItem);
+
+            if (amountToConsume > 0)
+                amountToConsume = amountToConsume - ConsumedMaterialsAmount(materialStash, requiredItem);
+        }
+    }
+
+    private int ConsumedMaterialsAmount(List<Inventory_Item> itemList, Inventory_Item neededItem)
+    {
+        var amountNeeded = neededItem.stackSize;
+        var consumedAmount = 0;
+
+        // brute force to find item need to be used to craft
+        foreach (var item in itemList)
+        {
+            if (item.itemData != neededItem.itemData)
+                continue;
+
+            // amount to remove is the min of current size of stack or required amount 
+            var removeAmount = Mathf.Min(item.stackSize, amountNeeded - consumedAmount);
+            item.stackSize = item.stackSize - removeAmount; // update item's stack counter
+            consumedAmount = consumedAmount + removeAmount; // increase amount to craft
+
+            // remove item if stack size is less than 0
+            if (item.stackSize <= 0)
+                itemList.Remove(item);
+
+            // already collect enough amount for current crafting, break loop
+            if (consumedAmount >= amountNeeded)
+                break;
+        }
+
+        return consumedAmount; // return amount consumed 
+    }
+
+    // check if there are enough material to craft
+    private bool HasEnoughMaterials(Inventory_Item itemToCraft)
+    {
+        // for each item in craft recipe, check if current amount is less than requirement 
+        foreach (var requiredMaterial in itemToCraft.itemData.craftRecipe)
+            if (GetAvailableAmountOf(requiredMaterial.itemData) < requiredMaterial.stackSize)
+                // not enough amount for requirement
+                return false;
+
+        return true;
+    }
+
+    public bool CanCraftItem(Inventory_Item itemToCraft)
+    {
+        return HasEnoughMaterials(itemToCraft) && playerInventory.CanAddItem(itemToCraft);
+    }
+
+    // method to update items used to craft
+    public void CraftItem(Inventory_Item itemToCraft)
+    {
+        ConsumeMaterials(itemToCraft);
+        playerInventory.AddItem(itemToCraft);
     }
 }

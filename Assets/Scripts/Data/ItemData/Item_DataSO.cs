@@ -12,4 +12,5 @@ public class Item_DataSO : ScriptableObject
     public ItemType itemType;
     public int maxStackSize = 1; // stack similar items 
     [Header("Item effect")] public ItemEffect_DataSO itemEffect; // object defining item behavior
+    [Header("Craft details")] public Inventory_Item[] craftRecipe; // craft item recipe details
 }

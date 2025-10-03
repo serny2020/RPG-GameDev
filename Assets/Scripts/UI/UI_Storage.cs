@@ -24,18 +24,18 @@ public class UI_Storage : MonoBehaviour
 
         // (2) update data 
         // get all storage slots from children
-        UI_StorageSlot[] storageSlots = GetComponentsInChildren<UI_StorageSlot>();
-        
+        var storageSlots = GetComponentsInChildren<UI_StorageSlot>();
+
         // set up all slot data
         foreach (var slot in storageSlots)
             slot.SetStorage(storage);
     }
 
-    // private void OnEnable()
-    // {
-    //     UpdateUI();
-    // }
-    
+    private void OnEnable()
+    {
+        UpdateUI(); // toggle storage ui
+    }
+
     // method to update both player inventory and storage slots ui based on data 
     private void UpdateUI()
     {
@@ -46,5 +46,4 @@ public class UI_Storage : MonoBehaviour
         storageParent.UpdateSlots(storage.itemList);
         materialStashParent.UpdateSlots(storage.materialStash); // update material stashable ui based on data in memory
     }
-
 }
