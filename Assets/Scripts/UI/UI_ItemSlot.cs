@@ -79,7 +79,7 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
     }
 
     // show tool tips when hover over item in inventory 
-    public void OnPointerEnter(PointerEventData eventData)
+    public virtual void OnPointerEnter(PointerEventData eventData)
     {
         // if nothing in inventory list, return 
         if (itemInSlot == null)

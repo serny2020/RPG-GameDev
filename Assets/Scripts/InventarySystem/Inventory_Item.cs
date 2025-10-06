@@ -12,6 +12,9 @@ public class Inventory_Item
     public ItemModifier[] modifiers { get; private set; }
     public ItemEffect_DataSO itemEffect;
 
+    public int buyPrice { get; private set; }
+    public float sellPrice { get; private set; }
+
     public Inventory_Item(Item_DataSO itemData)
     {
         itemEffect = itemData.itemEffect; // used for consumable item effect
@@ -22,6 +25,8 @@ public class Inventory_Item
                  Guid.NewGuid(); // assign item append with unique item id to distinguish if name is same
         // for trinket modifier, since there are two, if name collide, code without id will remove twice the modifier value for single click in ui
         // since RemoveModifier calls RemoveAll
+        buyPrice = itemData.itemPrice;
+        sellPrice = itemData.itemPrice * .35f; // sell price should be smaller than buy price
     }
 
     // method to add modifiers to corresponding player properties 
@@ -85,16 +90,26 @@ public class Inventory_Item
     // refactored from UI_ItemTooTip
     public string GetItemInfo()
     {
+        var sb = new StringBuilder();
         if (itemData.itemType == ItemType.Material)
-            return "Used for crafting.";
+        {
+            sb.AppendLine("");
+            sb.AppendLine("Used for crafting");
+            sb.AppendLine("");
+            sb.AppendLine("");
+            return sb.ToString();
+        }
 
         // for showing consumable type item
         if (itemData.itemType == ItemType.Consumable)
-            return itemData.itemEffect.effectDescription;
-
-
-        var sb = new StringBuilder();
-
+        {
+            sb.AppendLine("");
+            sb.AppendLine(itemEffect.effectDescription);
+            sb.AppendLine("");
+            sb.AppendLine("");
+            return sb.ToString();
+        }
+           
         sb.AppendLine("");
 
         foreach (var mod in modifiers)

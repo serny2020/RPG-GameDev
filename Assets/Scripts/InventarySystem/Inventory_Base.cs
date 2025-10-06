@@ -6,7 +6,7 @@ using UnityEngine;
 public class Inventory_Base : MonoBehaviour
 {
     public event Action OnInventoryChange; // listener for any pick up events (UpdateInventorySlots)
-    public int maxInventorySize = 10; // max capacity
+    public int maxInventorySize = 10; // max capacity (for merchant's list is set to 30)
 
     public List<Inventory_Item>
         itemList = new(); // cached inventory item in memory, this can be rendered in either player inventory or equipment

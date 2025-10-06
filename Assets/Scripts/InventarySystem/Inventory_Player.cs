@@ -4,6 +4,8 @@ using UnityEngine;
 // class represent the equipped state of inventory for player
 public class Inventory_Player : Inventory_Base
 {
+    public int gold = 10000; // money for trading 
+
     // private Entity_Stats playerStats;
     private Player player; // used to get stats and health
     public List<Inventory_EquipmentSlot> equipList;

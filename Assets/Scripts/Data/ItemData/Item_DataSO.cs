@@ -7,10 +7,22 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "RPG Setup/Item Data/Material item", fileName = "Material data - ")]
 public class Item_DataSO : ScriptableObject
 {
-    public string itemName;
+    [Header("Merchant details")] [Range(0, 10000)]
+    public int itemPrice = 100;
+
+    public int minStackSizeAtShop = 1;
+
+    public int maxStackSizeAtShop = 1; // max stack size in merchant's list
+
+
+    [Header("Craft details")] public Inventory_Item[] craftRecipe; // craft item recipe details
+
+
+    [Header("Item details")] public string itemName;
     public Sprite itemIcon;
     public ItemType itemType;
-    public int maxStackSize = 1; // stack similar items 
+    public int maxStackSize = 1; // stack similar items (stack size in player's inventory)
+
+
     [Header("Item effect")] public ItemEffect_DataSO itemEffect; // object defining item behavior
-    [Header("Craft details")] public Inventory_Item[] craftRecipe; // craft item recipe details
 }

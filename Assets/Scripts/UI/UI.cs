@@ -21,6 +21,9 @@ public class UI : MonoBehaviour
     // for ui craft
     public UI_Craft craftUI { get; private set; }
 
+    // merchant list
+    public UI_Merchant merchantUI { get; private set; }
+
     private void Awake()
     {
         itemToolTip = GetComponentInChildren<UI_ItemToolTip>(); // for displaying item tool tip
@@ -32,6 +35,7 @@ public class UI : MonoBehaviour
         inventoryUI = GetComponentInChildren<UI_Inventory>(true); // for player equip and inventory 
         storageUI = GetComponentInChildren<UI_Storage>(true);
         craftUI = GetComponentInChildren<UI_Craft>(true); // for craft ui 
+        merchantUI = GetComponentInChildren<UI_Merchant>(true); // for merchant
 
 
         skillTreeEnabled =

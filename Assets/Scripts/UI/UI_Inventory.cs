@@ -5,19 +5,20 @@ using UnityEngine;
 // this is the root class of ui inventory slot and ui equipment slot
 public class UI_Inventory : MonoBehaviour
 {
-    // private UI_ItemSlot[] uiItemSlots;
-    private UI_EquipSlot[] uiEquipSlots;
     private Inventory_Player inventory; // used for equip list 
 
     // set reference to inventory list and equipment list from children component
     // [SerializeField] private Transform uiItemSlotParent;
+    // private UI_ItemSlot[] uiItemSlots;
     [SerializeField] private UI_ItemSlotParent inventorySlotsParent;// attach reference from to parent script
-    [SerializeField] private Transform uiEquipSlotParent;
+    [SerializeField] private UI_EquipSlotParent uiEquipSlotParent; // refactor out the UpdateEquipmentSlots() to UI_EquipSlotParent
+    // private UI_EquipSlot[] uiEquipSlots;
+    // [SerializeField] private Transform uiEquipSlotParent;
 
     private void Awake()
     {
         // uiItemSlots = uiItemSlotParent.GetComponentsInChildren<UI_ItemSlot>();
-        uiEquipSlots = uiEquipSlotParent.GetComponentsInChildren<UI_EquipSlot>();
+        // uiEquipSlots = uiEquipSlotParent.GetComponentsInChildren<UI_EquipSlot>(); // refactored to UI_EquipSlotParent
 
         // uiItemSlots = GetComponentsInChildren<UI_ItemSlot>();
         inventory =
@@ -37,7 +38,8 @@ public class UI_Inventory : MonoBehaviour
         inventorySlotsParent.UpdateSlots(inventory.itemList); // refactored out method to inventory slots parent, 
         // since updateSlots will be used in storage (need to update both storage and player inventory component)
         // refactor to a paren class allowed for resued the code
-        UpdateEquipmentSlots();
+        // UpdateEquipmentSlots(); // refactor this method to UI_EquipSlotParent called below
+        uiEquipSlotParent.UpdateEquipmentSlots(inventory.equipList);
     }
 
     // method with render inventory ui from itemList in memory
@@ -57,19 +59,19 @@ public class UI_Inventory : MonoBehaviour
     // }
 
     // method to render equipment ui from equipList in memory
-    private void UpdateEquipmentSlots()
-    {
-        var playerEquipList = inventory.equipList; // get equip list (from inventory player derived from inventory base)
-
-        for (var i = 0; i < uiEquipSlots.Length; i++)
-        {
-            var playerEquipSlot = playerEquipList[i];
-
-            // check if there is a spot 
-            if (playerEquipSlot.HasItem() == false)
-                uiEquipSlots[i].UpdateSlot(null);
-            else
-                uiEquipSlots[i].UpdateSlot(playerEquipSlot.equippedItem);
-        }
-    }
+    // private void UpdateEquipmentSlots()
+    // {
+    //     var playerEquipList = inventory.equipList; // get equip list (from inventory player derived from inventory base)
+    //
+    //     for (var i = 0; i < uiEquipSlots.Length; i++)
+    //     {
+    //         var playerEquipSlot = playerEquipList[i];
+    //
+    //         // check if there is a spot 
+    //         if (playerEquipSlot.HasItem() == false)
+    //             uiEquipSlots[i].UpdateSlot(null);
+    //         else
+    //             uiEquipSlots[i].UpdateSlot(playerEquipSlot.equippedItem);
+    //     }
+    // }
 }
