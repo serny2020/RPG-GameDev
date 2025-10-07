@@ -7,16 +7,17 @@ public class UI_ItemToolTip : UI_ToolTip
     [SerializeField] private TextMeshProUGUI itemName;
     [SerializeField] private TextMeshProUGUI itemType;
     [SerializeField] private TextMeshProUGUI itemInfo;
-    
+
     [SerializeField] private TextMeshProUGUI itemPrice; // tooltip of item prices
-    [SerializeField] private Transform merchnatInfo; 
-    // [SerializeField] private Transform inventoryInfo;
+    [SerializeField] private Transform merchnatInfo;
+    [SerializeField] private Transform inventoryInfo;
 
     // this used to show inventory tool tips when mouse hover icon
     // overloaded method from UI_ToolTip, like in UI_SkillToolTip used for skill tree
     // itemToShow passing data to item tool tips to show info
     // buyPrice to show price in merchant shop 
-    public void ShowToolTip(bool show, RectTransform targetRect, Inventory_Item itemToShow, bool buyPrice = false,bool showMerchantInfo = false)
+    public void ShowToolTip(bool show, RectTransform targetRect, Inventory_Item itemToShow,
+        bool buyPrice = false, bool showMerchantInfo = false)
     {
         base.ShowToolTip(show, targetRect); // from UI_ToolTip for render location
 
@@ -24,15 +25,16 @@ public class UI_ItemToolTip : UI_ToolTip
         itemType.text = itemToShow.itemData.itemType.ToString();
         // itemInfo.text = GetItemInfo(itemToShow);
         itemInfo.text = itemToShow.GetItemInfo();
-        
+
         merchnatInfo.gameObject.SetActive(showMerchantInfo); // show merchant info
-        // inventoryInfo.gameObject.SetActive(!showMerchantInfo);
-        
+        inventoryInfo.gameObject
+            .SetActive(!showMerchantInfo); // show inventory info when ui character panel is open
+
         // show price
-        int price = buyPrice ? itemToShow.buyPrice : Mathf.FloorToInt(itemToShow.sellPrice);
-        int totalPrice = price * itemToShow.stackSize;
-        string fullStackPrice = ($"Price:{price}x{itemToShow.stackSize} - {totalPrice}g.");
-        string singleStackPrice = ($"Price:{price}g.");
+        var price = buyPrice ? itemToShow.buyPrice : Mathf.FloorToInt(itemToShow.sellPrice);
+        var totalPrice = price * itemToShow.stackSize;
+        var fullStackPrice = $"Price:{price}x{itemToShow.stackSize} - {totalPrice}g.";
+        var singleStackPrice = $"Price:{price}g.";
         itemPrice.text = itemToShow.stackSize > 1 ? fullStackPrice : singleStackPrice;
     }
 

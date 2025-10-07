@@ -2,12 +2,15 @@ using UnityEngine;
 
 public class Object_ItemPickup : MonoBehaviour
 {
-    private SpriteRenderer sr;
-
-    [SerializeField] private Item_DataSO itemData;
-
     private Inventory_Item itemToAdd; // class holding data for each inventory item
     private Inventory_Base inventory; // data structure to hold inventory items 
+
+    // item drop and burst outward effect 
+    [SerializeField] private Vector2 dropForce = new(3, 10);
+    [SerializeField] private Item_DataSO itemData;
+    [Space] [SerializeField] private SpriteRenderer sr;
+    [SerializeField] private Rigidbody2D rb;
+    [SerializeField] private Collider2D col;
 
     private void Awake()
     {
@@ -28,8 +31,35 @@ public class Object_ItemPickup : MonoBehaviour
             return;
 
         sr = GetComponent<SpriteRenderer>();
+        SetupVisuals();
+    }
+
+    // create item when enemy was killed
+    public void SetupItem(Item_DataSO itemData)
+    {
+        this.itemData = itemData;
+        SetupVisuals(); // generate item 
+
+        // item burst out
+        var xDropForce = Random.Range(-dropForce.x, dropForce.x);
+        rb.linearVelocity = new Vector2(xDropForce, dropForce.y);
+        col.isTrigger = false; // player can't pick up when item is flying
+    }
+
+    private void SetupVisuals()
+    {
         sr.sprite = itemData.itemIcon;
         gameObject.name = "Object_ItemPickup - " + itemData.itemName;
+    }
+
+    // Unity function to stop item flying when collide on ground is detected 
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.layer == LayerMask.NameToLayer("Ground") && col.isTrigger == false)
+        {
+            col.isTrigger = true; // collision called only once when hit on ground
+            rb.constraints = RigidbodyConstraints2D.FreezeAll; // set up rigid body constraint on all directions 
+        }
     }
 
     // what to do when player collide with this item
@@ -46,16 +76,17 @@ public class Object_ItemPickup : MonoBehaviour
     // method improve on the one above to stack objects 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Inventory_Player inventory = collision.GetComponent<Inventory_Player>(); // Inventory_Player inherit from Inventory_Base
+        var inventory = collision.GetComponent<Inventory_Player>(); // Inventory_Player inherit from Inventory_Base
         // but add functionality of creating list of material 
         // inventory = collision.GetComponent<Inventory_Base>(); // get the object of inventory item for pick-up
 
+        // if item_pickup is not collide with player(ground), return 
         if (inventory == null)
             return;
 
-        Inventory_Item itemToAdd = new Inventory_Item(itemData);
-        Inventory_Storage storage = inventory.storage; // store material to storage 
-        
+        var itemToAdd = new Inventory_Item(itemData);
+        var storage = inventory.storage; // store material to storage 
+
 
         if (itemData.itemType == ItemType.Material)
         {
@@ -63,7 +94,7 @@ public class Object_ItemPickup : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-        
+
         // if space not reaching limit, or it can stack on same category 
         // var canAddItem = inventory.CanAddItem() || inventory.FindStackable(itemToAdd) != null;
 

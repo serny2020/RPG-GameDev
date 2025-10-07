@@ -15,6 +15,13 @@ public class Item_DataSO : ScriptableObject
     public int maxStackSizeAtShop = 1; // max stack size in merchant's list
 
 
+    [Header("Drop Details")] [Range(0, 1000)]
+    public int itemRarity = 100;
+
+    [Range(0, 100)] public float dropChance;
+    [Range(0, 100)] public float maxDropChance = 65f; // item drop chance by default is not 100%
+
+
     [Header("Craft details")] public Inventory_Item[] craftRecipe; // craft item recipe details
 
 
@@ -25,4 +32,21 @@ public class Item_DataSO : ScriptableObject
 
 
     [Header("Item effect")] public ItemEffect_DataSO itemEffect; // object defining item behavior
+
+    // update drop chance of item in inspector
+    private void OnValidate()
+    {
+        dropChance = GetDropChance(); // kind of callback function to update values in inspector 
+    }
+
+    // calculate the drop change on item
+    public float GetDropChance()
+    {
+        float maxRarity = 1000; // rare item have higher score and lower chance to drop out 
+        var chance =
+            (maxRarity - itemRarity + 1) / maxRarity *
+            100; //+1 in numerator means every item have at least 0.01 percent to drop
+
+        return Mathf.Min(chance, maxDropChance); // drop chance is min of rarity and max chance to drop 
+    }
 }

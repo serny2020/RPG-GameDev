@@ -130,4 +130,14 @@ public class Inventory_Base : MonoBehaviour
     {
         OnInventoryChange?.Invoke();
     }
+    
+    // remove the entire stack,
+    // used for when player died 
+    public void RemoveFullStack(Inventory_Item itemToRemove)
+    {
+        for (int i = 0; i < itemToRemove.stackSize; i++)
+        {
+            RemoveOneItem(itemToRemove);
+        }
+    }
 }

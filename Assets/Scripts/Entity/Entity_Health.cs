@@ -35,6 +35,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     protected bool canTakeDamage = true; // avoid damage while in skill mode
 
+    private Entity_DropManager dropManager; // for dropping items when enemy die
+
     /*
      * damage effect
      */
@@ -58,6 +60,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
         entity = GetComponent<Entity>();
         entityStats = GetComponent<Entity_Stats>(); // get the stats system 
         healthBar = GetComponentInChildren<Slider>(); // get the unity UI slider for health bar
+        dropManager = GetComponent<Entity_DropManager>();
 
         SetupHealth();
     }
@@ -176,6 +179,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
     {
         isDead = true;
         entity.EntityDeath();
+        dropManager?.DropItems(); // drop items when died 
     }
 
     /*

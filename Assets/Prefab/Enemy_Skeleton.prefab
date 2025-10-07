@@ -950,6 +950,7 @@ GameObject:
   - component: {fileID: 2294481383786188016}
   - component: {fileID: 3915091378091629021}
   - component: {fileID: 2646042168605117502}
+  - component: {fileID: 1847180301189340624}
   m_Layer: 7
   m_Name: Enemy_Skeleton
   m_TagString: Untagged
@@ -1105,11 +1106,16 @@ MonoBehaviour:
   whatIsTarget:
     serializedVersion: 2
     m_Bits: 256
-  defaultDuration: 3
-  chillSlowMultiplier: 0.4
-  electrifyChargeBuildUp: 0.4
-  fireScale: 0.8
-  lightningScale: 0.8
+  basicAttackScale:
+    physical: 1
+    elemental: 1
+    chillDuration: 3
+    chillSlowMultiplier: 0.2
+    burnDuration: 3
+    burnDamageScale: 1
+    shockDuration: 3
+    shockDamageScale: 1
+    shockCharge: 0.4
 --- !u!114 &1786734255762559050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1123,7 +1129,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentHealth: 0
-  isDead: 0
   knockbackPower: {x: 1.5, y: 2.5}
   knockbackDuration: 0.2
   heavyKnockbackPower: {x: 7, y: 7}
@@ -1164,29 +1169,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 203f9f4ea6c87413f9a9bed07e3a1697, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  defaultStatSetup: {fileID: 11400000, guid: 76cb69c93ab2244acb3d50487563f6b6, type: 2}
-  resources:
-    maxHealth:
-      baseValue: 100
-      modifiers: []
-    healthRegen:
-      baseValue: 0
-      modifiers: []
   offense:
     attackSpeed:
       baseValue: 1
+      modifiers: []
+    damage:
+      baseValue: 10
+      modifiers: []
+    critPower:
+      baseValue: 150
       modifiers: []
     armorReduction:
       baseValue: 0
       modifiers: []
     critChance:
       baseValue: 0
-      modifiers: []
-    critPower:
-      baseValue: 150
-      modifiers: []
-    damage:
-      baseValue: 10
       modifiers: []
     fireDamage:
       baseValue: 0
@@ -1211,6 +1208,14 @@ MonoBehaviour:
       baseValue: 0
       modifiers: []
     lightningRes:
+      baseValue: 0
+      modifiers: []
+  defaultStatSetup: {fileID: 11400000, guid: 76cb69c93ab2244acb3d50487563f6b6, type: 2}
+  resources:
+    maxHealth:
+      baseValue: 100
+      modifiers: []
+    healthRegen:
       baseValue: 0
       modifiers: []
   major:
@@ -1241,6 +1246,22 @@ MonoBehaviour:
   lightningStrikeVfx: {fileID: 5781948492679538747, guid: 4ad8ff87ae30d48cdbbb505efd03ef14, type: 3}
   currentCharge: 0
   maximumCharge: 1
+--- !u!114 &1847180301189340624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6450176657009943252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ae2a00ea371440fdb9f1e2eafcb44dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemDropPrefab: {fileID: 6546938421357562642, guid: fe385219dc4ea4e9b8ad08e18951fe5b, type: 3}
+  dropData: {fileID: 11400000, guid: 202404e7e63194cfaae551f9cf3b2a25, type: 2}
+  maxRarityAmount: 1200
+  maxItemsToDrop: 3
 --- !u!1 &6896591251544568174
 GameObject:
   m_ObjectHideFlags: 0

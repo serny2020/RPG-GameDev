@@ -34,24 +34,34 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
         if (itemInSlot == null || itemInSlot.itemData.itemType == ItemType.Material)
             return;
 
-        // apply changes based of item type
-        if (itemInSlot.itemData.itemType == ItemType.Consumable)
-        {
-            if (itemInSlot.itemEffect.CanBeUsed() == false)
-                // for buff to avoid use more than once in a row
-                // other consumable items' CanBeUsed default to be true
-                return;
+        var alternativeInput = Input.GetKey(KeyCode.LeftControl); // to drop items 
 
-            inventory.TryUseItem(itemInSlot); // apply changes to player if is consumable item
+        if (alternativeInput)
+        {
+            // if left control is pressed and mouse click, remove item from player inventory (either right click or left click)
+            inventory.RemoveOneItem(itemInSlot); // drop item if left control is pressed 
         }
         else
         {
-            inventory.TryEquipItem(itemInSlot); // find matching type in equip list and move from inventory list 
-        }
+            // apply changes based of item type
+            if (itemInSlot.itemData.itemType == ItemType.Consumable)
+            {
+                if (itemInSlot.itemEffect.CanBeUsed() == false)
+                    // for buff to avoid use more than once in a row
+                    // other consumable items' CanBeUsed default to be true
+                    return;
 
-        // disable displaying item tool tip when item added to equip list (mouse click)
-        if (itemInSlot == null)
-            ui.itemToolTip.ShowToolTip(false, null);
+                inventory.TryUseItem(itemInSlot); // apply changes to player if is consumable item
+            }
+            else
+            {
+                inventory.TryEquipItem(itemInSlot); // find matching type in equip list and move from inventory list 
+            }
+
+            // disable displaying item tool tip when item added to equip list (mouse click)
+            if (itemInSlot == null)
+                ui.itemToolTip.ShowToolTip(false, null);
+        }
     }
 
     // method to update the slot ui
