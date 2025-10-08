@@ -36,6 +36,20 @@ public class UI_ItemToolTip : UI_ToolTip
         var fullStackPrice = $"Price:{price}x{itemToShow.stackSize} - {totalPrice}g.";
         var singleStackPrice = $"Price:{price}g.";
         itemPrice.text = itemToShow.stackSize > 1 ? fullStackPrice : singleStackPrice;
+
+        // set text color
+        var color = GetColorByRarity(itemToShow.itemData.itemRarity);
+        itemName.text = GetColoredText(color, itemToShow.itemData.itemName);
+    }
+
+    // method to show text color based on rarity 
+    private string GetColorByRarity(int rarity)
+    {
+        if (rarity <= 100) return "white"; // Common
+        if (rarity <= 300) return "green"; // Uncommon
+        if (rarity <= 600) return "blue"; // Rare
+        if (rarity <= 850) return "purple"; // Epic
+        return "orange"; // Legendary
     }
 
 

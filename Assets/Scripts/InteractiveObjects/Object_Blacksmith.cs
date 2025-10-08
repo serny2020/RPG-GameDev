@@ -22,9 +22,9 @@ public class Object_Blacksmith : Object_NPC, IInteractable
         // update storage ui and its data in memory
         ui.storageUI.SetupStorageUI(storage);
         ui.craftUI.SetupCraftUI(storage); // set up craft preview slot
-        ui.storageUI.gameObject
-            .SetActive(true); // turn on and display the storage ui, display storage when approach blacksmith
-        // ui.craftUI.gameObject.SetActive(true); // turn on craft ui, craft ui toggle on only when ui button pressed
+        // ui.storageUI.gameObject
+        // .SetActive(true); // turn on and display the storage ui, display storage when approach blacksmith
+        ui.craftUI.gameObject.SetActive(true); // turn on craft ui, craft ui toggle on only when ui button pressed
     }
 
     protected override void OnTriggerEnter2D(Collider2D collision)

@@ -20,11 +20,11 @@ public class Enemy_Skeleton : Enemy, ICounterable
         stateMachine.Initialize(idleState); // starts at idle
     }
 
-    protected override void Update()
-    {
-        base.Update();
-        if (Input.GetKeyDown(KeyCode.F)) HandleCounter();
-    }
+    // protected override void Update()
+    // {
+    //     base.Update();
+    //     if (Input.GetKeyDown(KeyCode.F)) HandleCounter();
+    // }
 
     public bool CanBeCountered => canBeStunned; // return if current enemy is in counter window
 

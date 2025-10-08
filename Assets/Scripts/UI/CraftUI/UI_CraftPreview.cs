@@ -21,7 +21,8 @@ public class UI_CraftPreview : MonoBehaviour
         this.storage = storage;
 
         craftPreviwSlots =
-            GetComponentsInChildren<UI_CraftPreviewSlot>(); // collect all recipe in list for populating data later
+            GetComponentsInChildren<UI_CraftPreviewSlot>(true); // collect all recipe in list for populating data later
+        Debug.Log(craftPreviwSlots.Length);
         // turn off place-holder recipe ui
         foreach (var slot in craftPreviwSlots)
             slot.gameObject.SetActive(false);

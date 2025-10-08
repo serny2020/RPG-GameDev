@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // class holding the actual objects of each item for storage in memory 
@@ -9,6 +10,18 @@ public class Inventory_Storage : Inventory_Base
         materialStash; // used for storing material items in memory (each element in list means its stash stack of that item)
 
     public Inventory_Player playerInventory { get; private set; }
+
+    public bool CanCraftItem(Inventory_Item itemToCraft)
+    {
+        return HasEnoughMaterials(itemToCraft) && playerInventory.CanAddItem(itemToCraft);
+    }
+
+    // method to update items used to craft
+    public void CraftItem(Inventory_Item itemToCraft)
+    {
+        ConsumeMaterials(itemToCraft);
+        playerInventory.AddItem(itemToCraft);
+    }
 
     // method to get the reference to player inventory 
     public void SetInventory(Inventory_Player inventory)
@@ -36,7 +49,7 @@ public class Inventory_Storage : Inventory_Base
         }
 
         TriggerUpdateUI(); // update material ui
-        // materialStash = materialStash.OrderBy(item => item.itemData.name).ToList();
+        materialStash = materialStash.OrderBy(item => item.itemData.name).ToList(); // arrange item in stash by name 
     }
 
     // method tried to find if there is already same type of material item in the material inventory
@@ -174,17 +187,5 @@ public class Inventory_Storage : Inventory_Base
                 return false;
 
         return true;
-    }
-
-    public bool CanCraftItem(Inventory_Item itemToCraft)
-    {
-        return HasEnoughMaterials(itemToCraft) && playerInventory.CanAddItem(itemToCraft);
-    }
-
-    // method to update items used to craft
-    public void CraftItem(Inventory_Item itemToCraft)
-    {
-        ConsumeMaterials(itemToCraft);
-        playerInventory.AddItem(itemToCraft);
     }
 }

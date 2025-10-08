@@ -22,7 +22,7 @@ public class Inventory_Player : Inventory_Base
     // method to apply modifier and transfer item from inventory list (player list) to equip list 
     public void TryEquipItem(Inventory_Item item)
     {
-        var inventoryItem = FindItem(item.itemData); // find item from cached player list in memory
+        var inventoryItem = FindItem(item); // find item from cached player list in memory
         var matchingSlots =
             equipList.FindAll(slot =>
                 slot.slotType == item.itemData.itemType); // find corresponding item from equip list

@@ -74,10 +74,10 @@ public class Inventory_Base : MonoBehaviour
 
     // method to find similar items to stack
     // brute force list of inventory_item object, tried to find if the object referring is the same object 
-    public Inventory_Item FindItem(Item_DataSO itemData)
+    public Inventory_Item FindItem(Inventory_Item itemToFind)
     {
         // equality comparision checking if they are the same object (exactly same object)
-        return itemList.Find(item => item.itemData == itemData);
+        return itemList.Find(item => item == itemToFind);
     }
 
     // remove item when applied modifier to player
@@ -130,14 +130,11 @@ public class Inventory_Base : MonoBehaviour
     {
         OnInventoryChange?.Invoke();
     }
-    
+
     // remove the entire stack,
     // used for when player died 
     public void RemoveFullStack(Inventory_Item itemToRemove)
     {
-        for (int i = 0; i < itemToRemove.stackSize; i++)
-        {
-            RemoveOneItem(itemToRemove);
-        }
+        for (var i = 0; i < itemToRemove.stackSize; i++) RemoveOneItem(itemToRemove);
     }
 }
