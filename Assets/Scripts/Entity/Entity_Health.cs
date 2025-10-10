@@ -6,6 +6,7 @@ using Random = UnityEngine.Random;
 public class Entity_Health : MonoBehaviour, IDamageable
 {
     public event Action OnTakingDamage; // for special item creating effect on attacker 
+    public event Action OnHealthUpdate; // for update heal ui from player
 
     // [SerializeField] protected float maxHp = 100;
     [SerializeField] protected float currentHealth; // used to calculate the threshold of heavy damage
@@ -69,6 +70,8 @@ public class Entity_Health : MonoBehaviour, IDamageable
     {
         if (entityStats == null) return; // if no health is attached return, this is for shadow entity 
         currentHealth = entityStats.GetMaxHealth();
+        OnHealthUpdate += UpdateHealthBar; // register event for updating health ui
+
         // currentHp = maxHp;
         UpdateHealthBar(); // initialize the health bar
         InvokeRepeating(nameof(RegenerateHealth), 0,
@@ -145,12 +148,25 @@ public class Entity_Health : MonoBehaviour, IDamageable
 
     public void ReduceHealth(float damage)
     {
+        currentHealth -= damage;
         entityVfx?.PlayOnDamageVfx(); // play the damage coroutine animation 
         // maxHp -= damage;
-        currentHealth -= damage;
+        // UpdateHealthBar(); // update the health bar when damage  
+        OnHealthUpdate?.Invoke(); // notify to update health ui
         // if (maxHp < 0) Die();
-        UpdateHealthBar(); // update the health bar when damage  
         if (currentHealth <= 0) Die();
+    }
+
+    // implementation of regenerating health
+    public void IncreaseHealth(float healAmount)
+    {
+        if (isDead) return;
+        var newHealth = currentHealth + healAmount;
+        var maxHealth = entityStats.GetMaxHealth();
+
+        currentHealth = Mathf.Min(maxHealth, newHealth); // clamp the amount of health regeneration to be within max
+        // UpdateHealthBar();
+        OnHealthUpdate?.Invoke(); // notify action for UpdateHealthBar() event
     }
 
     /*
@@ -164,16 +180,6 @@ public class Entity_Health : MonoBehaviour, IDamageable
         IncreaseHealth(regenAmount);
     }
 
-    // implementation of regenerating health
-    public void IncreaseHealth(float healAmount)
-    {
-        if (isDead) return;
-        var newHealth = currentHealth + healAmount;
-        var maxHealth = entityStats.GetMaxHealth();
-
-        currentHealth = Mathf.Min(maxHealth, newHealth); // clamp the amount of health regeneration to be within max
-        UpdateHealthBar();
-    }
 
     protected virtual void Die()
     {
@@ -215,11 +221,17 @@ public class Entity_Health : MonoBehaviour, IDamageable
         return currentHealth / entityStats.GetMaxHealth();
     }
 
+    public float GetCurrentHealth()
+    {
+        return currentHealth;
+    }
+
     // method used by teleport and rewind to set health to the percentage passed to it
     public void SetHealthToPercent(float percent)
     {
         currentHealth = entityStats.GetMaxHealth() * Mathf.Clamp01(percent); // set current health
-        UpdateHealthBar();
+        // UpdateHealthBar();
+        OnHealthUpdate?.Invoke(); // notify action for UpdateHealthBar() event
     }
 
     // method to avoid damage while in skill mode
