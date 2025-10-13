@@ -3,6 +3,8 @@ using UnityEngine;
 // attached to parent of all UIs for sharing tool tip info and tree node location
 public class UI : MonoBehaviour
 {
+    #region UI Components
+
     public UI_SkillToolTip skillToolTip { get; private set; }
     public UI_ItemToolTip itemToolTip { get; private set; }
 
@@ -12,8 +14,6 @@ public class UI : MonoBehaviour
 
     // used to display stat tooltip
     public UI_StatToolTip statToolTip { get; private set; }
-    private bool skillTreeEnabled;
-    private bool inventoryEnabled;
 
     // for updating storage ui 
     public UI_Storage storageUI { get; private set; }
@@ -23,6 +23,14 @@ public class UI : MonoBehaviour
 
     // merchant list
     public UI_Merchant merchantUI { get; private set; }
+
+    // skill slot
+    public UI_InGame inGameUI { get; private set; }
+
+    #endregion
+
+    private bool skillTreeEnabled;
+    private bool inventoryEnabled;
 
     private void Awake()
     {
@@ -36,7 +44,7 @@ public class UI : MonoBehaviour
         storageUI = GetComponentInChildren<UI_Storage>(true);
         craftUI = GetComponentInChildren<UI_Craft>(true); // for craft ui 
         merchantUI = GetComponentInChildren<UI_Merchant>(true); // for merchant
-
+        inGameUI = GetComponentInChildren<UI_InGame>(true);
 
         skillTreeEnabled =
             skillTreeUI.gameObject
@@ -44,6 +52,12 @@ public class UI : MonoBehaviour
         // avoiding double click to disable if ui is enabled already
 
         inventoryEnabled = inventoryUI.gameObject.activeSelf;
+    }
+
+    // init skill slot ui
+    private void Start()
+    {
+        skillTreeUI.UnlockDefaultSkills();
     }
 
     // method to turn off all tooltips when player exit collider of blacksmith

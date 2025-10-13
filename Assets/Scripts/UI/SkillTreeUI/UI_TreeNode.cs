@@ -30,23 +30,31 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private UI_SkillTree skillTree; // skill tree root manage all the points
     private UI ui; // parent script sharing tool tip methods
 
-    private void Awake()
-    {
-        ui = GetComponentInParent<UI>(); // fetching tool tips methods in UI_ToolTip
-        rect = GetComponent<RectTransform>(); // get the tree node location
-        skillTree = GetComponentInParent<UI_SkillTree>();
-        connectHandler = GetComponent<UI_TreeConnectHandler>();
-
-        UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
-        // UpdateIconColor(skillLockedColor); // default skill icons are locked 
-    }
-
     // start called after awake
     // thus ensuring skillData is initialized in skillManager's awake before using it here
     private void Start()
     {
+        UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
+        // UpdateIconColor(skillLockedColor); // default skill icons are locked 
+        UnlockDefaultSkill();
+    }
+
+    public void UnlockDefaultSkill()
+    {
+        GetNeededComponents(); // get data ready
+
         if (skillData.unlockedByDefault) Unlock(); // if set to unlock in unity ui, unlock this tree node
     }
+
+    // init all related components 
+    private void GetNeededComponents()
+    {
+        ui = GetComponentInParent<UI>(); // fetching tool tips methods in UI_ToolTip
+        rect = GetComponent<RectTransform>(); // get the tree node location
+        skillTree = GetComponentInParent<UI_SkillTree>(true); // get skill tree ui ignoring if it is active
+        connectHandler = GetComponent<UI_TreeConnectHandler>();
+    }
+
 
     // reset the color when component is disabled
     // preventing color issue when disable skill tree and cursor still hovering on tree node
@@ -77,7 +85,8 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        ui.skillToolTip.ShowToolTip(true, rect, this); // show tool tip at current rect location
+        // ui.skillToolTip.ShowToolTip(true, rect, this); // show tool tip at current rect location
+        ui.skillToolTip.ShowToolTip(true, rect, skillData, this); // show tool tip at current rect location
         if (isUnlocked || isLocked) return;
         // only highlight if icon is neither locked nor unlocked,
         // since unlock function use UpdateIconColor that use the last highlight (gray) color
@@ -105,6 +114,12 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     private void Unlock()
     {
+        if (isUnlocked)
+        {
+            Debug.Log("Skill is already unlocked!");
+            return;
+        }
+
         isUnlocked = true;
         UpdateIconColor(Color.white); // bright background indicating unlock
         LockConflictNodes(); // lock nodes that is conflict with this
@@ -116,7 +131,9 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
         // chain of changing upgrade type all the way down the skill management hierarchy 
         // skill tree is ui component, while skillManager from player 
-        skillTree.skillManager.GetSkillByType(skillData.skillType).SetSkillUpgrade(skillData.upgradeData);
+        // skillTree.skillManager.GetSkillByType(skillData.skillType).SetSkillUpgrade(skillData.upgradeData);
+        skillTree.skillManager.GetSkillByType(skillData.skillType)
+            .SetSkillUpgrade(skillData); // passed skillData for skill slot
     }
 
 

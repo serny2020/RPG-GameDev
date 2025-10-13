@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Player : Entity
 {
-    private UI ui; // get the ui for skill tree
+    public UI ui { get; private set; } // get the ui for skill tree
     public Player_SkillManager skillManager { get; private set; } // component manage all skills 
     public Player_VFX vfx { get; private set; } // vfx used displaying shadows 
     public Entity_Health health { get; private set; }

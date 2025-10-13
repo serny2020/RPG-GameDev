@@ -24,6 +24,7 @@ public class Skill_TimeEcho : Skill_Base
         if (CanUseSkill() == false) return;
 
         CreateTimeEcho();
+        SetSkillOnCooldown();
     }
 
     // create instance of player

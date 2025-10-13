@@ -30,14 +30,19 @@ public class Skill_Base : MonoBehaviour
     }
 
     // change to different branches of upgrade skill type for the base skill type
-    public void SetSkillUpgrade(UpgradeData upgrade)
+    // public void SetSkillUpgrade(UpgradeData upgrade)
+    // changed to function take skill_dataSO for updating skill slot
+    public void SetSkillUpgrade(Skill_DataSO skillData)
     {
+        var upgrade = skillData.upgradeData;
         upgradeType = upgrade.upgradeType; // update sub-type
         cooldown = upgrade.cooldown; // update cooldown 
         damageScaleData = upgrade.damageScaleData; // get damage factors 
-        ResetCooldown(); // reset cooldown in the root here
+        player.ui.inGameUI.GetSkillSlot(skillType).SetupSkillSlot(skillData); // get skill slot and init with skill data
+        ResetCooldown(); // reset cooldown in the root here (skill can be used if there are cooldown time ends)
         // to avoid conflict since domain expansion shared cooldown variable with other skills (shard's cooldown) 
     }
+
 
     // used by base skill to help switch different upgrade
     protected bool Unlocked(SkillUpgradeType upgradeCheck)
@@ -69,19 +74,22 @@ public class Skill_Base : MonoBehaviour
     // start timing of cool down
     public void SetSkillOnCooldown()
     {
+        player.ui.inGameUI.GetSkillSlot(skillType).StartCooldown(cooldown);
         lastTimeUsed = Time.time;
     }
 
     // method to reduce skill cool down time
     public void ReduceCooldownBy(float cooldownReduction)
     {
+       
         lastTimeUsed = lastTimeUsed + cooldownReduction;
     }
 
-    // used to reset cooldown
+    // used to reset cooldown (indicate start of next cool down)
     // since domain expansion used shard and there might be a conflict 
     public void ResetCooldown()
     {
-        lastTimeUsed = Time.time - cooldown;
+        player.ui.inGameUI.GetSkillSlot(skillType).ResetCooldown(); // update skill slot ui, indicate skill can be used 
+        lastTimeUsed = Time.time - cooldown; // reset to full cooldown time during which skill cannot be used 
     }
 }

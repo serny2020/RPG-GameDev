@@ -36,15 +36,28 @@ public class UI_SkillToolTip : UI_ToolTip
 
     // overload method from parent
     // UI_TreeNode object contains (scriptable object-Skill_DataSO) that is centralized data management needed to show in tool tips
-    public void ShowToolTip(bool show, RectTransform targetRect, UI_TreeNode node)
+    // 
+    // public void ShowToolTip(bool show, RectTransform targetRect, UI_TreeNode node)
+    public void ShowToolTip(bool show, RectTransform targetRect, Skill_DataSO skillData, UI_TreeNode node)
     {
         base.ShowToolTip(show, targetRect); // method from parent 
 
         // fill up the text from scriptable object
         if (show == false) return;
-        skillName.text = node.skillData.displayName;
-        skillDescription.text = node.skillData.description;
-        skillCooldown.text = "Cooldown: " + node.skillData.upgradeData.cooldown + " s.";
+        // skillName.text = node.skillData.displayName;
+        // skillDescription.text = node.skillData.description;
+        // skillCooldown.text = "Cooldown: " + node.skillData.upgradeData.cooldown + " s.";        
+        if (show == false) return;
+        skillName.text = skillData.displayName;
+        skillDescription.text = skillData.description;
+        skillCooldown.text = "Cooldown: " + skillData.upgradeData.cooldown + " s.";
+        
+        // for skill slot ui, if there is nothing lock in current slot, don't show tooltip
+        if (node == null)
+        {
+            skillRequirements.text = ""; // show nothing in tooltip
+            return;
+        }
 
         var skillLockedText = $"<color={importantInfoHex}>{lockedSkillText}</color>";
         var requirements = node.isLocked

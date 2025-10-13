@@ -4,17 +4,31 @@ public class UI_SkillTree : MonoBehaviour
 {
     [SerializeField] private int skillPoints;
     [SerializeField] private UI_TreeConnectHandler[] parentNodes;
+    private UI_TreeNode[] allTreeNodes;
     public Player_SkillManager skillManager { get; private set; }
-
-    private void Awake()
-    {
-        // get the player_SkillManager component from player
-        skillManager = FindAnyObjectByType<Player_SkillManager>();
-    }
 
     private void Start()
     {
         UpdateAllConnections(); // ensure child node is attached to parent when game started 
+    }
+
+    // private void UpdateSkillPointsUI()
+    // {
+    //     skillPointsText.text = skillPoints.ToString();
+    // }
+
+    // get skill tree node and init skill slot ui
+    public void UnlockDefaultSkills()
+    {
+        allTreeNodes = GetComponentsInChildren<UI_TreeNode>(true); // get skill tree node ignoring if active 
+        // get the player_SkillManager component from player (refactored from awake.
+        // this will be used by ui in start method so all things used in UI_skillTree is still init before their usage)
+        skillManager = FindAnyObjectByType<Player_SkillManager>();
+
+
+        foreach (var node in allTreeNodes)
+            // init skill slot ui with all skill tree node
+            node.UnlockDefaultSkill();
     }
 
     public bool EnoughSkillPoints(int cost)

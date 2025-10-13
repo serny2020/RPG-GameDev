@@ -6,8 +6,9 @@ using UnityEngine.UI;
 public class UI_InGame : MonoBehaviour
 {
     private Player player;
+
     // private Inventory_Player inventory;
-    // private UI_SkillSlot[] skillSlots;
+    private UI_SkillSlot[] skillSlots;
 
     [SerializeField] private RectTransform healthRect;
     [SerializeField] private Slider healthSlider;
@@ -28,6 +29,7 @@ public class UI_InGame : MonoBehaviour
         player = FindFirstObjectByType<Player>();
 
         player.health.OnHealthUpdate += UpdateHealthBar; // init health ui 
+        // skillSlots = GetComponentsInChildren<UI_SkillSlot>(true);
         //
         // inventory = player.inventory;
         // inventory.OnInventoryChange += UpdateQuickSlotsUI;
@@ -66,23 +68,24 @@ public class UI_InGame : MonoBehaviour
     // }
     //
     // public void HideQuickItemOptions() => quickItemOptionsParent.position = new Vector3(0, 9999);
-    //
-    // public UI_SkillSlot GetSkillSlot(SkillType skillType)
-    // {
-    //     if(skillSlots == null)
-    //         skillSlots = GetComponentsInChildren<UI_SkillSlot>(true);
-    //
-    //     foreach (var slot in skillSlots)
-    //     {
-    //         if (slot.skillType == skillType)
-    //         {
-    //             slot.gameObject.SetActive(true);
-    //             return slot;
-    //         }
-    //     }
-    //
-    //     return null;
-    // }
+
+    public UI_SkillSlot GetSkillSlot(SkillType skillType)
+    {
+        if (skillSlots == null)
+            // init skill slot place holder
+            skillSlots = GetComponentsInChildren<UI_SkillSlot>(true);
+
+        // update skill slot ui based on skill tree node
+        foreach (var slot in skillSlots)
+            if (slot.skillType == skillType)
+            {
+                // activate skill slot with corresponding skill
+                slot.gameObject.SetActive(true);
+                return slot;
+            }
+
+        return null;
+    }
 
     private void UpdateHealthBar()
     {
