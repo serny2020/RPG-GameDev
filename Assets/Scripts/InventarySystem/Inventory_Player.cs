@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 // class represent the equipped state of inventory for player
 public class Inventory_Player : Inventory_Base
 {
+    public event Action<int, Inventory_Item> OnQuickSlotUsed; // action event to use item with shortcut key
     public int gold = 10000; // money for trading 
 
     // private Entity_Stats playerStats;
@@ -11,12 +13,43 @@ public class Inventory_Player : Inventory_Base
     public List<Inventory_EquipmentSlot> equipList;
     public Inventory_Storage storage { get; private set; } // used to access material list 
 
+    [Header("Quick Item Slots")] [SerializeField]
+    public Inventory_Item[] quickItems = new Inventory_Item[2]; // items for quick access
+
     protected override void Awake()
     {
         base.Awake();
         // playerStats = GetComponent<Entity_Stats>(); // get player stats for modifier
         player = GetComponent<Player>(); // get player stats for modifier
         storage = FindFirstObjectByType<Inventory_Storage>();
+    }
+
+    // set current clicked item to be quick access item with event trigger
+    public void SetQuickItemInSlot(int slotNumber, Inventory_Item itemToSet)
+    {
+        quickItems[slotNumber - 1] = itemToSet;
+        OnQuickSlotUsed?.Invoke(slotNumber - 1, itemToSet);
+        // TriggerUpdateUI();
+    }
+
+    // quick access item in slot with shortcut to consume it
+    public void TryUseQuickItemInSlot(int passedSlotNumber)
+    {
+        var slotNumber = passedSlotNumber - 1;
+        var itemToUse = quickItems[slotNumber];
+
+        // if no item is found
+        if (itemToUse == null)
+            return;
+
+        TryUseItem(itemToUse); // use it if found 
+
+        // if current stack is exhausted, load next stack
+        if (FindItem(itemToUse) == null) quickItems[slotNumber] = FindSameItem(itemToUse); // fetch next stash (stack) of same items 
+
+        OnQuickSlotUsed?.Invoke(slotNumber, quickItems[slotNumber]); // consume item in quick access list
+        // TriggerUpdateUI();
+        // OnQuickSlotUsed?.Invoke(slotNumber);
     }
 
     // method to apply modifier and transfer item from inventory list (player list) to equip list 

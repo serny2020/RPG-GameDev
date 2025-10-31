@@ -13,9 +13,9 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
     protected RectTransform rect; // get the relative position of icon in inventory ui to show tool tip
 
     [Header("UI Slot Setup")] [SerializeField]
-    private Image itemIcon;
+    protected Image itemIcon;
 
-    [SerializeField] private TextMeshProUGUI itemStackSize; // subscript shows number of items in the same slot
+    [SerializeField] protected TextMeshProUGUI itemStackSize; // subscript shows number of items in the same slot
 
     protected virtual void Awake()
     {
