@@ -46,10 +46,11 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
             // apply changes based of item type
             if (itemInSlot.itemData.itemType == ItemType.Consumable)
             {
-                if (itemInSlot.itemEffect.CanBeUsed() == false)
-                    // for buff to avoid use more than once in a row
-                    // other consumable items' CanBeUsed default to be true
-                    return;
+                // moved to inventory_base
+                // if (itemInSlot.itemEffect.CanBeUsed() == false)
+                //     // for buff to avoid use more than once in a row
+                //     // other consumable items' CanBeUsed default to be true
+                //     return;
 
                 inventory.TryUseItem(itemInSlot); // apply changes to player if is consumable item
             }

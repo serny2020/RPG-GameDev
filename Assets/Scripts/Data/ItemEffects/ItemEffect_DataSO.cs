@@ -8,7 +8,9 @@ public class ItemEffect_DataSO : ScriptableObject
     protected Player
         player; // get player stat for special item (used by ice blast checking player health and health on damage to regen
 
-    public virtual bool CanBeUsed()
+    // function takes player to get its status
+    // public virtual bool CanBeUsed()
+    public virtual bool CanBeUsed(Player player)
     {
         return true;
     }

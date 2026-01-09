@@ -12,7 +12,8 @@ public class Player : Entity
     public Vector2 mousePosition { get; private set; } // detect mouse position for flipping sword throw 
     public Player_Combat combat { get; private set; } // get player combat properties 
     public Inventory_Player inventory { get; private set; } // to invoke item quick access 
-
+    public Player_Stats stats { get; private set; } // entity now doesn't have status, so player needs its own status
+     
     # region oldInput
 
     private float xInput; // for old input system
@@ -64,6 +65,8 @@ public class Player : Entity
         combat = GetComponent<Player_Combat>();
         inventory = GetComponent<Inventory_Player>();
 
+        stats = GetComponent<Player_Stats>(); // init player status
+        
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
@@ -77,6 +80,7 @@ public class Player : Entity
         counterAttackState = new Player_CounterAttackState(this, stateMachine, "counterAttack");
         swordThrowState = new Player_SwordThrowState(this, stateMachine, "swordThrow");
         domainExpansionState = new Player_DomainExpansionState(this, stateMachine, "jumpFall");
+        
     }
 
     // initialize state machine 

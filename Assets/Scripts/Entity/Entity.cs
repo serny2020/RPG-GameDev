@@ -35,14 +35,14 @@ public class Entity : MonoBehaviour
     public Animator animator { get; private set; } // get the player
 
     // public Collider2D[] enemyColliders // debug: check for enemy attacks;
-    public Entity_Stats stats { get; private set; } // used to get stats of entity for entity state
+    // public Entity_Stats stats { get; private set; } // used to get stats of entity for entity state, now moved to enemy
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
-        stats = GetComponent<Entity_Stats>(); // passing stats to entity state 
+        // stats = GetComponent<Entity_Stats>(); // passing stats to entity state 
         // state related initialization
         stateMachine = new StateMachine();
     }

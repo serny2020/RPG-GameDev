@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class Enemy : Entity
 {
+    public Entity_Stats stats { get; private set; } // used to get stats of entity for entity state, from entity object
     public Enemy_Health health {get; private set;}
     [Header("Movement details")] public float idleTime = 2;
     public float moveSpeed = 1.4f; // idle speed
@@ -58,6 +59,7 @@ public class Enemy : Entity
     {
         base.Awake();
         health = GetComponent<Enemy_Health>(); // get enemy health used for domain expansion list to exclude dead one
+        stats = GetComponent<Entity_Stats>(); // passing stats to entity state, from entity
     }
 
     // slowdown vfx effect

@@ -9,7 +9,7 @@ public class Inventory_Player : Inventory_Base
     public int gold = 10000; // money for trading 
 
     // private Entity_Stats playerStats;
-    private Player player; // used to get stats and health
+    // private Player player; // used to get stats and health, now moved to inventory base, moved to inventory_base
     public List<Inventory_EquipmentSlot> equipList;
     public Inventory_Storage storage { get; private set; } // used to access material list 
 
@@ -20,7 +20,7 @@ public class Inventory_Player : Inventory_Base
     {
         base.Awake();
         // playerStats = GetComponent<Entity_Stats>(); // get player stats for modifier
-        player = GetComponent<Player>(); // get player stats for modifier
+        // player = GetComponent<Player>(); // get player stats for modifier, moved to inventory_base
         storage = FindFirstObjectByType<Inventory_Storage>();
     }
 

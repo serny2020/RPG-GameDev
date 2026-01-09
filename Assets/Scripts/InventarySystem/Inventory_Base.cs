@@ -5,6 +5,7 @@ using UnityEngine;
 // class that represents data structure to hold inventory items player picked up
 public class Inventory_Base : MonoBehaviour
 {
+    protected Player player;
     public event Action OnInventoryChange; // listener for any pick up events (UpdateInventorySlots)
     public int maxInventorySize = 10; // max capacity (for merchant's list is set to 30)
 
@@ -13,6 +14,7 @@ public class Inventory_Base : MonoBehaviour
 
     protected virtual void Awake()
     {
+        player = GetComponent<Player>();
     }
 
     // check if reach the capacity
@@ -110,6 +112,12 @@ public class Inventory_Base : MonoBehaviour
         var consumable = itemList.Find(item => item == itemToUse);
 
         if (consumable == null)
+            return;
+        
+        // if (consumable.itemEffect.CanBeUsed() == false)
+        if (consumable.itemEffect.CanBeUsed(player) == false)
+            // for buff to avoid use more than once in a row
+            // other consumable items' CanBeUsed default to be true
             return;
 
         consumable.itemEffect.ExecuteEffect(); // apply effect to player
