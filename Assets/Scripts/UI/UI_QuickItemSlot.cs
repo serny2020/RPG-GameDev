@@ -28,7 +28,7 @@ public class UI_QuickItemSlot : UI_ItemSlot
 
     public void UpdateQuickSlotUI(Inventory_Item currentItemInSlot)
     {
-        SimulateButtonFeedback();
+        // SimulateButtonFeedback();
         if (currentItemInSlot == null || currentItemInSlot.itemData == null)
         {
             itemIcon.sprite = defaultSprite;

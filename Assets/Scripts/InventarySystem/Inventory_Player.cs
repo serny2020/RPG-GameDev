@@ -5,7 +5,8 @@ using UnityEngine;
 // class represent the equipped state of inventory for player
 public class Inventory_Player : Inventory_Base
 {
-    public event Action<int, Inventory_Item> OnQuickSlotUsed; // action event to use item with shortcut key
+    // public event Action<int, Inventory_Item> OnQuickSlotUsed; // action event to use item with shortcut key
+    public event Action<int> OnQuickSlotUsed; // action event to use item with shortcut key
     public int gold = 10000; // money for trading 
 
     // private Entity_Stats playerStats;
@@ -28,8 +29,8 @@ public class Inventory_Player : Inventory_Base
     public void SetQuickItemInSlot(int slotNumber, Inventory_Item itemToSet)
     {
         quickItems[slotNumber - 1] = itemToSet;
-        OnQuickSlotUsed?.Invoke(slotNumber - 1, itemToSet);
-        // TriggerUpdateUI();
+        // OnQuickSlotUsed?.Invoke(slotNumber - 1, itemToSet);
+        TriggerUpdateUI();
     }
 
     // quick access item in slot with shortcut to consume it
@@ -47,9 +48,9 @@ public class Inventory_Player : Inventory_Base
         // if current stack is exhausted, load next stack
         if (FindItem(itemToUse) == null) quickItems[slotNumber] = FindSameItem(itemToUse); // fetch next stash (stack) of same items 
 
-        OnQuickSlotUsed?.Invoke(slotNumber, quickItems[slotNumber]); // consume item in quick access list
-        // TriggerUpdateUI();
-        // OnQuickSlotUsed?.Invoke(slotNumber);
+        // OnQuickSlotUsed?.Invoke(slotNumber, quickItems[slotNumber]); // consume item in quick access list
+        TriggerUpdateUI();
+        OnQuickSlotUsed?.Invoke(slotNumber);
     }
 
     // method to apply modifier and transfer item from inventory list (player list) to equip list 

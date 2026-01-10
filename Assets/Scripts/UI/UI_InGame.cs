@@ -35,25 +35,23 @@ public class UI_InGame : MonoBehaviour
         // skillSlots = GetComponentsInChildren<UI_SkillSlot>(true);
         //
         inventory = player.inventory;
-        inventory.OnQuickSlotUsed += UpdateQuickSlotsUI; // register and init quick access slot
+        // inventory.OnQuickSlotUsed += UpdateQuickSlotsUI; // register and init quick access slot. this implementation
+        // is replaced by a quickItem list with for loop to upateQuickSlotUI
+        inventory.OnInventoryChange += UpdateQuickSlotsUI;
         // inventory.OnInventoryChange += UpdateQuickSlotsUI;
-        // inventory.OnQuickSlotUsed += PlayQuickSlotFeedback;
+        inventory.OnQuickSlotUsed += PlayQuickSlotFeedback;
     }
 
-    // public void PlayQuickSlotFeedback(int slotNumber) => quickItemSlots[slotNumber].SimulateButtonFeedback();
-    
-    // public void UpdateQuickSlotsUI()
-    // {
-    //     Inventory_Item[] quickItems = inventory.quickItems;
-    //
-    //     for (int i = 0; i < quickItems.Length; i++)
-    //         quickItemSlots[i].UpdateQuickSlotUI(quickItems[i]);
-    // }
+    public void PlayQuickSlotFeedback(int slotNumber) => quickItemSlots[slotNumber].SimulateButtonFeedback();
 
     // function to be registered in event to set up slots 
-    public void UpdateQuickSlotsUI(int slotNumber, Inventory_Item itemInSlot)
+    // public void UpdateQuickSlotsUI(int slotNumber, Inventory_Item itemInSlot)
+    public void UpdateQuickSlotsUI()
     {
-        quickItemSlots[slotNumber].UpdateQuickSlotUI(itemInSlot);
+        // quickItemSlots[slotNumber].UpdateQuickSlotUI(itemInSlot);
+        Inventory_Item[] quickItems = inventory.quickItems;
+        for (int i = 0; i < quickItems.Length; i++)
+            quickItemSlots[i].UpdateQuickSlotUI(quickItems[i]);
     }
 
     // display quick access item options ui
