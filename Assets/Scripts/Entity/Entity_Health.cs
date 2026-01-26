@@ -5,6 +5,7 @@ using Random = UnityEngine.Random;
 
 public class Entity_Health : MonoBehaviour, IDamageable
 {
+    private bool miniHealthBarActive; // for ui toggling health bar
     public event Action OnTakingDamage; // for special item creating effect on attacker 
     public event Action OnHealthUpdate; // for update heal ui from player
 
@@ -207,7 +208,7 @@ public class Entity_Health : MonoBehaviour, IDamageable
     // method to update health bar
     private void UpdateHealthBar()
     {
-        if (healthBar == null) return;
+        if (healthBar == null && healthBar.transform.parent.gameObject.activeSelf == false) return;
         // healthBar.value =
         //     currentHp / maxHp;
         healthBar.value =
@@ -215,6 +216,9 @@ public class Entity_Health : MonoBehaviour, IDamageable
                 .GetMaxHealth(); // assign the health bar value as percentage between current and full (max)
     }
 
+    // toggle health bar in UI
+    public void EnableHealthBar(bool enable) => healthBar?.transform.parent.gameObject.SetActive(enable);
+    
     // method to get current health percentage
     public float GetHealthPercent()
     {
