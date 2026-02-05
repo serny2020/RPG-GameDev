@@ -24,7 +24,8 @@ public class Object_Blacksmith : Object_NPC, IInteractable
         ui.craftUI.SetupCraftUI(storage); // set up craft preview slot
         // ui.storageUI.gameObject
         // .SetActive(true); // turn on and display the storage ui, display storage when approach blacksmith
-        ui.craftUI.gameObject.SetActive(true); // turn on craft ui, craft ui toggle on only when ui button pressed
+        // ui.craftUI.gameObject.SetActive(true); // turn on craft ui, craft ui toggle on only when ui button pressed
+        ui.OpenStorageUI(true); // turn on craft ui, craft ui toggle on only when ui button pressed
     }
 
     protected override void OnTriggerEnter2D(Collider2D collision)
@@ -39,8 +40,9 @@ public class Object_Blacksmith : Object_NPC, IInteractable
     protected override void OnTriggerExit2D(Collider2D collision)
     {
         base.OnTriggerExit2D(collision);
-        ui.SwitchOffAllTooltips(); // turn off tooltips
-        ui.storageUI.gameObject.SetActive(false); // turn off and hide the storage inventory object
-        ui.craftUI.gameObject.SetActive(false); // turn off craft ui
+        ui.HideAllTooltips(); // turn off tooltips
+        // ui.storageUI.gameObject.SetActive(false); // turn off and hide the storage inventory object
+        // ui.craftUI.gameObject.SetActive(false); // turn off craft ui
+        ui.OpenStorageUI(false); // turn off craft ui
     }
 }

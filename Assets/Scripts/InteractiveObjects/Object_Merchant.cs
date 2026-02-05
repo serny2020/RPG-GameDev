@@ -24,7 +24,8 @@ public class Object_Merchant : Object_NPC, IInteractable
     public void Interact()
     {
         ui.merchantUI.SetupMerchantUI(merchant, inventory); // set up merchant ui
-        ui.merchantUI.gameObject.SetActive(true); // display merchant list ui
+        // ui.merchantUI.gameObject.SetActive(true); // display merchant list ui
+        ui.OpenMerchantUI(true); // display merchant list ui
     }
 
     protected override void OnTriggerEnter2D(Collider2D collision)
@@ -37,8 +38,9 @@ public class Object_Merchant : Object_NPC, IInteractable
     protected override void OnTriggerExit2D(Collider2D collision)
     {
         base.OnTriggerExit2D(collision);
-        ui.SwitchOffAllTooltips(); // turn off tool tips
-        ui.merchantUI.gameObject.SetActive(false); // turn off merchant list ui
+        ui.HideAllTooltips(); // turn off tool tips
+        // ui.merchantUI.gameObject.SetActive(false); // turn off merchant list ui
+        ui.OpenMerchantUI(false); // turn off merchant list ui
     }
     // public void Interact()
     // {

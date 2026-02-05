@@ -13,7 +13,7 @@ public class Player : Entity
     public Player_Combat combat { get; private set; } // get player combat properties 
     public Inventory_Player inventory { get; private set; } // to invoke item quick access 
     public Player_Stats stats { get; private set; } // entity now doesn't have status, so player needs its own status
-     
+
     # region oldInput
 
     private float xInput; // for old input system
@@ -56,8 +56,11 @@ public class Player : Entity
     protected override void Awake()
     {
         base.Awake();
-        input = new PlayerInputSet(); // new input system 
+
         ui = FindAnyObjectByType<UI>(); // get ui component, this is costly operation, never call it in Update()
+        input = new PlayerInputSet(); // new input system 
+        ui.SetupControlsUI(input); // for keyboard control on ui
+
         skillManager = GetComponent<Player_SkillManager>(); // get the script 
         vfx = GetComponent<Player_VFX>(); // vfx used in child class (Player_DashState)
         statusHandler = GetComponent<Entity_StatusHandler>();
@@ -66,7 +69,7 @@ public class Player : Entity
         inventory = GetComponent<Inventory_Player>();
 
         stats = GetComponent<Player_Stats>(); // init player status
-        
+
         idleState = new Player_IdleState(this, stateMachine, "idle");
         moveState = new Player_MoveState(this, stateMachine, "move");
         jumpState = new Player_JumpState(this, stateMachine, "jumpFall");
@@ -80,7 +83,6 @@ public class Player : Entity
         counterAttackState = new Player_CounterAttackState(this, stateMachine, "counterAttack");
         swordThrowState = new Player_SwordThrowState(this, stateMachine, "swordThrow");
         domainExpansionState = new Player_DomainExpansionState(this, stateMachine, "jumpFall");
-        
     }
 
     // initialize state machine 
@@ -98,8 +100,6 @@ public class Player : Entity
         // register new input system to the game engine
         input.Player.Movement.performed += ctx => moveInput = ctx.ReadValue<Vector2>();
         input.Player.Movement.canceled += ctx => moveInput = Vector2.zero;
-        // keys for toggle skill tree ui
-        input.Player.ToggleSkillTreeUI.performed += ctx => ui.ToggleSkillTreeUI();
         // keys for doing shard skill
         // TryUseSkill switch different shard upgrade
         input.Player.Spell.performed += ctx => skillManager.shard.TryUseSkill();
@@ -107,8 +107,6 @@ public class Player : Entity
         input.Player.Mouse.performed += ctx => mousePosition = ctx.ReadValue<Vector2>();
         // invoke time echo of creating shadow of player
         input.Player.Spell.performed += ctx => skillManager.timeEcho.TryUseSkill();
-        // toggle inventory ui
-        input.Player.ToggleInventoryUI.performed += ctx => ui.ToggleInventoryUI();
         // toggle merchant ui
         input.Player.Interact.performed += ctx => TryInteract();
         // item quick access with shortcut
@@ -116,6 +114,11 @@ public class Player : Entity
             ctx => inventory.TryUseQuickItemInSlot(1); // consume item in shortcut slot 1
         input.Player.QuickItemSlot_2.performed +=
             ctx => inventory.TryUseQuickItemInSlot(2); // consume item in shortcut slot 2
+
+        // // keys for toggle skill tree ui
+        // input.Player.ToggleSkillTreeUI.performed += ctx => ui.ToggleSkillTreeUI();
+        // // toggle inventory ui
+        // input.Player.ToggleInventoryUI.performed += ctx => ui.ToggleInventoryUI();
     }
 
     private void OnDisable()
