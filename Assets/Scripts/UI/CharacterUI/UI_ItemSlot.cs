@@ -16,6 +16,8 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
     protected Image itemIcon;
 
     [SerializeField] protected TextMeshProUGUI itemStackSize; // subscript shows number of items in the same slot
+    
+    [SerializeField] protected GameObject defaultIcon; // icon placeholder
 
     protected virtual void Awake()
     {
@@ -69,7 +71,11 @@ public class UI_ItemSlot : MonoBehaviour, IPointerDownHandler, IPointerEnterHand
     public void UpdateSlot(Inventory_Item item)
     {
         itemInSlot = item;
-
+        
+        // ui default icon placeholder
+        if(defaultIcon != null)
+            defaultIcon.gameObject.SetActive(itemInSlot == null);
+        
         // when noting is picked up
         // set place-holder transparent
         if (itemInSlot == null)

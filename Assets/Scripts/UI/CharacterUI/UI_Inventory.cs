@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 // class with logic of rendering ui inventory list
@@ -14,6 +15,7 @@ public class UI_Inventory : MonoBehaviour
     [SerializeField] private UI_EquipSlotParent uiEquipSlotParent; // refactor out the UpdateEquipmentSlots() to UI_EquipSlotParent
     // private UI_EquipSlot[] uiEquipSlots;
     // [SerializeField] private Transform uiEquipSlotParent;
+    [SerializeField] private TextMeshProUGUI goldText; // display gold amount in ui
 
     private void Awake()
     {
@@ -40,6 +42,7 @@ public class UI_Inventory : MonoBehaviour
         // refactor to a paren class allowed for resued the code
         // UpdateEquipmentSlots(); // refactor this method to UI_EquipSlotParent called below
         uiEquipSlotParent.UpdateEquipmentSlots(inventory.equipList);
+        goldText.text = inventory.gold.ToString("N0") + "g."; // format gold amount text in ui
     }
 
     // method with render inventory ui from itemList in memory

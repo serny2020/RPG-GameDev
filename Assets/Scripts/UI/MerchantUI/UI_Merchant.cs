@@ -1,10 +1,14 @@
+using TMPro;
 using UnityEngine;
 
 public class UI_Merchant : MonoBehaviour
 {
     private Inventory_Player inventory;
     private Inventory_Merchant merchant;
-
+    
+    [SerializeField] private TextMeshProUGUI goldText; // gold amount in ui
+    
+    [Space]
     [SerializeField] private UI_ItemSlotParent merchantSlots;
     [SerializeField] private UI_ItemSlotParent inventorySlots;
     [SerializeField] private UI_EquipSlotParent equipSlots; // get the player equip slots
@@ -33,5 +37,6 @@ public class UI_Merchant : MonoBehaviour
         merchantSlots.UpdateSlots(merchant.itemList);
         inventorySlots.UpdateSlots(inventory.itemList);
         equipSlots.UpdateEquipmentSlots(inventory.equipList); // update player equip slot in memory
+        goldText.text = inventory.gold.ToString("N0") + "g.";
     }
 }

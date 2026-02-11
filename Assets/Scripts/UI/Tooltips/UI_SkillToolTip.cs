@@ -116,8 +116,15 @@ public class UI_SkillToolTip : UI_ToolTip
 
     public void LockedSkillEffect()
     {
-        if (textEffectCo != null)
-            StopCoroutine(textEffectCo); // more consistent coroutine display if fired effect multiple times
+        // if (textEffectCo != null)
+        //     StopCoroutine(textEffectCo); // more consistent coroutine display if fired effect multiple times
+        StopLockedSkillEffect();
         textEffectCo = StartCoroutine(TextBlinkEffectCo(skillRequirements, .15f, 3));
+    }
+    
+    public void StopLockedSkillEffect()
+    {
+        if (textEffectCo != null)
+            StopCoroutine(textEffectCo);
     }
 }

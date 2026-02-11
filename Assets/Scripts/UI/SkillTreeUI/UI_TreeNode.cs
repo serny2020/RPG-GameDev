@@ -33,8 +33,9 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     // start called after awake
     // thus ensuring skillData is initialized in skillManager's awake before using it here
     private void Start()
-    {
-        UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
+    {        
+        if(isUnlocked == false)
+            UpdateIconColor(GetColorByHex(lockedColorHex)); // default skill icons are locked 
         // UpdateIconColor(skillLockedColor); // default skill icons are locked 
         UnlockDefaultSkill();
     }
@@ -96,6 +97,7 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public void OnPointerExit(PointerEventData eventData)
     {
         ui.skillToolTip.ShowToolTip(false, rect); // remove tool tip at current rect location
+        ui.skillToolTip.StopLockedSkillEffect(); // disable unintended text on skill tree
         if (isUnlocked || isLocked) return;
         // only highlight if icon is neither locked nor unlocked,
         // adding isLocked status since it is not necessary for highlighting one that is already in bright color

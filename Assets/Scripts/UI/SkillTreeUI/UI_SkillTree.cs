@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class UI_SkillTree : MonoBehaviour
@@ -5,17 +6,19 @@ public class UI_SkillTree : MonoBehaviour
     [SerializeField] private int skillPoints;
     [SerializeField] private UI_TreeConnectHandler[] parentNodes;
     private UI_TreeNode[] allTreeNodes;
+    [SerializeField] private TextMeshProUGUI skillPointsText; // for displaying skill points in ui
     public Player_SkillManager skillManager { get; private set; }
 
     private void Start()
     {
         UpdateAllConnections(); // ensure child node is attached to parent when game started 
+        UpdateSkillPointsUI(); // display skill points
     }
 
-    // private void UpdateSkillPointsUI()
-    // {
-    //     skillPointsText.text = skillPoints.ToString();
-    // }
+    private void UpdateSkillPointsUI()
+    {
+        skillPointsText.text = skillPoints.ToString();
+    }
 
     // get skill tree node and init skill slot ui
     public void UnlockDefaultSkills()
@@ -41,6 +44,7 @@ public class UI_SkillTree : MonoBehaviour
     {
         skillPoints -= cost;
         // cost of skill points
+        UpdateSkillPointsUI(); // update skill points in ui
     }
 
     // update position of all child nodes
@@ -59,6 +63,7 @@ public class UI_SkillTree : MonoBehaviour
     public void AddSkillPoints(int points)
     {
         skillPoints = skillPoints + points;
+        UpdateSkillPointsUI(); // update skill points in ui
     }
 
     [ContextMenu("Reset Skill Tree")]
