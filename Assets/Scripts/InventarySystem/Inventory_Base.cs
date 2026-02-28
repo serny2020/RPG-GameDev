@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // class that represents data structure to hold inventory items player picked up
-public class Inventory_Base : MonoBehaviour
+public class Inventory_Base : MonoBehaviour, ISaveable
 {
     protected Player player;
     public event Action OnInventoryChange; // listener for any pick up events (UpdateInventorySlots)
@@ -113,7 +113,7 @@ public class Inventory_Base : MonoBehaviour
 
         if (consumable == null)
             return;
-        
+
         // if (consumable.itemEffect.CanBeUsed() == false)
         if (consumable.itemEffect.CanBeUsed(player) == false)
             // for buff to avoid use more than once in a row
@@ -151,5 +151,14 @@ public class Inventory_Base : MonoBehaviour
     public Inventory_Item FindSameItem(Inventory_Item itemToFind)
     {
         return itemList.Find(item => item.itemData == itemToFind.itemData);
+    }
+
+    // save data from ISaveable
+    public virtual void LoadData(GameData data)
+    {
+    }
+
+    public virtual void SaveData(ref GameData data)
+    {
     }
 }

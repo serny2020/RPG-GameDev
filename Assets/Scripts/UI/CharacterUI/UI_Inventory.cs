@@ -33,6 +33,15 @@ public class UI_Inventory : MonoBehaviour
         UpdateUI();
     }
 
+    // display data load from save system
+    private void OnEnable()
+    {
+        if (inventory == null)
+            return;
+
+        UpdateUI();
+    }
+    
     // method to update inventory and equip ui
     private void UpdateUI()
     {

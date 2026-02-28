@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // class represent the equipped state of inventory for player
-public class Inventory_Player : Inventory_Base
+public class Inventory_Player : Inventory_Base, ISaveable
 {
     // public event Action<int, Inventory_Item> OnQuickSlotUsed; // action event to use item with shortcut key
     public event Action<int> OnQuickSlotUsed; // action event to use item with shortcut key
@@ -46,7 +46,8 @@ public class Inventory_Player : Inventory_Base
         TryUseItem(itemToUse); // use it if found 
 
         // if current stack is exhausted, load next stack
-        if (FindItem(itemToUse) == null) quickItems[slotNumber] = FindSameItem(itemToUse); // fetch next stash (stack) of same items 
+        if (FindItem(itemToUse) == null)
+            quickItems[slotNumber] = FindSameItem(itemToUse); // fetch next stash (stack) of same items 
 
         // OnQuickSlotUsed?.Invoke(slotNumber, quickItems[slotNumber]); // consume item in quick access list
         TriggerUpdateUI();
@@ -133,5 +134,75 @@ public class Inventory_Player : Inventory_Base
 
         player.health.SetHealthToPercent(savedHealthPercent); // preserve health percent even if item reduce max health
         AddItem(itemToUnequip); // add back to item list
+    }
+
+    public override void SaveData(ref GameData data)
+    {
+        data.gold = gold;
+        // data.inventory.Clear();
+        // data.equipedItems.Clear();
+        //
+        // foreach (var item in itemList)
+        // {
+        //     if (item != null && item.itemData != null)
+        //     {
+        //         string saveId = item.itemData.saveId;
+        //
+        //
+        //         if (data.inventory.ContainsKey(saveId) == false)
+        //             data.inventory[saveId] = 0;
+        //
+        //         data.inventory[saveId] += item.stackSize;
+        //     }
+        // }
+        //
+        // foreach (var slot in equipList)
+        // {
+        //     if (slot.HasItem())
+        //         data.equipedItems[slot.equipedItem.itemData.saveId] = slot.slotType;
+        // }
+    }
+
+    public override void LoadData(GameData data)
+    {
+        gold = data.gold;
+
+        // foreach (var entry in data.inventory)
+        // {
+        //     string saveId = entry.Key;
+        //     int stackSize = entry.Value;
+        //
+        //     ItemDataSO itemData = itemDataBase.GetItemData(saveId);
+        //
+        //     if (itemData == null)
+        //     {
+        //         Debug.LogWarning("Item not found: " + saveId);
+        //         continue;
+        //     }
+        //
+        //
+        //     for (int i = 0; i < stackSize; i++)
+        //     {
+        //         Inventory_Item itemToLoad = new Inventory_Item(itemData);
+        //         AddItem(itemToLoad);
+        //     }
+        // }
+        //
+        // foreach (var entry in data.equipedItems)
+        // {
+        //     string saveId = entry.Key;
+        //     ItemType loadedSlotType = entry.Value;
+        //
+        //     ItemDataSO itemData = itemDataBase.GetItemData(saveId);
+        //     Inventory_Item itemToLoad = new Inventory_Item(itemData);
+        //
+        //     var slot = equipList.Find(slot => slot.slotType == loadedSlotType && slot.HasItem() == false);
+        //
+        //     slot.equipedItem = itemToLoad;
+        //     slot.equipedItem.AddModifiers(player.stats);
+        //     slot.equipedItem.AddItemEffect(player);
+        // }
+        //
+        // TriggerUpdateUI();
     }
 }
